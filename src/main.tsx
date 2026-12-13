@@ -1,5 +1,4 @@
 import { createRoot } from 'react-dom/client';
-import RAPIER from '@dimforge/rapier3d-compat';
 
 import './styles/theme.css';
 import { App } from './App';
@@ -20,14 +19,8 @@ async function boot(): Promise<void> {
     return;
   }
 
-  try {
-    await RAPIER.init();
-  } catch (error) {
-    root.render(
-      <ContentErrorScreen errors={[`Physics engine failed to initialise: ${String(error)}`]} />,
-    );
-    return;
-  }
+  // Physics is initialised by the game canvas, not at boot, so the menu never
+  // pays for the Rapier wasm (§15.1 cold load).
 
   // No StrictMode: it double-invokes effects, which would create and dispose a
   // second Rapier world and invalidate the scene mount (§13.2).

@@ -9,6 +9,7 @@ import { textureStats } from '../game/assets/assetLoader';
 import { useAudioStore } from '../game/audio/audioStore';
 import { currentCombatDirector } from '../game/combat/combatSession';
 import { vfxStats } from '../game/combat/fx';
+import { soakSummary } from '../game/perf/soakRuntime';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUiStore } from '../store/useUiStore';
@@ -36,6 +37,7 @@ interface Reading {
   enemies: number;
   vfxSparks: number;
   vfxNumbers: number;
+  soak: string | null;
 }
 
 const initial: Reading = {
@@ -61,6 +63,7 @@ const initial: Reading = {
   enemies: 0,
   vfxSparks: 0,
   vfxNumbers: 0,
+  soak: null,
 };
 
 export function DevOverlay() {
@@ -75,6 +78,7 @@ export function DevOverlay() {
       const audio = useAudioStore.getState();
       const director = currentCombatDirector();
       const vfx = vfxStats();
+      const soak = soakSummary();
       setReading({
         fps: debugStats.fps,
         frameMs: debugStats.frameMs,
@@ -98,6 +102,9 @@ export function DevOverlay() {
         enemies: director ? director.enemies.filter((enemy) => enemy.brain.alive).length : 0,
         vfxSparks: vfx.sparks,
         vfxNumbers: vfx.numbers,
+        soak: soak
+          ? `${soak.growthMbPerMin >= 0 ? '+' : ''}${soak.growthMbPerMin} MB/min · ${soak.samples} samples · ${soak.stable ? 'flat' : 'unproven'}`
+          : null,
       });
     }, 250);
     return () => window.clearInterval(id);
@@ -150,6 +157,8 @@ export function DevOverlay() {
           {reading.audioStatus} · {reading.cues} cues
           {reading.duck ? ` · duck:${reading.duck}` : ''}
         </dd>
+        <dt>soak</dt>
+        <dd>{reading.soak ?? 'off (?soak=1 to enable)'}</dd>
         <dt>bed / music</dt>
         <dd>
           {reading.bed ?? '—'} / {reading.music ?? '—'}

@@ -911,6 +911,15 @@ Retained from v1.0 (see §13.7 for slice additions). Repository conventions:
 3. **No new LOD/lighting/particle feature merges without a before/after overlay reading in the commit message** (phase report). 
 4. Blender export **budget checker** script (tri counts, texture sizes) run in Phase 4 asset pass.
 
+### 15.2a Enforcement added in Phase 10
+
+`npm run perf:report` computes draw calls (one per unique material after instancing),
+triangles and light counts from `src/content/zones.json` and exits non-zero outside the §15.1
+budgets. Quality presets are one table (`src/game/perf/quality.ts`) that owns render scale,
+shadows, shadow-map size, AA, post FX, fog, point lights, FX caps and anisotropy; *Auto* is a
+5 s in-canvas benchmark whose result is only applied after the player confirms. Results and the
+open gaps are recorded in `docs/test-reports/PHASE-10.md`.
+
 ### 15.3 Memory & stability rules
 
 No per-frame allocations in the game loop (preallocated vectors; pooled hit FX; pooled damage numbers); event listeners tracked and disposed in one place per module (listener leak test — §19.8); R3F frameloop `demand` when paused; textures disposed on zone unload (dispose test); JS heap ceiling graphed in dev overlay over 10-minute soak.
@@ -1240,7 +1249,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.9.0-slice · build a1b2c3                        © 2026   |
+|  v0.10.0-slice · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 

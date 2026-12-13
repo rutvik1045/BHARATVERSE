@@ -7,6 +7,10 @@ import { useState } from 'react';
 import { emitCue } from '../game/audio/audioBus';
 import { unlockAudio } from '../game/audio/audioSession';
 import { useAudioStore } from '../game/audio/audioStore';
+import { applyQualityPreset } from '../game/perf/applyPreset';
+import { usePerfStore } from '../game/perf/perfStore';
+import { profileFor, tierFromSettings } from '../game/perf/quality';
+import { useUiStore } from '../store/useUiStore';
 import {
   useSettingsStore,
   type CameraAssist,
@@ -86,6 +90,10 @@ export function SettingsPanel({ onClose }: Props) {
   const audioStatus = useAudioStore((state) => state.status);
   const audioMessage = useAudioStore((state) => state.message);
   const [tab, setTab] = useState<TabId>('controls');
+  const startBenchmark = usePerfStore((state) => state.start);
+  const benchmarkRunning = usePerfStore((state) => state.running);
+  const closePanel = useUiStore((state) => state.closePanel);
+  const profile = profileFor(tierFromSettings(settings));
 
   const audioLabel: Record<typeof audioStatus, string> = {
     idle: 'Not started — click or press a key to enable sound.',
@@ -208,14 +216,36 @@ export function SettingsPanel({ onClose }: Props) {
               <span>Quality preset</span>
               <select
                 value={settings.quality}
-                onChange={(event) => settings.set('quality', event.target.value as Quality)}
+                onChange={(event) => applyQualityPreset(event.target.value as Quality)}
               >
-                <option value="auto">Auto (provisional: medium)</option>
+                <option value="auto">
+                  Auto (benchmarked: {settings.autoTier})
+                </option>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
               </select>
             </label>
+            <div className="quality-summary">
+              <p className="muted small">
+                Resolved: <strong>{profile.tier}</strong> · render scale{' '}
+                {Math.round(settings.renderScale * 100)}% · shadows {profile.shadows} ·{' '}
+                {profile.maxPointLights} Aether lights · fog ×{profile.fogScale} · FX ×
+                {profile.fxCapScale}
+              </p>
+              <button
+                type="button"
+                className="btn btn--tiny"
+                disabled={benchmarkRunning}
+                onClick={() => {
+                  // Benchmark needs real frames: close the pause menu first.
+                  closePanel();
+                  startBenchmark();
+                }}
+              >
+                {benchmarkRunning ? 'Benchmark running…' : 'Run 5 s benchmark'}
+              </button>
+            </div>
             <Slider
               label="Render scale"
               value={settings.renderScale}

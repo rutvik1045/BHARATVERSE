@@ -4,7 +4,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — Phase 9 complete (of 12)
+## Status — Phase 10 complete (of 12)
 
 | Phase | Scope | State |
 |---|---|---|
@@ -17,7 +17,8 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 7 — Missions | Mission runtime, M1–M3 content, world interactables, tracker, completion panel, checkpoints | **Done** (gate proven by 3 scripted headless runs; no human guided run yet) |
 | 8 — UI shell & save | Main menu with 3D dusk backdrop, pause menu, missions/inventory/map/settings screens, minimap, credits, one-slot save/load with checksummed documents | **Done** (no human UI pass yet) |
 | 9 — Audio & polish | Synthesised audio engine (buses, ducking, footsteps, combat cues, ambience beds, layered music), generated credits, post-FX grade + Aether pulse, accessibility pass | **Done** (no listening test — see report) |
-| 10+ | PC tuning, mobile, localisation | Not started |
+| 10 — PC tuning | Quality presets that move real knobs, 5 s Auto benchmark, per-material instancing (draw calls = materials), physics/bundle split, heap soak tracker, shareable build | **Done** in code and data; **no fps/GPU reading has been taken** — see report |
+| 11+ | Mobile, release candidate | Not started |
 
 Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, one-slot save/load that survives a reload, and synthesized sound that reacts to the world: footsteps by surface, weapon and hit cues, zone ambience, layered music and combat tension with dialogue ducking. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
@@ -37,6 +38,25 @@ npm run dev        # http://localhost:5173
 | `npm test` | Vitest: 224 tests across 27 files (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save schema + save layer, audio mix/planner/session, asset-register credits, accessibility rules, UI kit, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
 | `npm run validate:content` | Content schema + cross-reference gate |
 | `npm run gen:textures` | Regenerate the authored placeholder textures into `public/assets/tex/` |
+
+## Performance
+
+```bash
+npm run perf:report   # per-zone draw calls / triangles / lights vs the §15.1 budget; exits 1 on a breach
+npm run build:share   # production build + share/bharatverse-<version>/ with RUN.txt
+```
+
+- **Presets** (Settings → Display): *Low / Medium / High / Auto*. A preset sets render scale, shadows and
+  shadow-map size, anti-aliasing, post FX, fog density, visible point lights, FX pool caps and texture
+  anisotropy — see the table in `docs/test-reports/PHASE-10.md`.
+- **Auto** measures 5 s of frame time in the live canvas (400 ms warm-up discarded, p95 and median used),
+  then shows the numbers and asks before applying anything.
+- **Instancing**: every zone batches its props into one `InstancedMesh` per material, so a zone view is
+  ~6 draw calls instead of ~20.
+- **Loading**: the menu ships 333 kB gzip of JS; the engine + physics chunk (783 kB gzip) is fetched when
+  the scene mounts, behind a "Preparing scene" state. Physics init is lazy and memoised.
+- **Soak**: open the game with `?soak=1`; the `F3` overlay then shows heap growth per minute, sample count
+  and a flat/unproven verdict.
 
 ## Controls (slice)
 
@@ -70,7 +90,7 @@ src/
   game/save/          playtime clock, slot storage, capture/apply, rules, mission rebuild
   store/              zustand stores: settings, ui, assets, player snapshot, save, flags, inventory, missions
   game/
-    physics/          Rapier world wrapper
+    physics/          Rapier world wrapper + lazy init gate (ready.ts)
     player/           controller, movement maths, jump buffer, placeholder avatar
     camera/           camera maths + rig
     ai/               enemy FSM + perception maths (pure, unit-tested)
@@ -80,7 +100,8 @@ src/
     missions/         pure runtime + global session + scene director + tracker feeds
     interaction/      ranked prompt ladder (§7.9) shared by missions and NPCs
     input/            input map, mutable input state, DOM listeners
-    world/            zone renderer, lighting presets, Aether glow pass
+    world/            zone renderer, instancing, lighting presets, Aether glow pass
+    perf/             quality profiles, frame benchmark, soak tracker, preset application
     audio/            cue recipes, mix maths, planner, Web Audio synth, session glue
     assets/           bundle loader, material library
     debug/            dev-overlay stats
@@ -105,3 +126,4 @@ scripts/              texture generator, tooling
 - Saving is blocked in dialogue and near a hostile within 20 m, with the reason shown; a tampered save is refused rather than half-loaded.
 - There are **no audio files**: every sound is synthesised from code, and the asset register says so. Credits are generated from that register and fail the build if a row and a file disagree.
 - Nobody has listened to the mix. The Phase 9 report verifies ducking and cue wiring mathematically and in tests, and states plainly that no human ear was available.
+- Performance is reported the same way: the Phase 10 report gives draw calls, triangle counts and bundle sizes computed from the content files and the build output, and states plainly that no frame rate was measured — there is no GPU in the build environment.

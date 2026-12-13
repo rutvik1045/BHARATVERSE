@@ -21,6 +21,7 @@ function settingsForSave(): Record<string, unknown> {
   const state = useSettingsStore.getState();
   const {
     quality,
+    autoTier,
     renderScale,
     shadows,
     sensitivity,
@@ -51,6 +52,7 @@ function settingsForSave(): Record<string, unknown> {
   } = state;
   return {
     quality,
+    autoTier,
     renderScale,
     shadows,
     sensitivity,

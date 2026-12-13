@@ -1,12 +1,15 @@
 // Renders a zone blockout from data. Colliders are registered by GameScene from
-// the same prop list, so render geometry and physics can never drift.
+// the same prop list, so render geometry and physics can never drift. Props are
+// instanced per material (§15.1: draw calls scale with materials, not props).
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BoxGeometry } from 'three';
+import { BoxGeometry, InstancedMesh } from 'three';
 
 import type { Zone } from '../../utils/contentSchema';
 import { createMaterials, disposeMaterials, type MaterialLibrary } from '../assets/materials';
-import { useSettingsStore, resolvedShadows } from '../../store/useSettingsStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { profileFor, tierFromSettings } from '../perf/quality';
+import { groupPropsByMaterial, matrixFor } from './instancing';
 
 interface Props {
   zone: Zone;
@@ -28,8 +31,48 @@ function AetherPulse({ materials, enabled }: { materials: MaterialLibrary; enabl
   return null;
 }
 
+interface GroupProps {
+  zone: Zone;
+  materials: MaterialLibrary;
+  box: BoxGeometry;
+  castingShadows: boolean;
+}
+
+function InstancedProps({ zone, materials, box, castingShadows }: GroupProps) {
+  const groups = useMemo(() => groupPropsByMaterial(zone), [zone]);
+
+  const meshes = useMemo(
+    () =>
+      groups.map((group) => {
+        const mesh = new InstancedMesh(box, materials[group.material], group.props.length);
+        mesh.name = `instance_${group.material}`;
+        mesh.castShadow = castingShadows && group.material !== 'water';
+        mesh.receiveShadow = castingShadows;
+        mesh.frustumCulled = false; // one draw covers the zone; culling is per-zone
+        group.props.forEach((transform, index) => mesh.setMatrixAt(index, matrixFor(transform)));
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.computeBoundingSphere?.();
+        return mesh;
+      }),
+    [groups, materials, box, castingShadows],
+  );
+
+  useEffect(() => () => meshes.forEach((mesh) => mesh.dispose()), [meshes]);
+
+  return (
+    <>
+      {meshes.map((mesh) => (
+        <primitive key={mesh.name} object={mesh} />
+      ))}
+    </>
+  );
+}
+
 export function ZoneView({ zone }: Props) {
-  const shadows = useSettingsStore((state) => resolvedShadows(state));
+  const shadowsSetting = useSettingsStore((state) => state.shadows);
+  const tier = useSettingsStore(tierFromSettings);
+  const profile = profileFor(tier);
+  const shadows = shadowsSetting !== 'off' && profile.shadows !== 'off' ? shadowsSetting : 'off';
   const postFx = useSettingsStore((state) => state.postFx);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
   const materials = useMemo(() => createMaterials(), []);
@@ -46,25 +89,15 @@ export function ZoneView({ zone }: Props) {
   return (
     <group name={`zone_${zone.id}`}>
       <AetherPulse materials={materials} enabled={postFx && !reducedMotion} />
-      {zone.props.map((prop) => (
-        <mesh
-          key={prop.id}
-          geometry={box}
-          material={materials[prop.material]}
-          position={prop.pos}
-          scale={prop.size}
-          rotation={[
-            (prop.rotX * Math.PI) / 180,
-            (prop.rotY * Math.PI) / 180,
-            0,
-          ]}
-          rotation-order="YXZ"
-          castShadow={shadows !== 'off' && prop.material !== 'water'}
-          receiveShadow={shadows !== 'off'}
-        />
-      ))}
+      <InstancedProps
+        zone={zone}
+        materials={materials}
+        box={box}
+        castingShadows={shadows !== 'off'}
+      />
       {zone.props
         .filter((prop) => prop.material === 'aether')
+        .slice(0, profile.maxPointLights)
         .map((prop) => (
           <pointLight
             key={`${prop.id}_glow`}

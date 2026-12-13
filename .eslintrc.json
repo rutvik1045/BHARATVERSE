@@ -5,7 +5,7 @@
   "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
   "parserOptions": { "ecmaVersion": 2022, "sourceType": "module" },
   "env": { "browser": true, "es2022": true, "node": true },
-  "ignorePatterns": ["dist", "node_modules", "scripts/**"],
+  "ignorePatterns": ["dist", "share", "node_modules", "scripts/**", "*.tsbuildinfo"],
   "rules": {
     "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
     "@typescript-eslint/no-explicit-any": "warn",

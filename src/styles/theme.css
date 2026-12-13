@@ -2281,3 +2281,57 @@ kbd {
   color: #e9c380;
   font-size: 0.72rem;
 }
+
+/* ------------------------------------------------------ quality benchmark -- */
+
+.benchmark-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2rem;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: grid;
+  gap: 0.35rem;
+  min-width: 260px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.86);
+  color: var(--ink);
+  font-size: 0.78rem;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.benchmark-pill__track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(237, 227, 207, 0.16);
+  overflow: hidden;
+}
+
+.benchmark-pill__fill {
+  height: 100%;
+  background: var(--brass);
+  transition: width 120ms linear;
+}
+
+.app.is-reduced-motion .benchmark-pill__fill {
+  transition: none;
+}
+
+/* --------------------------------------------------- lazy engine fallback -- */
+
+.scene-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.4rem;
+  padding: 2rem;
+  text-align: center;
+  background:
+    radial-gradient(90% 70% at 50% 40%, rgba(27, 78, 87, 0.24), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+}
