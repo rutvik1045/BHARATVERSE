@@ -39,6 +39,26 @@
     {
       "id": "BARK_NPC_STOP",
       "text": "Stop it! Take that blade away from here."
+    },
+    {
+      "id": "BARK_SHRINE_REFUSED",
+      "text": "The door does not move. Two hollows wait in the floor for weight."
+    },
+    {
+      "id": "BARK_SHRINE_OPEN",
+      "text": "Grit pours from the lintel. The way is open."
+    },
+    {
+      "id": "BARK_ALLEY_SPOT",
+      "text": "Nothing but ash and cold rope."
+    },
+    {
+      "id": "BARK_DUSK_FALLS",
+      "text": "The market thins. Lamps are lit along the stalls."
+    },
+    {
+      "id": "BARK_TRAVEL",
+      "text": "The road bends away from the river."
     }
   ]
 }

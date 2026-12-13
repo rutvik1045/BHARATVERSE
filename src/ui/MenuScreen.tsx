@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { getContent } from '../utils/contentSchema';
 import { useUiStore } from '../store/useUiStore';
 import { DISPLAY_BINDINGS } from '../game/input/inputMap';
+import { startNewGame } from '../game/newGame';
 import { SettingsPanel } from './SettingsPanel';
 
 export function MenuScreen() {
@@ -16,7 +17,7 @@ export function MenuScreen() {
       <div className="menu__haze" aria-hidden="true" />
       <div className="menu__content">
         <header className="menu__header">
-          <p className="eyebrow">Project · vertical slice · Phase 2 build</p>
+          <p className="eyebrow">Project · vertical slice · Phase 7 build</p>
           <h1>BHARATVERSE</h1>
           <p className="lede">
             Avaranya. The old stone still hums, and nobody alive remembers why.
@@ -24,9 +25,24 @@ export function MenuScreen() {
         </header>
 
         <nav className="menu__buttons" aria-label="Main menu">
-          <button type="button" className="btn btn--primary" onClick={() => beginLoad('Z1_GATE')}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => {
+              startNewGame();
+              beginLoad('Z1_GATE');
+            }}
+          >
             Enter the river gate
             <span className="btn__sub">{zoneLabel('Z1_GATE')} — blockout</span>
+          </button>
+          <button type="button" className="btn" onClick={() => beginLoad('Z2_TOWN')}>
+            Market square
+            <span className="btn__sub">{zoneLabel('Z2_TOWN')} — dev · dusk-bench + alley</span>
+          </button>
+          <button type="button" className="btn" onClick={() => beginLoad('Z3_RIVER')}>
+            Riverfront
+            <span className="btn__sub">{zoneLabel('Z3_RIVER')} — dev · pier + shrine</span>
           </button>
           <button type="button" className="btn" onClick={() => beginLoad('Z_COMBAT_ARENA')}>
             Combat arena
@@ -90,7 +106,7 @@ export function MenuScreen() {
       </div>
 
       <footer className="menu__footer">
-        <span>v0.6.0-slice · GDD v2.0 · {zones.length} zones</span>
+        <span>v0.7.0-slice · GDD v2.0 · {zones.length} zones</span>
         <span>Every asset here is project-authored. No external licences to clear.</span>
       </footer>
 

@@ -1,0 +1,17 @@
+{
+  "id": "dlg_viraj_close",
+  "speaker": "NPC_CAPTAIN_VIRAJ",
+  "root": "vc1",
+  "nodes": [
+    {
+      "id": "vc1",
+      "text": "Dhanraj's favour opens the wharf gate. Don't spend it on fish.",
+      "next": "vc2"
+    },
+    {
+      "id": "vc2",
+      "text": "The shrine across the water is older than the Council, and Ketan still rows out to it. Ask him nicely.",
+      "next": null
+    }
+  ]
+}

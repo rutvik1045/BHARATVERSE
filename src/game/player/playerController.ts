@@ -173,7 +173,13 @@ export class PlayerController {
     let moveY = corrected.y;
     let moveZ = corrected.z;
 
-    if (onSteepFace) {
+    // Rapier reports capsule-vs-ledge contacts with diagonal normals, so a
+    // 0.3 m step looks exactly like a 60° wall from the normal alone. Probe the
+    // surface ahead: if its top is within stepHeight of the feet it is a step,
+    // not a wall, and the controller may climb it.
+    const climbableStep = onSteepFace ? this.steppableAhead() : false;
+
+    if (onSteepFace && !climbableStep) {
       // Kill the velocity pushing into the face, and never ride it upward.
       const intoFace = this.horizontal.x * steepX + this.horizontal.z * steepZ;
       if (intoFace < 0) {
@@ -226,6 +232,26 @@ export class PlayerController {
   }
 
   /** Combat auto-face: turn the capsule toward a world direction. */
+  /** True when the obstacle ahead tops out within stepHeight of the feet. */
+  private steppableAhead(): boolean {
+    const dirLength = Math.hypot(this.horizontal.x, this.horizontal.z);
+    if (dirLength < 0.1) return false;
+    const body = this.body.translation();
+    const feet = body.y - this.centerOffset;
+    const probeX = body.x + (this.horizontal.x / dirLength) * 0.55;
+    const probeZ = body.z + (this.horizontal.z / dirLength) * 0.55;
+    const originY = feet + this.tuning.player.stepHeight + 0.15;
+    const hit = this.physics.castRay(
+      new Vector3(probeX, originY, probeZ),
+      new Vector3(0, -1, 0),
+      this.tuning.player.stepHeight + 0.2,
+      this.collider,
+    );
+    if (!hit) return false;
+    const topY = originY - hit.toi;
+    return topY > feet + 0.03 && topY <= feet + this.tuning.player.stepHeight + 0.02;
+  }
+
   faceTowards(dx: number, dz: number): void {
     if (Math.hypot(dx, dz) < 0.001) return;
     this.facingYaw = Math.atan2(-dx, -dz);

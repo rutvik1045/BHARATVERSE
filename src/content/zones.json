@@ -1140,7 +1140,7 @@
           "pos": [
             0,
             2.4,
-            -22
+            -23.5
           ],
           "size": [
             8,
@@ -1196,7 +1196,7 @@
           "pos": [
             0,
             3.2,
-            -22
+            -23.5
           ],
           "size": [
             0.4,
@@ -1259,6 +1259,34 @@
             1,
             5,
             26
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_dock_step_1",
+          "pos": [
+            0,
+            0.15,
+            4.1
+          ],
+          "size": [
+            4,
+            0.3,
+            1.2
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_dock_step_2",
+          "pos": [
+            0,
+            0.3,
+            3.3
+          ],
+          "size": [
+            4,
+            0.6,
+            1.2
           ],
           "material": "sandstoneLight"
         }

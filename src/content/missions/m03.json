@@ -3,42 +3,59 @@
   "title": "The Sunken Charm",
   "category": "side",
   "giver": "NPC_KETAN",
-  "startCondition": { "all": [{ "flag": "m1_complete" }] },
+  "startCondition": {
+    "all": [
+      {
+        "flag": "m1_complete"
+      }
+    ]
+  },
   "objectives": [
     {
       "id": "O1",
       "text": "Take Ketan's boat to the sunken shrine inlet",
       "type": "travel",
       "target": "POI_SHRINE",
-      "completeWhen": { "flag": "m3_inlet_reached" }
+      "completeWhen": {
+        "flag": "m3_inlet_reached"
+      }
     },
     {
       "id": "O2",
       "text": "Cross the broken pier",
       "type": "traverse",
       "target": "POI_SHRINE_PIER",
-      "completeWhen": { "flag": "m3_pier_crossed" }
+      "completeWhen": {
+        "flag": "m3_pier_crossed"
+      }
     },
     {
       "id": "O3",
-      "text": "Open the shrine door — the stone asks for weight",
+      "text": "Open the shrine door \u2014 the stone asks for weight",
       "type": "puzzle",
       "target": "POI_SHRINE_DOOR",
-      "completeWhen": { "flag": "m3_door_open" }
+      "completeWhen": {
+        "flag": "m3_door_open"
+      }
     },
     {
       "id": "O4",
       "text": "Retrieve the sun-brass charm",
       "type": "interact",
       "target": "ITM_CHARM_01",
-      "completeWhen": { "item": "ITM_CHARM_01", "min": 1 }
+      "completeWhen": {
+        "item": "ITM_CHARM_01",
+        "min": 1
+      }
     },
     {
       "id": "O5",
       "text": "Return to Ketan",
       "type": "talk",
       "target": "NPC_KETAN",
-      "completeWhen": { "flag": "m3_returned" }
+      "completeWhen": {
+        "flag": "m3_returned"
+      }
     }
   ],
   "optional": [],
@@ -46,11 +63,16 @@
   "rewards": {
     "xp": 160,
     "coins": 50,
-    "items": ["ITM_CHARM_01"],
+    "items": [],
     "unlock": []
   },
-  "prerequisites": ["M1"],
-  "npcs": ["NPC_KETAN", "NPC_KETAN_MOTHER"],
+  "prerequisites": [
+    "M1"
+  ],
+  "npcs": [
+    "NPC_KETAN",
+    "NPC_KETAN_MOTHER"
+  ],
   "location": "POI_SHRINE",
   "designNote": "Slice's only shrine interior; the only guaranteed Ashen Initiate fight. Falling off the pier 3x leaves the mission active with no penalty."
 }

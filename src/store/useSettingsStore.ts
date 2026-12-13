@@ -26,6 +26,9 @@ export interface Settings {
   ui: number;
   assistMode: boolean;
   showDevOverlay: boolean;
+  /** §8.3 — the objective tracker can be hidden, and distances can be switched off. */
+  showMissionTracker: boolean;
+  showMissionDistances: boolean;
 }
 
 export const SETTINGS_LIMITS = {
@@ -57,6 +60,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ui: 0.75,
   assistMode: false,
   showDevOverlay: false,
+  showMissionTracker: true,
+  showMissionDistances: true,
 };
 
 export function clampSettings(input: Partial<Settings>): Settings {

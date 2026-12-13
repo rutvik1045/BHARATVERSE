@@ -10,6 +10,8 @@ import npcsJson from '../content/npcs.json';
 import locationsJson from '../content/locations.json';
 import frameDataJson from '../content/combat/frameData.json';
 import barksJson from '../content/barks.json';
+import interactablesJson from '../content/interactables.json';
+import type { ConditionNode } from '../game/missions/missionRuntime';
 
 export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 export const Vec2BoundsSchema = z.tuple([z.tuple([z.number(), z.number()]), z.tuple([z.number(), z.number()])]);
@@ -323,6 +325,18 @@ export const NpcSchema = z.object({
   flagsRead: z.array(z.string()),
   flagsWrite: z.array(z.string()),
   barks: z.record(z.union([z.string(), z.array(z.string())])),
+  /**
+   * Reaction trees (§7.5). First variant whose flag is set wins, so a giver can
+   * hand out, chase and close the same mission across a single dialogue id.
+   */
+  variants: z
+    .array(
+      z.object({
+        dialogue: z.string(),
+        requiresFlag: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 export const NpcsFileSchema = z.object({ npcs: z.array(NpcSchema).min(1) });
@@ -344,7 +358,27 @@ export const LocationsFileSchema = z.object({ locations: z.array(LocationSchema)
 
 /* ---------------------------------------------------------------- missions */
 
-export const ConditionSchema: z.ZodType<Record<string, unknown>> = z.record(z.unknown());
+/**
+ * §7.6 completion grammar. Deliberately small and closed: a flag, an item
+ * count, the time window, and boolean composition. Anything else is a data
+ * bug, so the old `z.record(z.unknown())` catch-all is gone.
+ */
+export const ConditionSchema: z.ZodType<ConditionNode> = z.lazy(() =>
+  z
+    .object({
+      flag: z.string().min(1).optional(),
+      item: z.string().min(1).optional(),
+      min: z.number().int().min(1).optional(),
+      timeOfDay: z.enum(['day', 'dusk']).optional(),
+      all: z.array(ConditionSchema).optional(),
+      any: z.array(ConditionSchema).optional(),
+      not: ConditionSchema.optional(),
+    })
+    .strict()
+    .refine((node) => Object.keys(node).length > 0, {
+      message: 'condition must name at least one term',
+    }),
+);
 
 export const RewardSchema = z.object({
   xp: z.number().int().nonnegative(),
@@ -384,6 +418,35 @@ export const MissionSchema = z.object({
   location: z.string(),
   designNote: z.string(),
 });
+
+/* ------------------------------------------------------- world interactables */
+
+export const InteractableSchema = z.object({
+  id: z.string().regex(/^INT_[A-Z0-9_]+$/),
+  zone: z.string(),
+  position: Vec3Schema,
+  radius: z.number().positive(),
+  verb: z.string().min(2),
+  label: z.string().min(2),
+  kind: z.enum(['mission', 'pickup', 'door', 'bench', 'plate', 'transition']),
+  /** Shared bucket for `interactCount` objectives (e.g. the three alley spots). */
+  group: z.string().optional(),
+  grantsItem: z.string().optional(),
+  setsFlags: z.array(z.string()).optional(),
+  requiresFlags: z.array(z.string()).optional(),
+  requiresMission: z.string().optional(),
+  oneShot: z.boolean().optional(),
+  timeAdvance: z.enum(['dusk']).optional(),
+  transitionZone: z.string().optional(),
+  /** Line played when the interaction succeeds. */
+  bark: z.string().optional(),
+  /** Line played when the world refuses (locked door, missing weight). */
+  failBark: z.string().optional(),
+});
+
+export const InteractablesFileSchema = z.object({ interactables: z.array(InteractableSchema).min(1) });
+
+export type Interactable = z.infer<typeof InteractableSchema>;
 
 /* ------------------------------------------------------------------- barks */
 
@@ -442,6 +505,7 @@ export interface GameContent {
   npcs: Npc[];
   locations: Location[];
   missions: Mission[];
+  interactables: Interactable[];
   dialogues: Dialogue[];
   barks: Bark[];
   frameData: FrameData;
@@ -486,6 +550,12 @@ export function validateAllContent(): ValidationResult {
   const locationsFile = collectParse(LocationsFileSchema, locationsJson, 'locations.json', errors);
   const frameData = collectParse(FrameDataSchema, frameDataJson, 'combat/frameData.json', errors);
   const barksFile = collectParse(BarksFileSchema, barksJson, 'barks.json', errors);
+  const interactablesFile = collectParse(
+    InteractablesFileSchema,
+    interactablesJson,
+    'interactables.json',
+    errors,
+  );
 
   const missions: Mission[] = [];
   for (const [path, mod] of Object.entries(missionModules)) {
@@ -503,6 +573,7 @@ export function validateAllContent(): ValidationResult {
   const npcs = npcsFile?.npcs ?? [];
   const barks = barksFile?.barks ?? [];
   const locations = locationsFile?.locations ?? [];
+  const interactables = interactablesFile?.interactables ?? [];
 
   if (errors.length > 0) {
     return { ok: false, errors, content: null };
@@ -580,6 +651,11 @@ export function validateAllContent(): ValidationResult {
     if (!zoneIds.has(npc.zone)) {
       errors.push(`npcs.json: ${npc.id} stands in unknown zone ${npc.zone}`);
     }
+    for (const variant of npc.variants ?? []) {
+      if (!dialogueIds.has(variant.dialogue)) {
+        errors.push(`npcs.json: ${npc.id} variant references missing dialogue ${variant.dialogue}`);
+      }
+    }
     if (npc.behaviours.includes('walk') && !npc.waypoints) {
       errors.push(`npcs.json: ${npc.id} has the walk behaviour but no waypoints`);
     }
@@ -601,6 +677,10 @@ export function validateAllContent(): ValidationResult {
     for (const value of Object.values(npc.barks)) {
       for (const bark of Array.isArray(value) ? value : [value]) referencedBarks.add(bark);
     }
+  }
+  for (const interactable of interactables) {
+    if (interactable.bark) referencedBarks.add(interactable.bark);
+    if (interactable.failBark) referencedBarks.add(interactable.failBark);
   }
   for (const bark of barks) {
     if (!referencedBarks.has(bark.id) && bark.id !== 'BARK_NPC_STOP') {
@@ -649,6 +729,39 @@ export function validateAllContent(): ValidationResult {
     }
   }
 
+  // Interactables.
+  const interactableIds = new Set<string>();
+  for (const interactable of interactables) {
+    if (interactableIds.has(interactable.id)) {
+      errors.push(`interactables.json: duplicate id ${interactable.id}`);
+    }
+    interactableIds.add(interactable.id);
+    if (!zoneIds.has(interactable.zone)) {
+      errors.push(`interactables.json: ${interactable.id} references unknown zone ${interactable.zone}`);
+    }
+    if (interactable.grantsItem && !itemIds.has(interactable.grantsItem)) {
+      errors.push(`interactables.json: ${interactable.id} grants unknown item ${interactable.grantsItem}`);
+    }
+    if (interactable.requiresMission && !missionIds.has(interactable.requiresMission)) {
+      errors.push(
+        `interactables.json: ${interactable.id} requires unknown mission ${interactable.requiresMission}`,
+      );
+    }
+    if (interactable.transitionZone && !zoneIds.has(interactable.transitionZone)) {
+      errors.push(
+        `interactables.json: ${interactable.id} transitions to unknown zone ${interactable.transitionZone}`,
+      );
+    }
+    for (const [field, barkId] of [
+      ['bark', interactable.bark],
+      ['failBark', interactable.failBark],
+    ] as const) {
+      if (barkId && !barkIds.has(barkId)) {
+        errors.push(`interactables.json: ${interactable.id} ${field} references missing ${barkId}`);
+      }
+    }
+  }
+
   // Dialogues.
   for (const dialogue of dialogues) {
     if (!npcIds.has(dialogue.speaker)) {
@@ -687,6 +800,7 @@ export function validateAllContent(): ValidationResult {
       npcs,
       locations,
       missions,
+      interactables,
       dialogues,
       barks,
       frameData: frameData!,

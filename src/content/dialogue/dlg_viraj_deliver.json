@@ -1,0 +1,38 @@
+{
+  "id": "dlg_viraj_deliver",
+  "speaker": "NPC_CAPTAIN_VIRAJ",
+  "root": "vd1",
+  "nodes": [
+    {
+      "id": "vd1",
+      "text": "Dusk and no report. I was starting to write you off as ash.",
+      "next": "vd2"
+    },
+    {
+      "id": "vd2",
+      "text": "Well? What did the stall keeper give you?",
+      "options": [
+        {
+          "text": "Vasanti's stall is emptied. Dhanraj saw who did it.",
+          "next": "vd3",
+          "setsFlag": "m2_delivered"
+        },
+        {
+          "text": "The alley said more than the man did. Here is his ledger.",
+          "next": "vd3",
+          "setsFlag": "m2_delivered"
+        }
+      ]
+    },
+    {
+      "id": "vd3",
+      "text": "Ash-touched hands, a staff, and a man who walked like he owned the street. That is a Council problem now.",
+      "next": "vd4"
+    },
+    {
+      "id": "vd4",
+      "text": "The Council will want this kept quiet. It will not stay quiet. Go \u2014 and keep the token on you.",
+      "next": null
+    }
+  ]
+}

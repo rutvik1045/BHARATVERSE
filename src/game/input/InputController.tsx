@@ -10,7 +10,7 @@ import {
   closeDialogue,
 } from '../dialogue/dialogueController';
 import { useDialogueStore } from '../dialogue/dialogueStore';
-import { requestInteract } from '../npc/npcSession';
+import { requestWorldInteract } from '../interaction/interactionSession';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useUiStore } from '../../store/useUiStore';
 import { actionForCode } from './inputMap';
@@ -137,7 +137,7 @@ export function InputController(): null {
         }
         case 'interact': {
           event.preventDefault();
-          requestInteract();
+          requestWorldInteract();
           return;
         }
         case 'attack': {
@@ -297,7 +297,7 @@ export function InputController(): null {
       if (ui.screen === 'game') ui.setPaused(!ui.paused);
     };
     const onInteract = () => {
-      requestInteract();
+      requestWorldInteract();
     };
     const onBlockStart = () => setBlockHeld(true);
     const onBlockEnd = () => setBlockHeld(false);

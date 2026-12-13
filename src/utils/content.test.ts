@@ -37,6 +37,79 @@ describe('content validation (§13.8)', () => {
     }
   });
 
+  it('resolves every mission objective target to shipped content', () => {
+    const content = validateAllContent().content!;
+    const locationIds = new Set(content.locations.map((location) => location.id));
+    const npcIds = new Set(content.npcs.map((npc) => npc.id));
+    const itemIds = new Set(content.items.map((item) => item.id));
+    const interactableIds = new Set(content.interactables.map((entry) => entry.id));
+    const interactableItems = new Set(
+      content.interactables.map((entry) => entry.grantsItem).filter(Boolean) as string[],
+    );
+    const interactableGroups = new Set(
+      content.interactables.map((entry) => entry.group).filter(Boolean) as string[],
+    );
+
+    // Phase 7 shipped four mission POIs that had never existed in locations.json.
+    // This test exists so that class of gap fails CI instead of a playtest.
+    for (const mission of content.missions) {
+      for (const objective of mission.objectives) {
+        const target = objective.target;
+        const resolved =
+          locationIds.has(target) ||
+          npcIds.has(target) ||
+          itemIds.has(target) ||
+          interactableIds.has(target) ||
+          interactableItems.has(target) ||
+          interactableGroups.has(target);
+        expect(resolved, `${mission.id}.${objective.id} target ${target}`).toBe(true);
+      }
+    }
+  });
+
+  it('makes every mission flag reachable by shipped content', () => {
+    const content = validateAllContent().content!;
+    const produced = new Set<string>();
+    for (const dialogue of content.dialogues) {
+      for (const node of dialogue.nodes) {
+        if (node.setsFlag) produced.add(node.setsFlag);
+        for (const option of node.options ?? []) {
+          if (option.setsFlag) produced.add(option.setsFlag);
+        }
+      }
+    }
+    for (const entry of content.interactables) {
+      for (const flag of entry.setsFlags ?? []) produced.add(flag);
+    }
+    for (const mission of content.missions) {
+      produced.add(`${mission.id.toLowerCase()}_started`);
+      produced.add(`${mission.id.toLowerCase()}_complete`);
+      for (const optional of mission.optional) produced.add(optional.flag);
+      for (const objective of mission.objectives) {
+        // Positional objectives are set by the mission director when the bounds are entered.
+        if (['reach', 'travel', 'traverse', 'follow'].includes(objective.type)) {
+          produced.add(String(objective.completeWhen.flag));
+        }
+      }
+    }
+    expect(produced.has('prologue_done')).toBe(true);
+
+    for (const mission of content.missions) {
+      for (const objective of mission.objectives) {
+        const flag = objective.completeWhen.flag;
+        if (!flag) continue;
+        expect(produced.has(String(flag)), `${mission.id}.${objective.id} waits on ${flag}`).toBe(true);
+      }
+      for (const term of mission.startCondition.all ?? []) {
+        if (!term.flag) continue;
+        expect(
+          produced.has(String(term.flag)),
+          `${mission.id} starts on ${String(term.flag)}`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it('keeps every zone reachable through the manifest', () => {
     const content = validateAllContent().content!;
     const bundleIds = new Set(content.manifest.bundles.map((bundle) => bundle.id));

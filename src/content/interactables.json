@@ -1,0 +1,225 @@
+{
+  "interactables": [
+    {
+      "id": "INT_GATE_ROAD_TOWN",
+      "zone": "Z1_GATE",
+      "position": [
+        0,
+        0,
+        28.6
+      ],
+      "radius": 3.5,
+      "verb": "Travel",
+      "label": "Road to Vayunagar market",
+      "kind": "transition",
+      "transitionZone": "Z2_TOWN",
+      "oneShot": false,
+      "bark": "BARK_TRAVEL"
+    },
+    {
+      "id": "INT_MARKET_BENCH",
+      "zone": "Z2_TOWN",
+      "position": [
+        2,
+        0,
+        10
+      ],
+      "radius": 2.2,
+      "verb": "Wait",
+      "label": "Stone bench \u2014 wait for dusk",
+      "kind": "bench",
+      "timeAdvance": "dusk",
+      "setsFlags": [
+        "waited_for_dusk"
+      ],
+      "oneShot": false,
+      "bark": "BARK_DUSK_FALLS"
+    },
+    {
+      "id": "INT_MARKET_ROAD_GATE",
+      "zone": "Z2_TOWN",
+      "position": [
+        0,
+        0,
+        26.5
+      ],
+      "radius": 3.5,
+      "verb": "Travel",
+      "label": "Road to the river gate",
+      "kind": "transition",
+      "transitionZone": "Z1_GATE",
+      "oneShot": false,
+      "bark": "BARK_TRAVEL"
+    },
+    {
+      "id": "INT_MARKET_ROAD_WHARF",
+      "zone": "Z2_TOWN",
+      "position": [
+        0,
+        0,
+        -24.5
+      ],
+      "radius": 3.5,
+      "verb": "Travel",
+      "label": "Wharf road",
+      "kind": "transition",
+      "transitionZone": "Z3_RIVER",
+      "oneShot": false,
+      "bark": "BARK_TRAVEL"
+    },
+    {
+      "id": "INT_ALLEY_SPOT_CRATE",
+      "zone": "Z2_TOWN",
+      "position": [
+        -18.2,
+        0,
+        -9.4
+      ],
+      "radius": 2.2,
+      "verb": "Search",
+      "label": "Roped crate",
+      "kind": "pickup",
+      "group": "POI_ALLEY_SPOTS",
+      "grantsItem": "ITM_LEDGER_01",
+      "setsFlags": [
+        "alley_ledger_found"
+      ],
+      "requiresMission": "M2",
+      "oneShot": true
+    },
+    {
+      "id": "INT_ALLEY_SPOT_BARREL",
+      "zone": "Z2_TOWN",
+      "position": [
+        -17.6,
+        0,
+        -13.2
+      ],
+      "radius": 2.2,
+      "verb": "Search",
+      "label": "Cold brazier",
+      "kind": "pickup",
+      "group": "POI_ALLEY_SPOTS",
+      "setsFlags": [
+        "alley_spot_brazier"
+      ],
+      "requiresMission": "M2",
+      "oneShot": true,
+      "bark": "BARK_ALLEY_SPOT"
+    },
+    {
+      "id": "INT_ALLEY_SPOT_SACK",
+      "zone": "Z2_TOWN",
+      "position": [
+        -16.2,
+        0,
+        -7.6
+      ],
+      "radius": 2.2,
+      "verb": "Search",
+      "label": "Torn spice sack",
+      "kind": "pickup",
+      "group": "POI_ALLEY_SPOTS",
+      "setsFlags": [
+        "alley_spot_sack"
+      ],
+      "requiresMission": "M2",
+      "oneShot": true,
+      "bark": "BARK_ALLEY_SPOT"
+    },
+    {
+      "id": "INT_RIVER_ROAD_TOWN",
+      "zone": "Z3_RIVER",
+      "position": [
+        0,
+        0,
+        19.5
+      ],
+      "radius": 3.5,
+      "verb": "Travel",
+      "label": "Wharf road to the market",
+      "kind": "transition",
+      "transitionZone": "Z2_TOWN",
+      "oneShot": false,
+      "bark": "BARK_TRAVEL"
+    },
+    {
+      "id": "INT_SHRINE_PLATE_A",
+      "zone": "Z3_RIVER",
+      "position": [
+        -1.9,
+        1.7,
+        -19.0
+      ],
+      "radius": 1.5,
+      "verb": "Step on",
+      "label": "Sunken weight plate (left)",
+      "kind": "plate",
+      "setsFlags": [
+        "m3_plate_a"
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "INT_SHRINE_PLATE_B",
+      "zone": "Z3_RIVER",
+      "position": [
+        1.9,
+        1.7,
+        -19.0
+      ],
+      "radius": 1.5,
+      "verb": "Step on",
+      "label": "Sunken weight plate (right)",
+      "kind": "plate",
+      "setsFlags": [
+        "m3_plate_b"
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "INT_SHRINE_DOOR",
+      "zone": "Z3_RIVER",
+      "position": [
+        0,
+        1.7,
+        -20.4
+      ],
+      "radius": 3.0,
+      "verb": "Open",
+      "label": "Shrine door \u2014 the stone asks for weight",
+      "kind": "door",
+      "requiresFlags": [
+        "m3_plate_a",
+        "m3_plate_b"
+      ],
+      "setsFlags": [
+        "m3_door_open"
+      ],
+      "oneShot": true,
+      "bark": "BARK_SHRINE_OPEN",
+      "failBark": "BARK_SHRINE_REFUSED"
+    },
+    {
+      "id": "INT_SHRINE_CHARM",
+      "zone": "Z3_RIVER",
+      "position": [
+        0,
+        1.7,
+        -20.6
+      ],
+      "radius": 2.2,
+      "verb": "Take",
+      "label": "Sun-brass charm",
+      "kind": "pickup",
+      "grantsItem": "ITM_CHARM_01",
+      "setsFlags": [
+        "m3_charm_found"
+      ],
+      "requiresFlags": [
+        "m3_door_open"
+      ],
+      "oneShot": true
+    }
+  ]
+}

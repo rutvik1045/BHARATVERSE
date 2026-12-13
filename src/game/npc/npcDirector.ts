@@ -7,6 +7,7 @@ import type { GameContent, Npc, Zone } from '../../utils/contentSchema';
 import { useNpcStore } from '../../store/useNpcStore';
 import type { CombatDirector } from '../combat/combatDirector';
 import { isDialogueOpen, startDialogue } from '../dialogue/dialogueController';
+import type { InteractionCandidate } from '../interaction/interactionTypes';
 import type { PlayerController } from '../player/playerController';
 import type { PhysicsWorld } from '../physics/world';
 import { NpcBrain, type NpcBarkKey } from './npcBrain';
@@ -31,7 +32,6 @@ export class NpcDirector {
   private readonly player: PlayerController;
   private readonly combat: CombatDirector;
   private readonly content: GameContent;
-  private promptNpcId: string | null = null;
 
   constructor(
     world: PhysicsWorld,
@@ -140,8 +140,6 @@ export class NpcDirector {
         });
       }
     }
-
-    this.updatePrompt(playerPosition);
   }
 
   sync(): void {
@@ -157,11 +155,23 @@ export class NpcDirector {
 
   /** Nearest NPC the player is facing inside its interaction radius. */
   interactable(): NpcActor | null {
+    let best: NpcActor | null = null;
+    let bestScore = -Infinity;
+    for (const candidate of this.candidates()) {
+      if (candidate.score > bestScore) {
+        bestScore = candidate.score;
+        best = this.npcs.find((npc) => npc.def.id === candidate.id) ?? null;
+      }
+    }
+    return best;
+  }
+
+  /** §7.9 ranked candidates, merged with world interactables by the coordinator. */
+  candidates(): Array<InteractionCandidate & { score: number }> {
     const playerPosition = this.player.position;
     const forwardX = -Math.sin(this.player.facingYaw);
     const forwardZ = -Math.cos(this.player.facingYaw);
-    let best: NpcActor | null = null;
-    let bestScore = -Infinity;
+    const results: Array<InteractionCandidate & { score: number }> = [];
 
     for (const npc of this.npcs) {
       const dx = npc.position.x - playerPosition.x;
@@ -169,15 +179,23 @@ export class NpcDirector {
       const distance = Math.hypot(dx, dz);
       if (distance > npc.def.interactRadius + 0.6) continue;
       if (!npc.def.behaviours.includes('talk')) continue;
-      const facingDot = distance < 0.6 ? 1 : (forwardX * dx + forwardZ * dz) / distance;
-      if (facingDot < 0.15) continue;
-      const score = facingDot - distance * 0.05;
-      if (score > bestScore) {
-        bestScore = score;
-        best = npc;
-      }
+      const dot = distance < 0.6 ? 1 : (forwardX * dx + forwardZ * dz) / distance;
+      if (dot < 0.2) continue;
+      results.push({
+        id: npc.def.id,
+        kind: 'npc',
+        name: npc.def.name,
+        verb: 'Talk',
+        priority: 1,
+        x: npc.position.x,
+        y: npc.position.y + PROMPT_HEIGHT,
+        z: npc.position.z,
+        distance,
+        dot,
+        score: 10 + dot - distance * 0.05,
+      });
     }
-    return best;
+    return results;
   }
 
   interact(): boolean {
@@ -186,29 +204,6 @@ export class NpcDirector {
     if (!npc) return false;
     this.combat.emitNoise(this.player.position.x, this.player.position.z, 'interact');
     return startDialogue(npc.def.id);
-  }
-
-  private updatePrompt(playerPosition: Vector3): void {
-    const target = this.interactable();
-    const store = useNpcStore.getState();
-    if (!target) {
-      if (this.promptNpcId !== null) {
-        this.promptNpcId = null;
-        store.setPrompt(null);
-      }
-      return;
-    }
-    if (this.promptNpcId === target.def.id) return;
-    this.promptNpcId = target.def.id;
-    void playerPosition;
-    store.setPrompt({
-      npcId: target.def.id,
-      name: target.def.name,
-      verb: 'Talk',
-      x: target.position.x,
-      y: target.position.y + PROMPT_HEIGHT,
-      z: target.position.z,
-    });
   }
 
   private emitBark(npc: NpcActor, key: NpcBarkKey): void {

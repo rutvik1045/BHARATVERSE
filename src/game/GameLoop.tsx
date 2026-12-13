@@ -6,6 +6,8 @@ import { useFrame } from '@react-three/fiber';
 import { useCombatStore } from './combat/combatStore';
 import type { CombatDirector } from './combat/combatDirector';
 import { isDialogueOpen } from './dialogue/dialogueController';
+import type { InteractionCoordinator } from './interaction/interactionCoordinator';
+import type { MissionDirector } from './missions/missionDirector';
 import type { NpcDirector } from './npc/npcDirector';
 import { useUiStore } from '../store/useUiStore';
 import { getContent } from '../utils/contentSchema';
@@ -20,11 +22,13 @@ interface Props {
   spawn: [number, number, number];
   director: CombatDirector;
   npcs: NpcDirector;
+  missions: MissionDirector;
+  interactions: InteractionCoordinator;
 }
 
 const RESET_PLANE = -12;
 
-export function GameLoop({ world, player, spawn, director, npcs }: Props): null {
+export function GameLoop({ world, player, spawn, director, npcs, missions, interactions }: Props): null {
   const tuning = getContent().tuning;
   const accumulator = useRef(0);
   const lastTime = useRef(performance.now());
@@ -67,6 +71,8 @@ export function GameLoop({ world, player, spawn, director, npcs }: Props): null 
       // Combat resolves first so its dodge impulse and hit-stop apply to this tick.
       director.step(fixed, intent);
       npcs.step(fixed);
+      missions.step();
+      interactions.step();
       const combat = director.combat;
       const frozen = director.frozen;
       const actionLocked =
