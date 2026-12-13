@@ -4,6 +4,7 @@ import { getContent } from '../utils/contentSchema';
 import { useCombatStore } from '../game/combat/combatStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useUiStore } from '../store/useUiStore';
+import { MissionTracker } from './MissionTracker';
 
 export function Hud() {
   const hp = usePlayerStore((state) => state.hp);
@@ -57,15 +58,16 @@ export function Hud() {
       </div>
 
       <div className="hud__right">
+        <MissionTracker />
         <p className="hud__zone">{zone?.name ?? zoneId}</p>
         <p className="hud__hint">
           {hasEnemies
-            ? 'click attack · hold click heavy · RMB block · Q dodge · E talk'
-            : 'drag to look · Shift sprint · Space jump · E talk · Esc pause'}
+            ? 'click attack · hold click heavy · RMB block · Q dodge · E interact'
+            : 'drag to look · Shift sprint · Space jump · E interact · Esc pause'}
         </p>
       </div>
 
-      <p className="hud__build">Phase 6 slice build · AI, NPCs, dialogue</p>
+      <p className="hud__build">Phase 7 slice build · missions, tracker, checkpoints</p>
     </div>
   );
 }

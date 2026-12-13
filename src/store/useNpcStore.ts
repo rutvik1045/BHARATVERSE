@@ -2,7 +2,10 @@
 import { create } from 'zustand';
 
 export interface PromptTarget {
-  npcId: string;
+  /** Present for NPC targets; world objects carry `worldId` instead. */
+  npcId?: string;
+  worldId?: string;
+  kind?: 'mission' | 'npc' | 'pickup';
   name: string;
   verb: string;
   x: number;

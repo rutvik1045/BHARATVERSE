@@ -109,12 +109,16 @@ describe('interaction + dialogue hand-off', () => {
     player.faceTowards(0, 1);
     tick(world, player, combat, npcs);
     expect(npcs.interactable()?.def.id).toBe('NPC_ELDER_BHUVAN');
-    expect(useNpcStore.getState().prompt?.name).toBe('Elder Bhuvan');
+    // Prompt ownership moved to the interaction coordinator (§7.9) in Phase 7;
+    // the director now publishes ranked candidates instead of writing the store.
+    const facing = npcs.candidates();
+    expect(facing.map((candidate) => candidate.id)).toContain('NPC_ELDER_BHUVAN');
+    expect(facing[0].priority).toBe(1);
 
     player.faceTowards(0, -1); // turn around
     tick(world, player, combat, npcs);
     expect(npcs.interactable()).toBeNull();
-    expect(useNpcStore.getState().prompt).toBeNull();
+    expect(npcs.candidates()).toHaveLength(0);
     world.dispose();
   });
 

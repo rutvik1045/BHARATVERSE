@@ -8,6 +8,10 @@ import { CombatFx } from './combat/CombatFx';
 import { EnemyAvatar } from './combat/EnemyAvatar';
 import { setCombatDirector } from './combat/combatSession';
 import { closeDialogue } from './dialogue/dialogueController';
+import { currentCheckpoint, setCheckpoint } from './checkpoint';
+import { InteractionCoordinator } from './interaction/interactionCoordinator';
+import { setInteractHandler } from './interaction/interactionSession';
+import { MissionDirector } from './missions/missionDirector';
 import { useNpcStore } from '../store/useNpcStore';
 import { InteractionPrompt } from './npc/InteractionPrompt';
 import { NpcAvatar } from './npc/NpcAvatar';
@@ -64,16 +68,30 @@ export function GameScene({ zoneId }: Props) {
     [world, player, content, zone, director],
   );
 
+  const missions = useMemo(
+    () => new MissionDirector(player, zone, content),
+    [player, zone, content],
+  );
+
+  const interactions = useMemo(
+    () => new InteractionCoordinator(npcs, missions),
+    [npcs, missions],
+  );
+
   useEffect(() => {
     setCombatDirector(director);
     setNpcDirector(npcs);
+    // §8.11: standing in a zone for the first time seeds its checkpoint.
+    if (currentCheckpoint()?.zoneId !== zone.id) setCheckpoint(zone.id, zone.spawn);
+    setInteractHandler(() => interactions.interact());
     return () => {
       setCombatDirector(null);
       setNpcDirector(null);
+      setInteractHandler(null);
       closeDialogue();
       useNpcStore.getState().reset();
     };
-  }, [director, npcs]);
+  }, [director, npcs, interactions, zone.id, zone.spawn]);
 
   useEffect(() => {
     director.setAssistMode(assistMode);
@@ -107,6 +125,8 @@ export function GameScene({ zoneId }: Props) {
         spawn={zone.spawn}
         director={director}
         npcs={npcs}
+        missions={missions}
+        interactions={interactions}
       />
       <StatsProbe />
       <InputController />

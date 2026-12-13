@@ -7,7 +7,16 @@
       "type": "hamlet",
       "discoveryXp": 25,
       "mapIcon": "dot_hamlet",
-      "bounds": [[-20, -20], [20, 20]],
+      "bounds": [
+        [
+          -20,
+          -20
+        ],
+        [
+          20,
+          20
+        ]
+      ],
       "secret": false
     },
     {
@@ -17,7 +26,35 @@
       "type": "district",
       "discoveryXp": 25,
       "mapIcon": "dot_gate",
-      "bounds": [[-8, 18], [8, 30]],
+      "bounds": [
+        [
+          -8,
+          18
+        ],
+        [
+          8,
+          30
+        ]
+      ],
+      "secret": false
+    },
+    {
+      "id": "POI_GATE_DUTY_POST",
+      "name": "Duty Post Stairs",
+      "zone": "Z1_GATE",
+      "type": "poi",
+      "discoveryXp": 10,
+      "mapIcon": "dot_post",
+      "bounds": [
+        [
+          -6,
+          17
+        ],
+        [
+          -1,
+          21.5
+        ]
+      ],
       "secret": false
     },
     {
@@ -27,7 +64,16 @@
       "type": "district",
       "discoveryXp": 25,
       "mapIcon": "dot_market",
-      "bounds": [[10, -140], [80, -90]],
+      "bounds": [
+        [
+          -10,
+          -12
+        ],
+        [
+          10,
+          8
+        ]
+      ],
       "secret": false
     },
     {
@@ -37,7 +83,35 @@
       "type": "poi",
       "discoveryXp": 15,
       "mapIcon": "dot_alley",
-      "bounds": [[-22, -18], [-14, -6]],
+      "bounds": [
+        [
+          -22,
+          -18
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      "secret": false
+    },
+    {
+      "id": "POI_ALLEY_SPOTS",
+      "name": "Stall Alley \u2014 search line",
+      "zone": "Z2_TOWN",
+      "type": "poi",
+      "discoveryXp": 10,
+      "mapIcon": "dot_alley",
+      "bounds": [
+        [
+          -21,
+          -15
+        ],
+        [
+          -15,
+          -7
+        ]
+      ],
       "secret": false
     },
     {
@@ -47,7 +121,16 @@
       "type": "poi",
       "discoveryXp": 15,
       "mapIcon": "dot_dock",
-      "bounds": [[-8, -8], [8, 4]],
+      "bounds": [
+        [
+          -8,
+          -8
+        ],
+        [
+          8,
+          4
+        ]
+      ],
       "secret": false
     },
     {
@@ -57,7 +140,35 @@
       "type": "poi",
       "discoveryXp": 15,
       "mapIcon": "dot_shrine",
-      "bounds": [[-8, -28], [8, -16]],
+      "bounds": [
+        [
+          -6,
+          -21.0
+        ],
+        [
+          6,
+          -17.0
+        ]
+      ],
+      "secret": false
+    },
+    {
+      "id": "POI_SHRINE_PIER",
+      "name": "Broken Pier",
+      "zone": "Z3_RIVER",
+      "type": "poi",
+      "discoveryXp": 10,
+      "mapIcon": "dot_pier",
+      "bounds": [
+        [
+          -4,
+          -17.0
+        ],
+        [
+          4,
+          -9.0
+        ]
+      ],
       "secret": false
     },
     {
@@ -67,8 +178,36 @@
       "type": "secret",
       "discoveryXp": 40,
       "mapIcon": "dot_shard",
-      "bounds": [[-24, -24], [-18, -16]],
+      "bounds": [
+        [
+          -24,
+          -24
+        ],
+        [
+          -18,
+          -16
+        ]
+      ],
       "secret": true
+    },
+    {
+      "id": "POI_SHRINE_DOOR",
+      "name": "Sealed Shrine Door",
+      "zone": "Z3_RIVER",
+      "type": "poi",
+      "discoveryXp": 0,
+      "mapIcon": "dot_door",
+      "bounds": [
+        [
+          -3,
+          -21.0
+        ],
+        [
+          3,
+          -19.2
+        ]
+      ],
+      "secret": false
     }
   ]
 }

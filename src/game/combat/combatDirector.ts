@@ -183,14 +183,19 @@ export class CombatDirector {
     return this.zone.spawn;
   }
 
+  get zoneId(): string {
+    return this.zone.id;
+  }
+
   /** Broadcasts a noise the AI can hear (sprint / combat / interaction). */
   emitNoise(x: number, z: number, kind: HearingEvent): void {
     this.noises.push({ x, z, kind, life: 0.35 });
   }
 
-  restart(): void {
+  restart(spawnOverride?: [number, number, number]): void {
+    const spawn = spawnOverride ?? this.zone.spawn;
     this.combat.revive();
-    this.player.reset(this.zone.spawn);
+    this.player.reset(spawn);
     for (const enemy of this.enemies) {
       enemy.brain.reset({ x: enemy.spawn[0], z: enemy.spawn[2] });
       const target = {

@@ -120,7 +120,25 @@ export function SettingsPanel({ onClose }: Props) {
             checked={settings.subtitles}
             onChange={(e) => settings.set('subtitles', e.target.checked)}
           />
-          <span>Subtitles (dialogue arrives Phase 6)</span>
+          <span>Subtitles</span>
+        </label>
+
+        <label className="field field--check">
+          <input
+            type="checkbox"
+            checked={settings.showMissionTracker}
+            onChange={(e) => settings.set('showMissionTracker', e.target.checked)}
+          />
+          <span>Objective tracker</span>
+        </label>
+
+        <label className="field field--check">
+          <input
+            type="checkbox"
+            checked={settings.showMissionDistances}
+            onChange={(e) => settings.set('showMissionDistances', e.target.checked)}
+          />
+          <span>Tracker distances</span>
         </label>
 
         <label className="field field--check">

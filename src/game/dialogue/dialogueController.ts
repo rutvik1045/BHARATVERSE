@@ -25,12 +25,28 @@ function publish(): void {
   }
 }
 
+/**
+ * §7.5 reaction trees: an NPC can carry `variants`, and the first one whose flag
+ * is set replaces the base tree. Mission givers use this to change what they say
+ * once a mission is handed out, delivered or finished.
+ */
+export function dialogueIdFor(npcId: string): string | null {
+  const content = getContent();
+  const npc = content.npcs.find((candidate) => candidate.id === npcId);
+  if (!npc) return null;
+  for (const variant of npc.variants ?? []) {
+    if (flagPort.has(variant.requiresFlag)) return variant.dialogue;
+  }
+  return npc.dialogue;
+}
+
 export function startDialogue(npcId: string): boolean {
   if (session) return false;
   const content = getContent();
   const npc = content.npcs.find((candidate) => candidate.id === npcId);
   if (!npc) return false;
-  const dialogue = content.dialogues.find((candidate) => candidate.id === npc.dialogue);
+  const dialogueId = dialogueIdFor(npcId) ?? npc.dialogue;
+  const dialogue = content.dialogues.find((candidate) => candidate.id === dialogueId);
   if (!dialogue) return false;
 
   session = new DialogueSession(dialogue, npc.name, flagPort);

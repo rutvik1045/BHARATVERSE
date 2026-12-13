@@ -15,6 +15,7 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Hud } from './ui/Hud';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { MenuScreen } from './ui/MenuScreen';
+import { MissionBanner } from './ui/MissionBanner';
 import { PauseMenu } from './ui/PauseMenu';
 import { VirtualJoystick } from './ui/VirtualJoystick';
 
@@ -92,6 +93,7 @@ export function App() {
           </ErrorBoundary>
           {!paused && !gameOver && <Hud />}
           {!paused && !gameOver && <BarkToast />}
+          {!paused && !gameOver && <MissionBanner />}
           {paused && <PauseMenu />}
           {gameOver && <GameOverOverlay />}
           <DialogueOverlay />

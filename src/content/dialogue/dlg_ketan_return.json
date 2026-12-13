@@ -1,0 +1,38 @@
+{
+  "id": "dlg_ketan_return",
+  "speaker": "NPC_KETAN",
+  "root": "kr1",
+  "nodes": [
+    {
+      "id": "kr1",
+      "text": "You went in. And you came out. That door has not opened for anyone in six years.",
+      "next": "kr2"
+    },
+    {
+      "id": "kr2",
+      "text": "So \u2014 the charm. What happens to it now?",
+      "options": [
+        {
+          "text": "It goes back to the shrine. Not into a pocket.",
+          "next": "kr3",
+          "setsFlag": "m3_returned"
+        },
+        {
+          "text": "Your mother should hold it until the Council asks.",
+          "next": "kr4",
+          "setsFlag": "m3_returned"
+        }
+      ]
+    },
+    {
+      "id": "kr3",
+      "text": "Then the river keeps its promise, and I keep my boat. Take the coin \u2014 I owe the shrine a fare.",
+      "next": null
+    },
+    {
+      "id": "kr4",
+      "text": "She'll cry. She always does. Go on, before she starts.",
+      "next": null
+    }
+  ]
+}

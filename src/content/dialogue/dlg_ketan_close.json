@@ -1,0 +1,12 @@
+{
+  "id": "dlg_ketan_close",
+  "speaker": "NPC_KETAN",
+  "root": "kc1",
+  "nodes": [
+    {
+      "id": "kc1",
+      "text": "The boat's yours whenever the water's low. Just don't tell the Captain I said that.",
+      "next": null
+    }
+  ]
+}
