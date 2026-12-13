@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.9.0-slice` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.10.0-slice` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -8,6 +8,23 @@
 npm install
 npm run dev
 ```
+
+### Performance commands
+
+```bash
+npm run perf:report        # per-zone budgets from content data; non-zero exit on breach
+npm run build              # production build (dist/)
+npm run build:share        # build + share/bharatverse-<version>/ (RUN.txt, manifest, no maps)
+```
+
+Open the game with `?soak=1` to make the `F3` overlay report heap growth per minute, sample
+count and a flat/unproven verdict. Settings → Display holds the Low/Medium/High/Auto presets and
+the "Run 5 s benchmark" button; Auto never applies a tier without the confirmation dialog.
+
+The menu bundles React, the shell and `three` (333 kB gzip). Rapier and the scene load as a
+separate chunk when the game screen mounts — first entry shows "Preparing scene" while it
+arrives. Do not `await RAPIER.init()` in `main.tsx`; physics init belongs to
+`src/game/physics/ready.ts`. See `docs/test-reports/PHASE-10.md`.
 
 Open the printed URL. The main menu sits over a slow 3D dusk shot of the river gate and offers:
 

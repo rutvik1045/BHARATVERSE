@@ -21,6 +21,7 @@ import { NpcDirector } from './npc/npcDirector';
 import { setNpcDirector } from './npc/npcSession';
 import { InputController } from './input/InputController';
 import { GameLoop } from './GameLoop';
+import { BenchmarkProbe } from './perf/BenchmarkProbe';
 import { PlayerAvatar } from './player/PlayerAvatar';
 import { PlayerController } from './player/playerController';
 import { PhysicsWorld } from './physics/world';
@@ -138,6 +139,7 @@ export function GameScene({ zoneId }: Props) {
       <InteractionPrompt />
       <CombatFx />
       <CameraRig world={world} player={player} />
+      <BenchmarkProbe />
       <GameLoop
         world={world}
         player={player}

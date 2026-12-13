@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Color } from 'three';
 
-import { resolvedShadows, useSettingsStore } from '../../store/useSettingsStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { profileFor, tierFromSettings } from '../perf/quality';
 import { lightingFor } from './lighting';
 
 interface Props {
@@ -11,19 +12,25 @@ interface Props {
 
 export function Lighting({ zoneId }: Props): React.JSX.Element {
   const preset = lightingFor(zoneId);
-  const shadowSetting = useSettingsStore((state) => resolvedShadows(state));
+  const tier = useSettingsStore(tierFromSettings);
+  const profile = profileFor(tier);
+  const shadowSetting = useSettingsStore((state) => state.shadows);
   const gl = useThree((state) => state.gl);
 
   useEffect(() => {
     gl.toneMappingExposure = preset.exposure;
   }, [gl, preset.exposure]);
 
-  const shadowMapSize = shadowSetting === 'high' ? 2048 : 1024;
+  const shadowsOn = shadowSetting !== 'off' && profile.shadows !== 'off';
+  const shadowMapSize = profile.shadowMapSize;
 
   return (
     <>
       <color attach="background" args={[preset.sky]} />
-      <fog attach="fog" args={[preset.fog, preset.fogNear, preset.fogFar]} />
+      <fog
+        attach="fog"
+        args={[preset.fog, preset.fogNear, preset.fogFar * profile.fogScale]}
+      />
       <hemisphereLight
         args={[new Color(preset.hemiSky), new Color(preset.hemiGround), preset.hemiIntensity]}
       />
@@ -32,7 +39,7 @@ export function Lighting({ zoneId }: Props): React.JSX.Element {
         color={preset.sunColor}
         intensity={preset.sunIntensity}
         position={preset.sunPosition}
-        castShadow={shadowSetting !== 'off'}
+        castShadow={shadowsOn}
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
         shadow-camera-left={-45}
@@ -43,7 +50,7 @@ export function Lighting({ zoneId }: Props): React.JSX.Element {
         shadow-camera-far={140}
         shadow-bias={-0.0006}
       />
-      {shadowSetting === 'off' && (
+      {!shadowsOn && (
         <directionalLight color={preset.sunColor} intensity={0.35} position={[0, -1, 0]} />
       )}
     </>

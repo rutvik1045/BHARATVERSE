@@ -1,11 +1,18 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 
 import { loadBundle, textureStats } from './game/assets/assetLoader';
-import { GameCanvas } from './game/GameCanvas';
+// §17 10.1 — the engine + physics chunk (Rapier is ~760 kB gzip) must not block
+// the menu. It is fetched when the game screen mounts, behind the loading UI.
+const GameCanvas = lazy(() =>
+  import('./game/GameCanvas').then((module) => ({ default: module.GameCanvas })),
+);
 import { zoneById } from './utils/contentSchema';
 import { useAssetStore } from './store/useAssetStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useTimeStore } from './store/useTimeStore';
+import { profileFor, tierFromSettings } from './game/perf/quality';
+import { setFxCapScale } from './game/combat/fx';
+import { soakEnabled, startSoak, stopSoak } from './game/perf/soakRuntime';
 import { useUiStore } from './store/useUiStore';
 import { useCombatStore } from './game/combat/combatStore';
 import { BarkToast } from './ui/BarkToast';
@@ -17,11 +24,12 @@ import { Hud } from './ui/Hud';
 import { AudioController } from './game/audio/AudioController';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { MenuScreen } from './ui/MenuScreen';
+import { QualityBenchmark } from './ui/QualityBenchmark';
 import { MissionBanner } from './ui/MissionBanner';
 import { GamePanels } from './ui/GamePanels';
 import { VirtualJoystick } from './ui/VirtualJoystick';
 
-const MAX_ANISOTROPY = 8;
+
 
 export function App() {
   const screen = useUiStore((state) => state.screen);
@@ -37,6 +45,19 @@ export function App() {
   const postFx = useSettingsStore((state) => state.postFx);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
   const timeOfDay = useTimeStore((state) => state.timeOfDay);
+  const tier = useSettingsStore(tierFromSettings);
+  const profile = profileFor(tier);
+
+  // §19.8 soak mode: `?soak=1` samples the heap every 10 s for the overlay.
+  useEffect(() => {
+    if (soakEnabled()) startSoak();
+    return () => stopSoak();
+  }, []);
+
+  // §15.1: the quality tier scales the pooled FX budget too.
+  useEffect(() => {
+    setFxCapScale(profile.fxCapScale);
+  }, [profile.fxCapScale]);
 
   // Real bundle loading with determinate progress (§8.10 / §13.6).
   useEffect(() => {
@@ -55,7 +76,7 @@ export function App() {
               useAssetStore.getState().update(report.loaded, report.total, report.label);
             }
           },
-          MAX_ANISOTROPY,
+          profile.anisotropy,
         );
         await loadBundle(
           zone.bundle,
@@ -66,7 +87,7 @@ export function App() {
                 .update(report.loaded, report.total, `${zone.name} — ${report.label}`);
             }
           },
-          MAX_ANISOTROPY,
+          profile.anisotropy,
         );
         const stats = textureStats();
         useAssetStore.getState().complete(stats.count, stats.megabytes);
@@ -97,13 +118,23 @@ export function App() {
       {screen === 'game' && (
         <div className={`game-shell${paused ? ' is-paused' : ''}`}>
           <ErrorBoundary label="Game scene">
-            <GameCanvas zoneId={activeZone} />
+            <Suspense
+              fallback={
+                <div className="scene-loading" role="status">
+                  <p className="eyebrow">Preparing scene</p>
+                  <p>Loading the engine…</p>
+                </div>
+              }
+            >
+              <GameCanvas zoneId={activeZone} />
+            </Suspense>
           </ErrorBoundary>
           {postFx && <div className={`grade grade--${timeOfDay}`} aria-hidden="true" />}
           {!paused && !gameOver && showHud && <Hud />}
           {!paused && !gameOver && <BarkToast />}
           {!paused && !gameOver && <MissionBanner />}
           <GamePanels />
+          <QualityBenchmark />
           {gameOver && <GameOverOverlay />}
           <DialogueOverlay />
           <VirtualJoystick />

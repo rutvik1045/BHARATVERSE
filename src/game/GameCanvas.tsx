@@ -1,20 +1,65 @@
+import { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from 'three';
 
 import { useUiStore } from '../store/useUiStore';
-import { resolveQuality, resolvedShadows, useSettingsStore } from '../store/useSettingsStore';
+import { useSettingsStore } from '../store/useSettingsStore';
+import { profileFor, tierFromSettings } from './perf/quality';
+import { ensurePhysicsReady } from './physics/ready';
 import { GameScene } from './GameScene';
 
 interface Props {
   zoneId: string;
 }
 
+type PhysicsState = 'pending' | 'ready' | 'failed';
+
 export function GameCanvas({ zoneId }: Props) {
+  // §15.1 — wait for the wasm before building the world; GameScene constructs
+  // colliders synchronously on its first render.
+  const [physics, setPhysics] = useState<PhysicsState>('pending');
+  useEffect(() => {
+    let alive = true;
+    ensurePhysicsReady().then(
+      () => {
+        if (alive) setPhysics('ready');
+      },
+      (error: unknown) => {
+        console.error('Physics engine failed to initialise', error);
+        if (alive) setPhysics('failed');
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (physics === 'failed') {
+    return (
+      <div className="scene-loading" role="alert">
+        <p className="eyebrow">Physics engine</p>
+        <p>Could not start the simulator. Reload to try again.</p>
+      </div>
+    );
+  }
+  if (physics === 'pending') {
+    return (
+      <div className="scene-loading" role="status">
+        <p className="eyebrow">Preparing scene</p>
+        <p>Starting the physics engine…</p>
+      </div>
+    );
+  }
+
   const paused = useUiStore((state) => state.paused);
   const renderScale = useSettingsStore((state) => state.renderScale);
-  const quality = useSettingsStore((state) => resolveQuality(state));
-  const shadows = useSettingsStore((state) => resolvedShadows(state) !== 'off');
-  const antialias = useSettingsStore((state) => state.antialias);
+  const tier = useSettingsStore(tierFromSettings);
+  const profile = profileFor(tier);
+  // Presets own shadows and AA (§15.1); the individual settings still win when
+  // the player overrides them on the Display tab.
+  const shadows =
+    useSettingsStore((state) => state.shadows) !== 'off' && profile.shadows !== 'off';
+  const antialias = useSettingsStore((state) => state.antialias) && profile.antialias;
 
   const deviceDpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const dpr = Math.max(0.5, Math.min(deviceDpr, 2) * renderScale);
@@ -26,7 +71,7 @@ export function GameCanvas({ zoneId }: Props) {
       dpr={dpr}
       shadows={shadows}
       gl={{
-        antialias: antialias && quality !== 'low',
+        antialias,
         powerPreference: 'high-performance',
         alpha: false,
         stencil: false,

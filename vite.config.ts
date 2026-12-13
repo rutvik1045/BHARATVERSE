@@ -23,6 +23,9 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
     allowedHosts: true,
+    // Build artifacts live in the repo root; watching them reloaded the page
+    // mid-session when `build:share` ran next to a dev server.
+    watch: { ignored: ['**/dist/**', '**/share/**'] },
   },
   preview: {
     host: '0.0.0.0',
@@ -32,6 +35,20 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // §15.1 / §17 10.1 — split the three heavy vendors so a content or UI change
+    // does not invalidate the engine chunk in the browser cache.
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          // Rapier stays with the lazily imported game chunk (§15.1).
+          if (id.includes('@dimforge/rapier3d-compat')) return undefined;
+          const path = id.split('node_modules/')[1] ?? '';
+          if (/^(three|@react-three)[/]/.test(path)) return 'vendor-three';
+          return 'vendor-react';
+        },
+      },
+    },
   },
   test: {
     // Physics/game tests stay in node; React tests opt into jsdom with a

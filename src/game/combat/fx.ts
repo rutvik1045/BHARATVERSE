@@ -23,6 +23,20 @@ export interface FloatingNumber {
 /** §15.3 — hard caps so a boss pile-up can never spawn unbounded FX. */
 export const FX_CAPS = { sparks: 12, numbers: 10 } as const;
 
+let capScale = 1;
+
+/** §15.1 — the quality tier scales the pooled FX budget (0.5 on low). */
+export function setFxCapScale(scale: number): void {
+  capScale = Math.min(1, Math.max(0.25, Number.isFinite(scale) ? scale : 1));
+}
+
+export function fxCaps(): { sparks: number; numbers: number } {
+  return {
+    sparks: Math.max(2, Math.round(FX_CAPS.sparks * capScale)),
+    numbers: Math.max(2, Math.round(FX_CAPS.numbers * capScale)),
+  };
+}
+
 export const fxRuntime = {
   pendingSparks: [] as Spark[],
   pendingNumbers: [] as FloatingNumber[],
@@ -31,11 +45,11 @@ export const fxRuntime = {
   activeNumbers: 0,
 };
 
-export function vfxStats(): { sparks: number; numbers: number; caps: typeof FX_CAPS } {
+export function vfxStats(): { sparks: number; numbers: number; caps: { sparks: number; numbers: number } } {
   return {
     sparks: fxRuntime.activeSparks + fxRuntime.pendingSparks.length,
     numbers: fxRuntime.activeNumbers + fxRuntime.pendingNumbers.length,
-    caps: FX_CAPS,
+    caps: fxCaps(),
   };
 }
 
@@ -46,7 +60,7 @@ export function spawnSpark(
   color = '#FFD9A0',
   size = 0.55,
 ): void {
-  if (fxRuntime.activeSparks + fxRuntime.pendingSparks.length >= FX_CAPS.sparks) return;
+  if (fxRuntime.activeSparks + fxRuntime.pendingSparks.length >= fxCaps().sparks) return;
   fxRuntime.pendingSparks.push({ x, y, z, life: 0.2, maxLife: 0.2, color, size });
 }
 
@@ -57,6 +71,6 @@ export function spawnNumber(
   text: string,
   color = '#F6ECDA',
 ): void {
-  if (fxRuntime.activeNumbers + fxRuntime.pendingNumbers.length >= FX_CAPS.numbers) return;
+  if (fxRuntime.activeNumbers + fxRuntime.pendingNumbers.length >= fxCaps().numbers) return;
   fxRuntime.pendingNumbers.push({ x, y, z, life: 0.85, maxLife: 0.85, text, color });
 }

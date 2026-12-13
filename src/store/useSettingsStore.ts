@@ -4,6 +4,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type Quality = 'auto' | 'low' | 'medium' | 'high';
+/** Concrete tier (no `auto`). Stored so `auto` has a resolved answer (§8.9). */
+export type QualityTier = 'low' | 'medium' | 'high';
 export type ShadowQuality = 'off' | 'low' | 'high';
 export type SubtitleSize = 'S' | 'M' | 'L';
 export type TypewriterSpeed = 'fast' | 'instant';
@@ -11,6 +13,8 @@ export type CameraAssist = 'off' | 'low' | 'medium' | 'high';
 
 export interface Settings {
   quality: Quality;
+  /** §8.9 "Auto": the tier the benchmark chose. Defaults to medium until measured. */
+  autoTier: QualityTier;
   renderScale: number;
   shadows: ShadowQuality;
   /** Camera X sensitivity (horizontal). */
@@ -60,6 +64,7 @@ const clamp = (value: number, min: number, max: number) =>
 
 export const DEFAULT_SETTINGS: Settings = {
   quality: 'auto',
+  autoTier: 'medium',
   renderScale: 0.9,
   shadows: 'low',
   sensitivity: 1.0,
@@ -110,6 +115,9 @@ export function clampSettings(input: Partial<Settings>): Settings {
     cameraAssist: (['off', 'low', 'medium', 'high'] as const).includes(merged.cameraAssist)
       ? merged.cameraAssist
       : 'low',
+    autoTier: (['low', 'medium', 'high'] as const).includes(merged.autoTier)
+      ? merged.autoTier
+      : 'medium',
   };
 }
 

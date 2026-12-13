@@ -1,4 +1,4 @@
-// Rapier wrapper. RAPIER.init() runs once at boot (main.tsx) before React mounts,
+// Rapier wrapper. RAPIER.init() runs once when the game screen mounts (physics/ready.ts),
 // so everything here is synchronous and allocation-light.
 import RAPIER from '@dimforge/rapier3d-compat';
 import { Euler, Quaternion, Vector3 } from 'three';
