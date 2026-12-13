@@ -8,6 +8,7 @@ import zonesJson from '../content/zones.json';
 import itemsJson from '../content/items.json';
 import npcsJson from '../content/npcs.json';
 import locationsJson from '../content/locations.json';
+import frameDataJson from '../content/combat/frameData.json';
 
 export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 export const Vec2BoundsSchema = z.tuple([z.tuple([z.number(), z.number()]), z.tuple([z.number(), z.number()])]);
@@ -24,6 +25,94 @@ export const MATERIAL_KEYS = [
   'water',
 ] as const;
 export const MaterialKeySchema = z.enum(MATERIAL_KEYS);
+
+/* -------------------------------------------------------------- frame data */
+
+export const MoveFrameSchema = z
+  .object({
+    id: z.string().min(2),
+    label: z.string().min(2),
+    comboIndex: z.number().int().min(0).max(3),
+    windup: z.number().int().positive(),
+    active: z.number().int().positive(),
+    recovery: z.number().int().nonnegative(),
+    damage: z.number().positive(),
+    stamina: z.number().positive(),
+    reach: z.number().positive(),
+    arcDeg: z.number().min(30).max(360),
+    hitStop: z.number().int().min(0).max(12),
+    staggerFrames: z.number().int().nonnegative(),
+    chainAtRecoveryPct: z.number().min(0).max(100),
+    knockdown: z.boolean(),
+    cameraShake: z.number().min(0).max(1),
+  })
+  .strict();
+
+export const EnemyArchetypeSchema = z
+  .object({
+    id: z.string().regex(/^E_[A-Z0-9_]+$/),
+    name: z.string().min(2),
+    hp: z.number().positive(),
+    /** Passive targets may be stationary (speed 0). */
+    speed: z.number().nonnegative(),
+    damageLight: z.number().positive(),
+    damageSpecial: z.number().positive(),
+    windup: z.number().int().positive(),
+    active: z.number().int().positive(),
+    recovery: z.number().int().nonnegative(),
+    cooldown: z.number().nonnegative(),
+    reach: z.number().positive(),
+    attackRange: z.number().positive(),
+    aggroRange: z.number().nonnegative(),
+    staggerLight: z.number().int().nonnegative(),
+    staggerHeavy: z.number().int().nonnegative(),
+    xp: z.number().int().nonnegative(),
+    bodyColor: z.string().startsWith('#'),
+    hoodColor: z.string().startsWith('#'),
+    /** Passive targets (training dummy) never leave idle and never attack. */
+    passive: z.boolean().optional(),
+  })
+  .strict();
+
+export const FrameDataSchema = z
+  .object({
+    playerMoves: z.object({
+      light1: MoveFrameSchema,
+      light2: MoveFrameSchema,
+      light3: MoveFrameSchema,
+      heavy: MoveFrameSchema,
+      sprintAttack: MoveFrameSchema,
+    }),
+    dodge: z
+      .object({
+        windup: z.number().int().nonnegative(),
+        iFrames: z.number().int().positive(),
+        recovery: z.number().int().nonnegative(),
+        stamina: z.number().positive(),
+        distance: z.number().positive(),
+        repeatPenaltyPct: z.number().min(0).max(100),
+        repeatWindowFrames: z.number().int().positive(),
+      })
+      .strict(),
+    block: z
+      .object({
+        staminaPerSecond: z.number().nonnegative(),
+        staminaPerBlockedHit: z.number().nonnegative(),
+        damageChip: z.number().min(0).max(1),
+      })
+      .strict(),
+    enemies: z.record(EnemyArchetypeSchema),
+    arena: z.record(
+      z.array(
+        z.object({
+          archetype: z.string(),
+          spawn: Vec3Schema,
+          elite: z.boolean().optional(),
+        }),
+      ),
+    ),
+  })
+  .strict();
 
 /* ------------------------------------------------------------------ tuning */
 
@@ -78,6 +167,26 @@ export const TuningSchema = z
       targetFps: z.number().int().positive(),
       renderScaleDefault: z.number().min(0.25).max(1),
       dprCap: z.number().min(1).max(4),
+    }),
+    combat: z.object({
+      hpMax: z.number().positive(),
+      hpPerLevel: z.number().positive(),
+      staminaMax: z.number().positive(),
+      healthRegen: z.number().nonnegative(),
+      healthRegenDelay: z.number().nonnegative(),
+      staminaRegen: z.number().nonnegative(),
+      staminaRegenDelay: z.number().nonnegative(),
+      windedRecoveryThreshold: z.number().positive(),
+      inputBufferFrames: z.number().int().positive(),
+      staggerComposureLimit: z.number().int().positive(),
+      composureWindowSec: z.number().positive(),
+      composureMultiplier: z.number().min(1).max(3),
+      maxConcurrentAttackers: z.number().int().positive(),
+      orbitDistance: z.number().positive(),
+      assistDamageMultiplier: z.number().min(0.1).max(1),
+      assistCooldownMultiplier: z.number().min(1).max(2),
+      levelXpTable: z.array(z.number().positive()).min(1),
+      xpSwordBonusLevel: z.number().int().positive(),
     }),
   })
   .strict()
@@ -274,6 +383,9 @@ export type Location = z.infer<typeof LocationSchema>;
 export type Mission = z.infer<typeof MissionSchema>;
 export type Dialogue = z.infer<typeof DialogueSchema>;
 export type Manifest = z.infer<typeof ManifestSchema>;
+export type FrameData = z.infer<typeof FrameDataSchema>;
+export type EnemyArchetype = z.infer<typeof EnemyArchetypeSchema>;
+export type MoveFrame = z.infer<typeof MoveFrameSchema>;
 export type MaterialKey = z.infer<typeof MaterialKeySchema>;
 
 export interface GameContent {
@@ -285,6 +397,7 @@ export interface GameContent {
   locations: Location[];
   missions: Mission[];
   dialogues: Dialogue[];
+  frameData: FrameData;
 }
 
 export interface ValidationResult {
@@ -324,6 +437,7 @@ export function validateAllContent(): ValidationResult {
   const itemsFile = collectParse(ItemsFileSchema, itemsJson, 'items.json', errors);
   const npcsFile = collectParse(NpcsFileSchema, npcsJson, 'npcs.json', errors);
   const locationsFile = collectParse(LocationsFileSchema, locationsJson, 'locations.json', errors);
+  const frameData = collectParse(FrameDataSchema, frameDataJson, 'combat/frameData.json', errors);
 
   const missions: Mission[] = [];
   for (const [path, mod] of Object.entries(missionModules)) {
@@ -352,6 +466,23 @@ export function validateAllContent(): ValidationResult {
   const locationIds = new Set(locations.map((l) => l.id));
   const missionIds = new Set(missions.map((m) => m.id));
   const dialogueIds = new Set(dialogues.map((d) => d.id));
+
+  // Combat arena definitions must reference real zones and archetypes.
+  for (const [zoneId, spawns] of Object.entries(frameData?.arena ?? {})) {
+    if (!zoneIds.has(zoneId)) {
+      errors.push(`combat/frameData.json: arena references unknown zone ${zoneId}`);
+    }
+    for (const spawn of spawns) {
+      if (!frameData?.enemies[spawn.archetype]) {
+        errors.push(`combat/frameData.json: arena ${zoneId} uses unknown archetype ${spawn.archetype}`);
+      }
+    }
+  }
+  for (const [id, archetype] of Object.entries(frameData?.enemies ?? {})) {
+    if (archetype.id !== id) {
+      errors.push(`combat/frameData.json: enemy key ${id} does not match id ${archetype.id}`);
+    }
+  }
 
   // Zones <-> manifest.
   for (const zone of zones) {
@@ -478,6 +609,7 @@ export function validateAllContent(): ValidationResult {
       locations,
       missions,
       dialogues,
+      frameData: frameData!,
     },
   };
 }

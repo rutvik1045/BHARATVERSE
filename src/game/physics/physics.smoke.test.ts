@@ -78,10 +78,11 @@ describe('character controller on the real test range (§13.4)', () => {
       tick(world, player);
       apex = Math.max(apex, player.position.y);
     }
-    // v²/2g with the §13.4 numbers (4.6 m/s, −18 m/s²). §19.1 expects 1.05 m —
-    // that mismatch is flagged as AMD-01 in the Phase-2 report, not silently
-    // "fixed" in code.
-    const expectedApex = (4.6 * 4.6) / (2 * 18);
+    // AMD-01 Option A: jumpVelocity 6.15 m/s at gravity −18 m/s² → ~1.05 m apex,
+    // the §19.1 number. Derive from content so a retune cannot hide here.
+    const playerTuning = getContent().tuning.player;
+    const expectedApex = (playerTuning.jumpVelocity ** 2) / (2 * Math.abs(playerTuning.gravity));
+    expect(expectedApex).toBeCloseTo(1.05, 2);
     expect(apex - groundY).toBeGreaterThan(expectedApex * 0.75);
     expect(apex - groundY).toBeLessThan(expectedApex * 1.25 + 0.08);
 

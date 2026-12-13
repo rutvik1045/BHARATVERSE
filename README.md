@@ -4,15 +4,18 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — Phase 2 complete (of 12)
+## Status — Phase 5 complete (of 12)
 
 | Phase | Scope | State |
 |---|---|---|
 | 1 — Foundation | Vite + React + TS, R3F canvas, loader with real progress, dev overlay, content validator, tuning data | **Done** |
 | 2 — Player & camera | Rapier capsule controller, locomotion state machine, camera rig with wall probe, input map, movement test range | **Done** (feel sheet needs a human pass — see report) |
-| 3+ | Character art, world kit, combat, AI, missions, UI shell, audio, mobile | Not started |
+| 3 — World kit & encounter | Authored modular kit, encounter blocking | Deferred — Phase 5 was pulled forward because combat is the slice's feel |
+| 4 — Character art | Rigged Aarav mesh + 17-clip set | Deferred — placeholder avatar still procedural |
+| 5 — Combat | Frame-data combat FSM, hit detection in active windows, i-frames, block, winded, composure, Scavenger/Initiate brains, combat arena | **Done** (automated gate green; recorded 30 fps capture still pending) |
+| 6+ | AI, missions, UI shell, audio, mobile | Not started |
 
-Current build: third-person blockout exploration across four zones (river gate, market, riverfront, movement test range) with no combat, NPCs or missions yet. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
+Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop — light chain, heavy, sprint attack, dodge with i-frames, block, stamina and the winded lock, composure-resistant staggers, and two enemy brains. No NPCs, dialogue or missions yet. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
 ## Run it
 
@@ -26,7 +29,7 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Vite dev server (0.0.0.0:5173) |
 | `npm run build` | Type-check + production build to `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm test` | Vitest: 50 tests (content data, movement maths, camera maths, save integrity, and a headless Rapier run through the real test range) |
+| `npm test` | Vitest: 97 tests (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, save integrity, plus headless Rapier runs through the real test range and the real arena) |
 | `npm run validate:content` | Content schema + cross-reference gate |
 | `npm run gen:textures` | Regenerate the authored placeholder textures into `public/assets/tex/` |
 
@@ -38,10 +41,14 @@ npm run dev        # http://localhost:5173
 | Sprint (toggle) | `Shift` |
 | Jump | `Space` |
 | Camera | drag (mouse or right half of touch screen), wheel to zoom |
+| Light attack | `LMB` (click) / `F` / touch **Attack** |
+| Heavy attack | hold `LMB` ≥0.35 s and release / `H` |
+| Block | hold `RMB` / keep `C` held |
+| Dodge roll | `Q` / touch **Dodge** |
 | Pause | `Esc` |
 | Performance overlay | `F3` |
 
-Combat verbs are declared in the input map (§9.1) but are not bound to UI until their systems exist.
+Lock-on, interact, inventory, map and mission log stay declared-but-hidden in the input map until their systems exist (§18 honesty clause).
 
 ## Repository map
 
@@ -54,6 +61,7 @@ src/
     physics/          Rapier world wrapper
     player/           controller, movement maths, jump buffer, placeholder avatar
     camera/           camera maths + rig
+    combat/           frame-data combat FSM, enemy brains, director (Rapier bridge), FX, HUD store
     input/            input map, mutable input state, DOM listeners
     world/            zone renderer, lighting presets
     assets/           bundle loader, material library

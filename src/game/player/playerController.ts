@@ -22,6 +22,9 @@ export interface TickCommand {
   sprint: boolean;
   jump: boolean;
   cameraYaw: number;
+  /** Dodge impulse in world units per second (combat supplied). */
+  externalX?: number;
+  externalZ?: number;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -138,9 +141,9 @@ export class PlayerController {
     );
 
     const movement = {
-      x: this.horizontal.x * dt,
+      x: (this.horizontal.x + (cmd.externalX ?? 0)) * dt,
       y: this.verticalVelocity * dt,
-      z: this.horizontal.z * dt,
+      z: (this.horizontal.z + (cmd.externalZ ?? 0)) * dt,
     };
 
     this.controller.computeColliderMovement(this.collider, movement);
@@ -220,6 +223,12 @@ export class PlayerController {
 
     this.jumpBuffer.tick();
     this.jumpFramesRemaining = this.jumpBuffer.framesRemaining;
+  }
+
+  /** Combat auto-face: turn the capsule toward a world direction. */
+  faceTowards(dx: number, dz: number): void {
+    if (Math.hypot(dx, dz) < 0.001) return;
+    this.facingYaw = Math.atan2(-dx, -dz);
   }
 
   /** Called after world.step() so the render transform matches physics exactly. */

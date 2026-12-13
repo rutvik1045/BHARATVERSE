@@ -1,11 +1,13 @@
 // GDD §13.2 — fixed 30 Hz logic tick with an accumulator and a catch-up cap;
-// rendering runs free. Pause freezes the accumulator entirely.
+// rendering runs free. Pause and death freeze the accumulator entirely.
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 
+import { useCombatStore } from './combat/combatStore';
+import type { CombatDirector } from './combat/combatDirector';
 import { useUiStore } from '../store/useUiStore';
 import { getContent } from '../utils/contentSchema';
-import { consumeJump, inputState } from './input/inputState';
+import { consumeCombatInput, consumeJump, inputState } from './input/inputState';
 import type { PlayerController } from './player/playerController';
 import type { PhysicsWorld } from './physics/world';
 import { cameraRuntime, loopRuntime, playerRuntime } from './runtime';
@@ -14,11 +16,12 @@ interface Props {
   world: PhysicsWorld;
   player: PlayerController;
   spawn: [number, number, number];
+  director: CombatDirector;
 }
 
 const RESET_PLANE = -12;
 
-export function GameLoop({ world, player, spawn }: Props): null {
+export function GameLoop({ world, player, spawn, director }: Props): null {
   const tuning = getContent().tuning;
   const accumulator = useRef(0);
   const lastTime = useRef(performance.now());
@@ -33,7 +36,7 @@ export function GameLoop({ world, player, spawn }: Props): null {
     const elapsedMs = Math.min(now - lastTime.current, 250);
     lastTime.current = now;
 
-    if (useUiStore.getState().paused) {
+    if (useUiStore.getState().paused || useCombatStore.getState().gameOver) {
       accumulator.current = 0;
       return;
     }
@@ -44,19 +47,49 @@ export function GameLoop({ world, player, spawn }: Props): null {
     const started = performance.now();
 
     while (accumulator.current >= fixed && steps < tuning.logic.maxCatchUpSteps) {
-      player.step(fixed, {
-        x: inputState.moveX,
-        z: inputState.moveZ,
-        sprint: inputState.sprint,
-        jump: consumeJump(),
+      const readyInput = consumeCombatInput();
+      const intent = {
+        light: readyInput.light,
+        heavy: readyInput.heavy,
+        dodge: readyInput.dodge,
+        blockHeld: readyInput.blockHeld,
+        sprinting: inputState.sprint,
+        moveX: inputState.moveX,
+        moveZ: inputState.moveZ,
         cameraYaw: cameraRuntime.yaw,
-      });
-      world.step(fixed);
-      player.sync();
+      };
+
+      // Combat resolves first so its dodge impulse and hit-stop apply to this tick.
+      director.step(fixed, intent);
+      const combat = director.combat;
+      const frozen = director.frozen;
+      const actionLocked =
+        combat.state === 'attacking' ||
+        combat.state === 'dodging' ||
+        combat.state === 'hurt' ||
+        combat.state === 'dead';
+
+      if (!frozen) {
+        player.step(fixed, {
+          x: actionLocked ? 0 : inputState.moveX,
+          z: actionLocked ? 0 : inputState.moveZ,
+          sprint: inputState.sprint,
+          jump: actionLocked ? false : consumeJump(),
+          cameraYaw: cameraRuntime.yaw,
+          externalX: combat.dodgeVelocity.x,
+          externalZ: combat.dodgeVelocity.z,
+        });
+        world.step(fixed);
+        player.sync();
+        director.sync();
+      }
+
       accumulator.current -= fixed;
       steps += 1;
       loopRuntime.logicTicks += 1;
       stepsThisSecond.current += 1;
+
+      if (useCombatStore.getState().gameOver) break;
     }
     if (steps === tuning.logic.maxCatchUpSteps) accumulator.current = 0;
 

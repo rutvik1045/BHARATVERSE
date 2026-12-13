@@ -12,14 +12,18 @@
     "sprintSpeed": 7.2,
     "acceleration": 18,
     "deceleration": 24,
-    "jumpVelocity": 4.6,
+    "jumpVelocity": 6.15,
     "gravity": -18,
     "airControl": 0.35,
     "stepHeight": 0.35,
     "slopeMaxDeg": 45,
     "snapToGround": 0.4,
     "maxFallSpeed": -40,
-    "spawn": [0, 1.1, 6]
+    "spawn": [
+      0,
+      1.1,
+      6
+    ]
   },
   "camera": {
     "distance": 4.2,
@@ -48,5 +52,31 @@
     "targetFps": 60,
     "renderScaleDefault": 0.9,
     "dprCap": 2
+  },
+  "combat": {
+    "hpMax": 100,
+    "hpPerLevel": 10,
+    "staminaMax": 100,
+    "healthRegen": 5,
+    "healthRegenDelay": 4,
+    "staminaRegen": 22,
+    "staminaRegenDelay": 0.7,
+    "windedRecoveryThreshold": 25,
+    "inputBufferFrames": 15,
+    "staggerComposureLimit": 3,
+    "composureWindowSec": 4,
+    "composureMultiplier": 1.4,
+    "maxConcurrentAttackers": 4,
+    "orbitDistance": 3.0,
+    "assistDamageMultiplier": 0.75,
+    "assistCooldownMultiplier": 1.15,
+    "levelXpTable": [
+      100,
+      150,
+      220,
+      300,
+      400
+    ],
+    "xpSwordBonusLevel": 3
   }
 }

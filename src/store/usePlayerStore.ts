@@ -14,6 +14,8 @@ export interface PlayerSnapshotState {
   speed: number;
   state: string;
   grounded: boolean;
+  winded: boolean;
+  kills: number;
   update: (patch: Partial<Omit<PlayerSnapshotState, 'update'>>) => void;
 }
 
@@ -29,5 +31,7 @@ export const usePlayerStore = create<PlayerSnapshotState>((set) => ({
   speed: 0,
   state: 'idle',
   grounded: true,
+  winded: false,
+  kills: 0,
   update: (patch) => set(patch),
 }));

@@ -1,6 +1,6 @@
 # AMD-01 — Jump apex conflicts with the movement spec
 
-- **Status:** Proposed (needs owner decision at the Phase 2 gate)
+- **Status:** **Applied (Option A) in `tuning.json` — owner sign-off pending.** `player.jumpVelocity` is 6.15 m/s; the headless test now derives the expected apex from content, so §19.1's 1.05 m ±5% is the checked number.
 - **Date:** 13 Dec 2026
 - **Affects:** §13.4, §19.1, tuning.json `player.jumpVelocity`
 

@@ -79,6 +79,22 @@ export function VirtualJoystick() {
       <div className="touch-controls__buttons">
         <button
           type="button"
+          className="touch-btn touch-btn--attack"
+          aria-label="Attack"
+          onPointerDown={() => window.dispatchEvent(new CustomEvent('bv-attack'))}
+        >
+          Attack
+        </button>
+        <button
+          type="button"
+          className="touch-btn touch-btn--ghost"
+          aria-label="Dodge"
+          onPointerDown={() => window.dispatchEvent(new CustomEvent('bv-dodge'))}
+        >
+          Dodge
+        </button>
+        <button
+          type="button"
           className="touch-btn"
           aria-label="Jump"
           onPointerDown={() => window.dispatchEvent(new CustomEvent('bv-jump'))}

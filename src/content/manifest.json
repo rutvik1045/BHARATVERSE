@@ -104,9 +104,25 @@
     }
   ],
   "zones": [
-    { "id": "Z_TEST_RANGE", "bundle": "bundle_core" },
-    { "id": "Z1_GATE", "bundle": "bundle_z1_gate" },
-    { "id": "Z2_TOWN", "bundle": "bundle_z2_town" },
-    { "id": "Z3_RIVER", "bundle": "bundle_z3_river" }
+    {
+      "id": "Z_TEST_RANGE",
+      "bundle": "bundle_core"
+    },
+    {
+      "id": "Z1_GATE",
+      "bundle": "bundle_z1_gate"
+    },
+    {
+      "id": "Z2_TOWN",
+      "bundle": "bundle_z2_town"
+    },
+    {
+      "id": "Z3_RIVER",
+      "bundle": "bundle_z3_river"
+    },
+    {
+      "id": "Z_COMBAT_ARENA",
+      "bundle": "bundle_core"
+    }
   ]
 }
