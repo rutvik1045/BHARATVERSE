@@ -1,0 +1,45 @@
+{
+  "id": "M2",
+  "title": "Secrets of the Market",
+  "category": "main",
+  "giver": "NPC_CAPTAIN_VIRAJ",
+  "startCondition": { "all": [{ "flag": "m1_complete" }, { "timeOfDay": "dusk" }] },
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Meet the contact at Vasanti's stall",
+      "type": "talk",
+      "target": "NPC_DHANRAJ",
+      "completeWhen": { "flag": "dhanraj_met" }
+    },
+    {
+      "id": "O2",
+      "text": "Search the alley behind the stall",
+      "type": "interactCount",
+      "target": "POI_ALLEY_SPOTS",
+      "count": 3,
+      "completeWhen": { "item": "ITM_LEDGER_01", "min": 1 }
+    },
+    {
+      "id": "O3",
+      "text": "Return to Captain Viraj",
+      "type": "talk",
+      "target": "NPC_CAPTAIN_VIRAJ",
+      "completeWhen": { "flag": "m2_delivered" }
+    }
+  ],
+  "optional": [
+    { "id": "S1", "text": "Press Dhanraj harder", "xp": 20, "flag": "dhanraj_pressed" }
+  ],
+  "failCondition": null,
+  "rewards": {
+    "xp": 140,
+    "coins": 60,
+    "items": ["ITM_FAVOUR_DHANRAJ"],
+    "unlock": ["M3"]
+  },
+  "prerequisites": ["M1"],
+  "npcs": ["NPC_CAPTAIN_VIRAJ", "NPC_DHANRAJ"],
+  "location": "POI_MARKET",
+  "designNote": "All 3 alley spots within 6 m; correct crate hinted by fresh rope prop-set, never glowing."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "dlg_ketan_root",
+  "speaker": "NPC_KETAN",
+  "root": "k1",
+  "nodes": [
+    { "id": "k1", "text": "It's not worth a copper to anyone but my mother. That's exactly why I need it back.", "next": "k2" },
+    { "id": "k2", "text": "Sun-brass charm. Went down with the shrine steps when the river took the pier.", "options": [
+      { "text": "I'll take the boat.", "next": "k3", "setsFlag": "m3_started" },
+      { "text": "Later.", "next": "k4" }
+    ] },
+    { "id": "k3", "text": "Two gaps in the pier. Old stone doesn't forgive a hurried foot.", "next": null },
+    { "id": "k4", "text": "Later is what everyone says. The river doesn't wait, but I do.", "next": null }
+  ]
+}

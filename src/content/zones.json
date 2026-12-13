@@ -1,0 +1,1268 @@
+{
+  "zones": [
+    {
+      "id": "Z_TEST_RANGE",
+      "name": "Movement Test Range",
+      "dev": true,
+      "bundle": "bundle_core",
+      "spawn": [
+        0,
+        1.1,
+        6
+      ],
+      "spawnYaw": 0,
+      "props": [
+        {
+          "id": "tr_ground",
+          "pos": [
+            0,
+            -0.5,
+            0
+          ],
+          "size": [
+            44,
+            1,
+            44
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "tr_wall_n",
+          "pos": [
+            0,
+            1,
+            -22
+          ],
+          "size": [
+            44,
+            2.4,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_wall_s",
+          "pos": [
+            0,
+            1,
+            22
+          ],
+          "size": [
+            44,
+            2.4,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_wall_e",
+          "pos": [
+            22,
+            1,
+            0
+          ],
+          "size": [
+            1,
+            2.4,
+            44
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_wall_w",
+          "pos": [
+            -22,
+            1,
+            0
+          ],
+          "size": [
+            1,
+            2.4,
+            44
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_ramp_30",
+          "pos": [
+            -8,
+            1.38,
+            -9
+          ],
+          "size": [
+            6,
+            0.4,
+            6
+          ],
+          "rotX": 30,
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "tr_ramp_50",
+          "pos": [
+            -15,
+            2.22,
+            -9
+          ],
+          "size": [
+            6,
+            0.4,
+            6
+          ],
+          "rotX": 50,
+          "material": "ashBrown"
+        },
+        {
+          "id": "tr_ramp_platform",
+          "pos": [
+            -8,
+            2.75,
+            -13.5
+          ],
+          "size": [
+            6,
+            0.6,
+            4
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_0",
+          "pos": [
+            8,
+            0.1,
+            4
+          ],
+          "size": [
+            3,
+            0.2,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_1",
+          "pos": [
+            8,
+            0.2,
+            3.4
+          ],
+          "size": [
+            3,
+            0.4,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_2",
+          "pos": [
+            8,
+            0.3,
+            2.8
+          ],
+          "size": [
+            3,
+            0.6,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_3",
+          "pos": [
+            8,
+            0.4,
+            2.2
+          ],
+          "size": [
+            3,
+            0.8,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_4",
+          "pos": [
+            8,
+            0.5,
+            1.6
+          ],
+          "size": [
+            3,
+            1.0,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_5",
+          "pos": [
+            8,
+            0.6,
+            1.0
+          ],
+          "size": [
+            3,
+            1.2,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_step_landing",
+          "pos": [
+            8,
+            0.6,
+            -0.5
+          ],
+          "size": [
+            3,
+            1.2,
+            2
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_gap_a",
+          "pos": [
+            -18,
+            0.6,
+            -2.1
+          ],
+          "size": [
+            4,
+            1.2,
+            3
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "tr_gap_b",
+          "pos": [
+            -18,
+            0.6,
+            2.1
+          ],
+          "size": [
+            4,
+            1.2,
+            3
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "tr_gap_marker",
+          "pos": [
+            -18,
+            1.28,
+            0
+          ],
+          "size": [
+            1.2,
+            0.16,
+            1.2
+          ],
+          "material": "brass"
+        },
+        {
+          "id": "tr_corridor_l",
+          "pos": [
+            14,
+            1.5,
+            -10
+          ],
+          "size": [
+            0.6,
+            3,
+            12
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_corridor_r",
+          "pos": [
+            18,
+            1.5,
+            -10
+          ],
+          "size": [
+            0.6,
+            3,
+            12
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_corridor_back",
+          "pos": [
+            16,
+            1.5,
+            -16
+          ],
+          "size": [
+            4.6,
+            3,
+            0.6
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "tr_camera_wall",
+          "pos": [
+            20,
+            3,
+            6
+          ],
+          "size": [
+            0.5,
+            6,
+            8
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "tr_landmark_pillar",
+          "pos": [
+            0,
+            2.5,
+            -19.5
+          ],
+          "size": [
+            1.2,
+            5,
+            1.2
+          ],
+          "material": "brass"
+        },
+        {
+          "id": "tr_channel",
+          "pos": [
+            4,
+            0.08,
+            10
+          ],
+          "size": [
+            0.5,
+            0.16,
+            8
+          ],
+          "material": "aether"
+        },
+        {
+          "id": "tr_plinth",
+          "pos": [
+            -4,
+            0.25,
+            10
+          ],
+          "size": [
+            3,
+            0.5,
+            3
+          ],
+          "material": "sandstoneMid"
+        }
+      ]
+    },
+    {
+      "id": "Z1_GATE",
+      "name": "Vayunagar River Gate",
+      "dev": false,
+      "bundle": "bundle_z1_gate",
+      "spawn": [
+        0,
+        1.1,
+        20
+      ],
+      "spawnYaw": 0,
+      "props": [
+        {
+          "id": "zg_ground",
+          "pos": [
+            0,
+            -0.5,
+            0
+          ],
+          "size": [
+            60,
+            1,
+            60
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_wall_n",
+          "pos": [
+            0,
+            3,
+            -28
+          ],
+          "size": [
+            60,
+            6,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_wall_e",
+          "pos": [
+            30,
+            3,
+            0
+          ],
+          "size": [
+            1,
+            6,
+            60
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_wall_w",
+          "pos": [
+            -30,
+            3,
+            0
+          ],
+          "size": [
+            1,
+            6,
+            60
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_gate_post_l",
+          "pos": [
+            -3.2,
+            3,
+            26
+          ],
+          "size": [
+            1.8,
+            6,
+            1.8
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_gate_post_r",
+          "pos": [
+            3.2,
+            3,
+            26
+          ],
+          "size": [
+            1.8,
+            6,
+            1.8
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_gate_lintel",
+          "pos": [
+            0,
+            6.3,
+            26
+          ],
+          "size": [
+            8.2,
+            1.4,
+            2
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_gate_brass",
+          "pos": [
+            0,
+            5.35,
+            25.4
+          ],
+          "size": [
+            5.4,
+            0.28,
+            0.6
+          ],
+          "material": "brass"
+        },
+        {
+          "id": "zg_wall_front_l",
+          "pos": [
+            -17.4,
+            3,
+            26
+          ],
+          "size": [
+            25,
+            6,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_wall_front_r",
+          "pos": [
+            17.4,
+            3,
+            26
+          ],
+          "size": [
+            25,
+            6,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_house_a",
+          "pos": [
+            -13,
+            2.5,
+            2
+          ],
+          "size": [
+            9,
+            5,
+            7
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_house_a_roof",
+          "pos": [
+            -13,
+            5.2,
+            2
+          ],
+          "size": [
+            9.6,
+            0.4,
+            7.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zg_house_b",
+          "pos": [
+            13,
+            2.5,
+            0
+          ],
+          "size": [
+            8,
+            5,
+            9
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_house_b_roof",
+          "pos": [
+            13,
+            5.2,
+            0
+          ],
+          "size": [
+            8.6,
+            0.4,
+            9.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zg_house_c",
+          "pos": [
+            -17,
+            4.5,
+            -16
+          ],
+          "size": [
+            10,
+            9,
+            8
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_house_c_roof",
+          "pos": [
+            -17,
+            9.2,
+            -16
+          ],
+          "size": [
+            10.6,
+            0.4,
+            8.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zg_stall_a",
+          "pos": [
+            7,
+            0.6,
+            -4
+          ],
+          "size": [
+            2.4,
+            1.2,
+            3.2
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_stall_a_awning",
+          "pos": [
+            7,
+            2.5,
+            -4
+          ],
+          "size": [
+            2.8,
+            0.18,
+            3.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zg_stall_b",
+          "pos": [
+            -6.5,
+            0.6,
+            -13
+          ],
+          "size": [
+            2.4,
+            1.2,
+            3.2
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_stall_b_awning",
+          "pos": [
+            -6.5,
+            2.5,
+            -13
+          ],
+          "size": [
+            2.8,
+            0.18,
+            3.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zg_plinth",
+          "pos": [
+            0,
+            0.35,
+            -4
+          ],
+          "size": [
+            3.2,
+            0.7,
+            3.2
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_plinth_top",
+          "pos": [
+            0,
+            0.75,
+            -4
+          ],
+          "size": [
+            2.4,
+            0.12,
+            2.4
+          ],
+          "material": "teal"
+        },
+        {
+          "id": "zg_channel",
+          "pos": [
+            0,
+            0.06,
+            6
+          ],
+          "size": [
+            0.5,
+            0.12,
+            14
+          ],
+          "material": "aether"
+        },
+        {
+          "id": "zg_stairs_a",
+          "pos": [
+            -7,
+            0.15,
+            18
+          ],
+          "size": [
+            4,
+            0.3,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_stairs_b",
+          "pos": [
+            -7,
+            0.3,
+            17
+          ],
+          "size": [
+            4,
+            0.6,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zg_landmark_tower",
+          "pos": [
+            20,
+            6,
+            -20
+          ],
+          "size": [
+            5,
+            12,
+            5
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zg_landmark_tower_top",
+          "pos": [
+            20,
+            12.4,
+            -20
+          ],
+          "size": [
+            6,
+            0.8,
+            6
+          ],
+          "material": "brass"
+        }
+      ]
+    },
+    {
+      "id": "Z2_TOWN",
+      "name": "Market Square",
+      "dev": false,
+      "bundle": "bundle_z2_town",
+      "spawn": [
+        0,
+        1.1,
+        16
+      ],
+      "spawnYaw": 0,
+      "props": [
+        {
+          "id": "zt_ground",
+          "pos": [
+            0,
+            -0.5,
+            0
+          ],
+          "size": [
+            44,
+            1,
+            56
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zt_wall_n",
+          "pos": [
+            0,
+            3,
+            -26
+          ],
+          "size": [
+            44,
+            6,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zt_wall_e",
+          "pos": [
+            22,
+            3,
+            0
+          ],
+          "size": [
+            1,
+            6,
+            56
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zt_wall_w",
+          "pos": [
+            -22,
+            3,
+            0
+          ],
+          "size": [
+            1,
+            6,
+            56
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zt_house_l",
+          "pos": [
+            -15,
+            3,
+            6
+          ],
+          "size": [
+            8,
+            6,
+            10
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zt_house_l_roof",
+          "pos": [
+            -15,
+            6.2,
+            6
+          ],
+          "size": [
+            8.6,
+            0.4,
+            10.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zt_house_r",
+          "pos": [
+            15,
+            3,
+            -8
+          ],
+          "size": [
+            8,
+            6,
+            10
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zt_house_r_roof",
+          "pos": [
+            15,
+            6.2,
+            -8
+          ],
+          "size": [
+            8.6,
+            0.4,
+            10.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zt_stall_1",
+          "pos": [
+            -5,
+            0.6,
+            2
+          ],
+          "size": [
+            2.2,
+            1.2,
+            3
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zt_stall_1_awning",
+          "pos": [
+            -5,
+            2.4,
+            2
+          ],
+          "size": [
+            2.6,
+            0.18,
+            3.4
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zt_stall_2",
+          "pos": [
+            5,
+            0.6,
+            2
+          ],
+          "size": [
+            2.2,
+            1.2,
+            3
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zt_stall_2_awning",
+          "pos": [
+            5,
+            2.4,
+            2
+          ],
+          "size": [
+            2.6,
+            0.18,
+            3.4
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zt_stall_3",
+          "pos": [
+            0,
+            0.6,
+            -6
+          ],
+          "size": [
+            2.2,
+            1.2,
+            3
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zt_stall_3_awning",
+          "pos": [
+            0,
+            2.4,
+            -6
+          ],
+          "size": [
+            2.6,
+            0.18,
+            3.4
+          ],
+          "material": "teal"
+        },
+        {
+          "id": "zt_alley_dark",
+          "pos": [
+            -20.5,
+            3,
+            -14
+          ],
+          "size": [
+            1.5,
+            6,
+            10
+          ],
+          "material": "ashBrown"
+        },
+        {
+          "id": "zt_channel",
+          "pos": [
+            0,
+            0.06,
+            8
+          ],
+          "size": [
+            0.5,
+            0.12,
+            12
+          ],
+          "material": "aether"
+        },
+        {
+          "id": "zt_bench",
+          "pos": [
+            2,
+            0.3,
+            10
+          ],
+          "size": [
+            1.8,
+            0.6,
+            0.7
+          ],
+          "material": "brass"
+        }
+      ]
+    },
+    {
+      "id": "Z3_RIVER",
+      "name": "Riverfront & Shrine Inlet",
+      "dev": false,
+      "bundle": "bundle_z3_river",
+      "spawn": [
+        0,
+        1.1,
+        18
+      ],
+      "spawnYaw": 0,
+      "props": [
+        {
+          "id": "zr_ground",
+          "pos": [
+            0,
+            -0.5,
+            6
+          ],
+          "size": [
+            50,
+            1,
+            30
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zr_water",
+          "pos": [
+            0,
+            -0.25,
+            -16
+          ],
+          "size": [
+            50,
+            0.4,
+            20
+          ],
+          "material": "water",
+          "solid": false
+        },
+        {
+          "id": "zr_dock",
+          "pos": [
+            0,
+            0.7,
+            -2
+          ],
+          "size": [
+            4,
+            0.4,
+            10
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_dock_post_l",
+          "pos": [
+            -1.8,
+            0.9,
+            -6.6
+          ],
+          "size": [
+            0.3,
+            2,
+            0.3
+          ],
+          "material": "ashBrown"
+        },
+        {
+          "id": "zr_dock_post_r",
+          "pos": [
+            1.8,
+            0.9,
+            -6.6
+          ],
+          "size": [
+            0.3,
+            2,
+            0.3
+          ],
+          "material": "ashBrown"
+        },
+        {
+          "id": "zr_pier_a",
+          "pos": [
+            0,
+            0.8,
+            -10
+          ],
+          "size": [
+            3,
+            0.4,
+            3
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_pier_b",
+          "pos": [
+            0,
+            0.8,
+            -15.5
+          ],
+          "size": [
+            3,
+            0.4,
+            3
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_shrine_base",
+          "pos": [
+            0,
+            1.1,
+            -22
+          ],
+          "size": [
+            12,
+            1.2,
+            10
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zr_shrine_plinth",
+          "pos": [
+            0,
+            2.4,
+            -22
+          ],
+          "size": [
+            8,
+            1.4,
+            7
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_shrine_pillar_l",
+          "pos": [
+            -2.6,
+            4.2,
+            -22
+          ],
+          "size": [
+            1,
+            3.2,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_shrine_pillar_r",
+          "pos": [
+            2.6,
+            4.2,
+            -22
+          ],
+          "size": [
+            1,
+            3.2,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_shrine_lintel",
+          "pos": [
+            0,
+            5.9,
+            -22
+          ],
+          "size": [
+            6.2,
+            0.8,
+            1.2
+          ],
+          "material": "brass"
+        },
+        {
+          "id": "zr_shrine_glow",
+          "pos": [
+            0,
+            3.2,
+            -22
+          ],
+          "size": [
+            0.4,
+            2.4,
+            0.4
+          ],
+          "rotY": 45,
+          "material": "aether"
+        },
+        {
+          "id": "zr_house_a",
+          "pos": [
+            -16,
+            2.5,
+            12
+          ],
+          "size": [
+            8,
+            5,
+            8
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "zr_house_a_roof",
+          "pos": [
+            -16,
+            5.2,
+            12
+          ],
+          "size": [
+            8.6,
+            0.4,
+            8.6
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "zr_wall_e",
+          "pos": [
+            25,
+            2.5,
+            10
+          ],
+          "size": [
+            1,
+            5,
+            26
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "zr_wall_w",
+          "pos": [
+            -25,
+            2.5,
+            10
+          ],
+          "size": [
+            1,
+            5,
+            26
+          ],
+          "material": "sandstoneLight"
+        }
+      ]
+    }
+  ]
+}

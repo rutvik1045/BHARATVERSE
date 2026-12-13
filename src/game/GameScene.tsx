@@ -1,0 +1,64 @@
+import { useEffect, useMemo } from 'react';
+
+import { getContent, zoneById } from '../utils/contentSchema';
+import { CameraRig } from './camera/CameraRig';
+import { InputController } from './input/InputController';
+import { GameLoop } from './GameLoop';
+import { PlayerAvatar } from './player/PlayerAvatar';
+import { PlayerController } from './player/playerController';
+import { PhysicsWorld } from './physics/world';
+import { cameraRuntime, gateFlags } from './runtime';
+import { StatsProbe } from './StatsProbe';
+import { PlayerBridge } from './PlayerBridge';
+import { Lighting } from './world/Lighting';
+import { ZoneView } from './world/ZoneView';
+
+interface Props {
+  zoneId: string;
+}
+
+export function GameScene({ zoneId }: Props) {
+  const content = getContent();
+  const zone = useMemo(() => zoneById(zoneId), [zoneId]);
+
+  // Build world + colliders synchronously so the first tick never sees a hole.
+  const world = useMemo(() => {
+    const physics = new PhysicsWorld(content.tuning.player.gravity);
+    for (const prop of zone.props) {
+      if (prop.solid) {
+        physics.addStaticBox(prop.pos, prop.size, prop.rotX, prop.rotY);
+      }
+    }
+    physics.prewarm();
+    gateFlags.zoneReady = true;
+    return physics;
+  }, [zone, content.tuning.player.gravity]);
+
+  const player = useMemo(() => {
+    cameraRuntime.yaw = 0;
+    cameraRuntime.pitch = 14;
+    cameraRuntime.distance = content.tuning.camera.distance;
+    return new PlayerController(world, zone.spawn, content.tuning);
+  }, [world, zone.spawn, content.tuning]);
+
+  useEffect(
+    () => () => {
+      gateFlags.zoneReady = false;
+      world.dispose();
+    },
+    [world],
+  );
+
+  return (
+    <>
+      <Lighting zoneId={zone.id} />
+      <ZoneView zone={zone} />
+      <PlayerAvatar />
+      <CameraRig world={world} player={player} />
+      <GameLoop world={world} player={player} spawn={zone.spawn} />
+      <StatsProbe />
+      <InputController />
+      <PlayerBridge />
+    </>
+  );
+}

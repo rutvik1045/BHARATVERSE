@@ -1,0 +1,13 @@
+{
+  "id": "dlg_mother_root",
+  "speaker": "NPC_KETAN_MOTHER",
+  "root": "m1",
+  "nodes": [
+    { "id": "m1", "text": "My son sends strangers to the water now. He used to send flowers.", "options": [
+      { "text": "The charm is safe.", "next": "m2", "requiresFlag": "m3_charm_found" },
+      { "text": "I'll bring him home.", "next": "m3" }
+    ] },
+    { "id": "m2", "text": "Then the river gave something back. It so rarely does.", "next": null },
+    { "id": "m3", "text": "Bring the charm. He'll come home on his own after that.", "next": null }
+  ]
+}

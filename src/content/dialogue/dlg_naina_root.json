@@ -1,0 +1,14 @@
+{
+  "id": "dlg_naina_root",
+  "speaker": "NPC_NAINA",
+  "root": "n1",
+  "nodes": [
+    { "id": "n1", "text": "You've been staring at that channel all morning. It's a hole in the ground, Aarav.", "next": "n2" },
+    { "id": "n2", "text": "But it was humming last night. I heard it too, before you ask.", "options": [
+      { "text": "Then it isn't just me.", "next": "n3" },
+      { "text": "You're humouring me.", "next": "n4" }
+    ] },
+    { "id": "n3", "text": "It isn't just you. That's the part I don't like.", "setsFlag": "naina_met", "next": null },
+    { "id": "n4", "text": "I'm a healer's apprentice. Humouring people is most of the trade.", "setsFlag": "naina_met", "next": null }
+  ]
+}

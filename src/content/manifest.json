@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "bundles": [
+    {
+      "id": "bundle_core",
+      "label": "Core palette & materials",
+      "assets": [
+        {
+          "id": "TEX_SANDSTONE_LIGHT",
+          "url": "/assets/tex/tex_sandstone_light_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_SANDSTONE_MID",
+          "url": "/assets/tex/tex_sandstone_mid_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_ASH_BROWN",
+          "url": "/assets/tex/tex_ash_brown_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_TERRACOTTA",
+          "url": "/assets/tex/tex_terracotta_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_BRASS",
+          "url": "/assets/tex/tex_brass_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_TEAL",
+          "url": "/assets/tex/tex_teal_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_OLIVE",
+          "url": "/assets/tex/tex_olive_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        },
+        {
+          "id": "TEX_AETHER",
+          "url": "/assets/tex/tex_aether_512.png",
+          "type": "texture",
+          "category": "tex",
+          "license": "CC0 (project-authored placeholder)",
+          "source": "scripts/genPlaceholderTextures.mjs",
+          "authored": true,
+          "perfClass": "small"
+        }
+      ]
+    },
+    {
+      "id": "bundle_z1_gate",
+      "label": "Vayunagar river gate",
+      "assets": []
+    },
+    {
+      "id": "bundle_z2_town",
+      "label": "Market square",
+      "assets": []
+    },
+    {
+      "id": "bundle_z3_river",
+      "label": "Riverfront & shrine inlet",
+      "assets": []
+    }
+  ],
+  "zones": [
+    { "id": "Z_TEST_RANGE", "bundle": "bundle_core" },
+    { "id": "Z1_GATE", "bundle": "bundle_z1_gate" },
+    { "id": "Z2_TOWN", "bundle": "bundle_z2_town" },
+    { "id": "Z3_RIVER", "bundle": "bundle_z3_river" }
+  ]
+}

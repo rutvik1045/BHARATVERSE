@@ -1,0 +1,74 @@
+{
+  "locations": [
+    {
+      "id": "POI_KERASI",
+      "name": "Kerasi",
+      "zone": "Z1_GATE",
+      "type": "hamlet",
+      "discoveryXp": 25,
+      "mapIcon": "dot_hamlet",
+      "bounds": [[-20, -20], [20, 20]],
+      "secret": false
+    },
+    {
+      "id": "POI_GATE",
+      "name": "Vayunagar River Gate",
+      "zone": "Z1_GATE",
+      "type": "district",
+      "discoveryXp": 25,
+      "mapIcon": "dot_gate",
+      "bounds": [[-8, 18], [8, 30]],
+      "secret": false
+    },
+    {
+      "id": "POI_MARKET",
+      "name": "Market Square",
+      "zone": "Z2_TOWN",
+      "type": "district",
+      "discoveryXp": 25,
+      "mapIcon": "dot_market",
+      "bounds": [[10, -140], [80, -90]],
+      "secret": false
+    },
+    {
+      "id": "POI_ALLEY",
+      "name": "Stall Alley",
+      "zone": "Z2_TOWN",
+      "type": "poi",
+      "discoveryXp": 15,
+      "mapIcon": "dot_alley",
+      "bounds": [[-22, -18], [-14, -6]],
+      "secret": false
+    },
+    {
+      "id": "POI_DOCK",
+      "name": "Riverfront Dock",
+      "zone": "Z3_RIVER",
+      "type": "poi",
+      "discoveryXp": 15,
+      "mapIcon": "dot_dock",
+      "bounds": [[-8, -8], [8, 4]],
+      "secret": false
+    },
+    {
+      "id": "POI_SHRINE",
+      "name": "Sunken Shrine",
+      "zone": "Z3_RIVER",
+      "type": "poi",
+      "discoveryXp": 15,
+      "mapIcon": "dot_shrine",
+      "bounds": [[-8, -28], [8, -16]],
+      "secret": false
+    },
+    {
+      "id": "POI_SHARD_SITE_01",
+      "name": "Channel Outcrop",
+      "zone": "Z1_GATE",
+      "type": "secret",
+      "discoveryXp": 40,
+      "mapIcon": "dot_shard",
+      "bounds": [[-24, -24], [-18, -16]],
+      "secret": true
+    }
+  ]
+}
