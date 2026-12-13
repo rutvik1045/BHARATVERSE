@@ -1,0 +1,9 @@
+{
+  "id": "dlg_gate_guard_root",
+  "speaker": "NPC_GATE_GUARD",
+  "root": "g1",
+  "nodes": [
+    { "id": "g1", "text": "Gate's closed to travellers. Council's orders — nobody in after the third bell.", "next": "g2" },
+    { "id": "g2", "text": "Unless the Captain vouches for you. He's at the duty post. Don't crowd him.", "setsFlag": "m1_guard_talked", "next": null }
+  ]
+}

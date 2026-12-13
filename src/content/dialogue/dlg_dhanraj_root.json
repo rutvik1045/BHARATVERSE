@@ -1,0 +1,19 @@
+{
+  "id": "dlg_dhanraj_root",
+  "speaker": "NPC_DHANRAJ",
+  "root": "d1",
+  "nodes": [
+    { "id": "d1", "text": "Seeing costs. Remembering costs more. Which one are you buying?", "options": [
+      { "text": "Remembering. Vasanti's stall — who emptied it?", "next": "d2", "setsFlag": "dhanraj_met" },
+      { "text": "Nothing. I'm just browsing.", "next": "d5" }
+    ] },
+    { "id": "d2", "text": "Two men with ash on their faces. They took crates, not coin. Nobody takes crates in the dark for the crates.", "next": "d3" },
+    { "id": "d3", "text": "There's a box behind the stall with fresh rope on it. It wasn't there before they came.", "options": [
+      { "text": "And what do you want for that?", "next": "d4" },
+      { "text": "Press him: you saw them leave. Say it plainly.", "next": "d4b", "setsFlag": "dhanraj_pressed" }
+    ] },
+    { "id": "d4", "text": "Free of charge. I'd rather the Council owed me than the ash did.", "setsFlag": "dhanraj_met", "next": null },
+    { "id": "d4b", "text": "Fine. I saw them. One carried a staff and walked like he owned the street.", "setsFlag": "dhanraj_met", "next": null },
+    { "id": "d5", "text": "Then you're the first person all week who's bought nothing. Come back when you want the truth.", "next": null }
+  ]
+}

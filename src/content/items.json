@@ -1,0 +1,118 @@
+{
+  "items": [
+    {
+      "id": "ITM_SWORD_01",
+      "name": "Traveler's Sword",
+      "category": "weapon",
+      "rarity": "common",
+      "icon": "icons/sword_01",
+      "stack": 1,
+      "usable": "equip",
+      "stats": {
+        "lightDamageBonus": 0,
+        "reach": 2.1
+      },
+      "dropable": true,
+      "description": "Bhuvan's spare blade. Balanced well enough — its previous owner liked to argue."
+    },
+    {
+      "id": "ITM_CLOAK_01",
+      "name": "Wrapped Travel Layers",
+      "category": "equipment",
+      "rarity": "common",
+      "icon": "icons/cloak_01",
+      "stack": 1,
+      "usable": "equip",
+      "dropable": true,
+      "description": "Sand and teal cloth over old linen. The long wrap-end is meant to flutter — you will miss it if it stops."
+    },
+    {
+      "id": "ITM_SHARD_01",
+      "name": "Aether Fragment",
+      "category": "collectible",
+      "rarity": "rare",
+      "icon": "icons/shard_01",
+      "stack": 99,
+      "usable": false,
+      "dropable": true,
+      "description": "It hums near the living. Nobody in Avaranya alive can tell you what it is for."
+    },
+    {
+      "id": "ITM_LETTER_01",
+      "name": "Sealed Letter",
+      "category": "quest",
+      "rarity": "common",
+      "icon": "icons/letter_01",
+      "stack": 1,
+      "usable": false,
+      "dropable": false,
+      "description": "Ashen Circle seal, one ciphered line: “the fragment the river took.” Addressed to Captain Viraj."
+    },
+    {
+      "id": "ITM_TOKEN_01",
+      "name": "Viraj's Token",
+      "category": "quest",
+      "rarity": "common",
+      "icon": "icons/token_01",
+      "stack": 1,
+      "usable": false,
+      "dropable": false,
+      "description": "A river-gate tally with the captain's mark. It buys you a second conversation, not a first one."
+    },
+    {
+      "id": "ITM_LEDGER_01",
+      "name": "Vasanti's Ledger",
+      "category": "quest",
+      "rarity": "common",
+      "icon": "icons/ledger_01",
+      "stack": 1,
+      "usable": false,
+      "dropable": false,
+      "description": "Spice weights on the left page, Circle payments on the right. Somebody has been counting twice."
+    },
+    {
+      "id": "ITM_CHARM_01",
+      "name": "Sun-brass Charm",
+      "category": "equipment",
+      "rarity": "uncommon",
+      "icon": "icons/charm_01",
+      "stack": 1,
+      "usable": "equip",
+      "dropable": true,
+      "description": "Worth a copper to nobody but Ketan's mother. Worn smooth by a thumb that is not here anymore."
+    },
+    {
+      "id": "ITM_SPICE_01",
+      "name": "Spice Pouch",
+      "category": "collectible",
+      "rarity": "common",
+      "icon": "icons/spice_01",
+      "stack": 10,
+      "usable": false,
+      "dropable": true,
+      "description": "Dhanraj's cheapest blend. It smells like a market you have not reached yet."
+    },
+    {
+      "id": "ITM_NOTE_GATE_LEDGER",
+      "name": "The River Gate Ledger",
+      "category": "collectible",
+      "rarity": "common",
+      "icon": "icons/note_01",
+      "stack": 1,
+      "usable": false,
+      "dropable": true,
+      "description": "A torn page from the gate ledger. Three crates entered before dawn, signed for by nobody."
+    },
+    {
+      "id": "ITM_FAVOUR_DHANRAJ",
+      "name": "Dhanraj's Favour",
+      "category": "quest",
+      "rarity": "uncommon",
+      "icon": "icons/favour_01",
+      "stack": 1,
+      "usable": false,
+      "dropable": false,
+      "description": "A carved tally-stick. It means Dhanraj will answer one question honestly. He will choose which question."
+    }
+  ]
+}

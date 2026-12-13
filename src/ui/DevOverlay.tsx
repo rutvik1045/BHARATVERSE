@@ -1,0 +1,124 @@
+// GDD §15.2 — dev overlay v1: fps, frame cost, draw calls, triangles, texture
+// memory, JS heap, logic tick rate, player state. Reads the stats module at
+// 4 Hz, so it never costs a React render per frame.
+import { useEffect, useState } from 'react';
+
+import { debugStats } from '../game/debug/stats';
+import { loopRuntime } from '../game/runtime';
+import { textureStats } from '../game/assets/assetLoader';
+import { usePlayerStore } from '../store/usePlayerStore';
+import { useSettingsStore } from '../store/useSettingsStore';
+import { useUiStore } from '../store/useUiStore';
+
+interface Reading {
+  fps: number;
+  frameMs: number;
+  calls: number;
+  triangles: number;
+  textures: number;
+  textureMb: number;
+  heapMb: number;
+  ticks: number;
+  ticksPerSecond: number;
+  stepMs: number;
+  state: string;
+  speed: number;
+  grounded: boolean;
+  pos: [number, number, number];
+}
+
+const initial: Reading = {
+  fps: 0,
+  frameMs: 0,
+  calls: 0,
+  triangles: 0,
+  textures: 0,
+  textureMb: 0,
+  heapMb: 0,
+  ticks: 0,
+  ticksPerSecond: 0,
+  stepMs: 0,
+  state: 'idle',
+  speed: 0,
+  grounded: true,
+  pos: [0, 0, 0],
+};
+
+export function DevOverlay() {
+  const [reading, setReading] = useState<Reading>(initial);
+  const zone = useUiStore((state) => state.activeZone);
+  const setDevOverlay = useUiStore((state) => state.setDevOverlay);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const player = usePlayerStore.getState();
+      const textures = textureStats();
+      setReading({
+        fps: debugStats.fps,
+        frameMs: debugStats.frameMs,
+        calls: debugStats.drawCalls,
+        triangles: debugStats.triangles,
+        textures: debugStats.textureCount || textures.count,
+        textureMb: textures.megabytes,
+        heapMb: debugStats.jsHeapMb,
+        ticks: loopRuntime.logicTicks,
+        ticksPerSecond: loopRuntime.ticksPerSecond,
+        stepMs: loopRuntime.lastStepMs,
+        state: player.state,
+        speed: player.speed,
+        grounded: player.grounded,
+        pos: player.pos,
+      });
+    }, 250);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)}k`;
+
+  return (
+    <aside className="dev-overlay" aria-label="Performance overlay">
+      <header>
+        <strong>DEV · {zone}</strong>
+        <button
+          type="button"
+          onClick={() => {
+            setDevOverlay(false);
+            useSettingsStore.getState().set('showDevOverlay', false);
+          }}
+          aria-label="Close overlay"
+        >
+          ×
+        </button>
+      </header>
+      <dl>
+        <dt>fps</dt>
+        <dd>{reading.fps.toFixed(0)}</dd>
+        <dt>frame</dt>
+        <dd>{reading.frameMs.toFixed(1)} ms</dd>
+        <dt>draw calls</dt>
+        <dd>{reading.calls}</dd>
+        <dt>triangles</dt>
+        <dd>{kb(reading.triangles)}</dd>
+        <dt>textures</dt>
+        <dd>
+          {reading.textures} · {reading.textureMb.toFixed(1)} MB
+        </dd>
+        <dt>js heap</dt>
+        <dd>{reading.heapMb ? `${reading.heapMb.toFixed(0)} MB` : 'n/a'}</dd>
+        <dt>logic</dt>
+        <dd>
+          {reading.ticks} ticks · {reading.ticksPerSecond}/s · {reading.stepMs.toFixed(2)} ms
+        </dd>
+        <dt>player</dt>
+        <dd>
+          {reading.state} · {reading.speed.toFixed(2)} m/s · {reading.grounded ? 'grounded' : 'air'}
+        </dd>
+        <dt>position</dt>
+        <dd>{reading.pos.map((v) => v.toFixed(1)).join(' / ')}</dd>
+      </dl>
+      <p className="dev-overlay__note">
+        Active AI: 0 (Phase 6) · pooled FX: 0 (Phase 5) · listener count tracked per module.
+      </p>
+    </aside>
+  );
+}

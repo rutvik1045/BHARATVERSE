@@ -1,0 +1,52 @@
+{
+  "logic": {
+    "tickHz": 30,
+    "maxCatchUpSteps": 5,
+    "fixedDt": 0.0333333333
+  },
+  "player": {
+    "capsuleRadius": 0.32,
+    "capsuleHeight": 1.7,
+    "walkSpeed": 2.2,
+    "runSpeed": 4.5,
+    "sprintSpeed": 7.2,
+    "acceleration": 18,
+    "deceleration": 24,
+    "jumpVelocity": 4.6,
+    "gravity": -18,
+    "airControl": 0.35,
+    "stepHeight": 0.35,
+    "slopeMaxDeg": 45,
+    "snapToGround": 0.4,
+    "maxFallSpeed": -40,
+    "spawn": [0, 1.1, 6]
+  },
+  "camera": {
+    "distance": 4.2,
+    "distanceMin": 2.8,
+    "distanceMax": 6.0,
+    "heightOffset": 1.35,
+    "lookHeight": 1.6,
+    "posStiffness": 12,
+    "posDamping": 0.8,
+    "fovBase": 62,
+    "fovSprintBonus": 6,
+    "fovSprintDelay": 1.5,
+    "pitchMinDeg": -60,
+    "pitchMaxDeg": 55,
+    "collisionRadius": 0.25,
+    "minFloorClearance": 0.4
+  },
+  "input": {
+    "bufferFrames": 15,
+    "deadzone": 0.18,
+    "deadzoneHysteresis": 0.05,
+    "mouseSensitivity": 1.0,
+    "sprintToggleDefault": true
+  },
+  "render": {
+    "targetFps": 60,
+    "renderScaleDefault": 0.9,
+    "dprCap": 2
+  }
+}

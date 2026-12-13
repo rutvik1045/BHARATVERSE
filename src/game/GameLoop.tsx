@@ -1,0 +1,96 @@
+// GDD §13.2 — fixed 30 Hz logic tick with an accumulator and a catch-up cap;
+// rendering runs free. Pause freezes the accumulator entirely.
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+
+import { useUiStore } from '../store/useUiStore';
+import { getContent } from '../utils/contentSchema';
+import { consumeJump, inputState } from './input/inputState';
+import type { PlayerController } from './player/playerController';
+import type { PhysicsWorld } from './physics/world';
+import { cameraRuntime, loopRuntime, playerRuntime } from './runtime';
+
+interface Props {
+  world: PhysicsWorld;
+  player: PlayerController;
+  spawn: [number, number, number];
+}
+
+const RESET_PLANE = -12;
+
+export function GameLoop({ world, player, spawn }: Props): null {
+  const tuning = getContent().tuning;
+  const accumulator = useRef(0);
+  const lastTime = useRef(performance.now());
+  const secondTimer = useRef(0);
+  const stepsThisSecond = useRef(0);
+  // §7.1 — falling into deep water / off a ledge returns you to the last safe
+  // ground, not to the zone spawn.
+  const lastGround = useRef({ x: spawn[0], y: spawn[1], z: spawn[2] });
+
+  useFrame(() => {
+    const now = performance.now();
+    const elapsedMs = Math.min(now - lastTime.current, 250);
+    lastTime.current = now;
+
+    if (useUiStore.getState().paused) {
+      accumulator.current = 0;
+      return;
+    }
+
+    accumulator.current += elapsedMs / 1000;
+    const fixed = tuning.logic.fixedDt;
+    let steps = 0;
+    const started = performance.now();
+
+    while (accumulator.current >= fixed && steps < tuning.logic.maxCatchUpSteps) {
+      player.step(fixed, {
+        x: inputState.moveX,
+        z: inputState.moveZ,
+        sprint: inputState.sprint,
+        jump: consumeJump(),
+        cameraYaw: cameraRuntime.yaw,
+      });
+      world.step(fixed);
+      player.sync();
+      accumulator.current -= fixed;
+      steps += 1;
+      loopRuntime.logicTicks += 1;
+      stepsThisSecond.current += 1;
+    }
+    if (steps === tuning.logic.maxCatchUpSteps) accumulator.current = 0;
+
+    loopRuntime.lastStepMs = performance.now() - started;
+    loopRuntime.stepsThisSecond = stepsThisSecond.current;
+
+    secondTimer.current += elapsedMs / 1000;
+    if (secondTimer.current >= 1) {
+      loopRuntime.ticksPerSecond = stepsThisSecond.current;
+      stepsThisSecond.current = 0;
+      secondTimer.current = 0;
+    }
+
+    playerRuntime.update(
+      player.position,
+      player.facingYaw,
+      player.speed,
+      player.state,
+      player.grounded,
+      player.sprintHeldSeconds,
+    );
+
+    if (player.grounded && player.position.y > -1.5) {
+      lastGround.current.x = player.position.x;
+      lastGround.current.y = player.position.y;
+      lastGround.current.z = player.position.z;
+    }
+
+    // Never-fail rule (§7.1 / §12.2): no permanent fall states.
+    if (player.isBelow(RESET_PLANE)) {
+      const safe = lastGround.current;
+      player.teleport(safe.x, safe.y + 0.1, safe.z);
+    }
+  });
+
+  return null;
+}

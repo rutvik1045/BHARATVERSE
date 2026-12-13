@@ -1,0 +1,15 @@
+{
+  "id": "dlg_bhuvan_root",
+  "speaker": "NPC_ELDER_BHUVAN",
+  "root": "b1",
+  "nodes": [
+    { "id": "b1", "text": "You are up before the boats. Good. Cold water carries strange things this season.", "next": "b2" },
+    { "id": "b2", "text": "Strange like smoke. Walk with me, boy.", "next": "b3" },
+    { "id": "b3", "text": "Take this sealed letter to Captain Viraj at the river gate. Trust him — and no one else.", "options": [
+      { "text": "And if he asks what the letter says?", "next": "b4" },
+      { "text": "I will go.", "next": "b5", "setsFlag": "prologue_done" }
+    ] },
+    { "id": "b4", "text": "He won't. That's why it's sealed. Go.", "setsFlag": "prologue_done", "next": "b5" },
+    { "id": "b5", "text": "Say you come from Bhuvan of Kerasi. That name still opens one gate.", "next": null }
+  ]
+}

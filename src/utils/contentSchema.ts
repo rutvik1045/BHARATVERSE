@@ -1,0 +1,502 @@
+// GDD §13.8 — content is data. This module is the single validator for every
+// content file. DEV hard-fails on any issue; PROD logs and continues.
+import { z } from 'zod';
+
+import tuningJson from '../content/tuning.json';
+import manifestJson from '../content/manifest.json';
+import zonesJson from '../content/zones.json';
+import itemsJson from '../content/items.json';
+import npcsJson from '../content/npcs.json';
+import locationsJson from '../content/locations.json';
+
+export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
+export const Vec2BoundsSchema = z.tuple([z.tuple([z.number(), z.number()]), z.tuple([z.number(), z.number()])]);
+
+export const MATERIAL_KEYS = [
+  'sandstoneLight',
+  'sandstoneMid',
+  'ashBrown',
+  'terracotta',
+  'brass',
+  'teal',
+  'olive',
+  'aether',
+  'water',
+] as const;
+export const MaterialKeySchema = z.enum(MATERIAL_KEYS);
+
+/* ------------------------------------------------------------------ tuning */
+
+export const TuningSchema = z
+  .object({
+    logic: z.object({
+      tickHz: z.number().int().min(10).max(120),
+      maxCatchUpSteps: z.number().int().min(1).max(10),
+      fixedDt: z.number().positive(),
+    }),
+    player: z.object({
+      capsuleRadius: z.number().positive(),
+      capsuleHeight: z.number().min(0.8).max(2.4),
+      walkSpeed: z.number().positive(),
+      runSpeed: z.number().positive(),
+      sprintSpeed: z.number().positive(),
+      acceleration: z.number().positive(),
+      deceleration: z.number().positive(),
+      jumpVelocity: z.number().positive(),
+      gravity: z.number().negative(),
+      airControl: z.number().min(0).max(1),
+      stepHeight: z.number().positive(),
+      slopeMaxDeg: z.number().min(1).max(89),
+      snapToGround: z.number().nonnegative(),
+      maxFallSpeed: z.number().negative(),
+      spawn: Vec3Schema,
+    }),
+    camera: z.object({
+      distance: z.number().positive(),
+      distanceMin: z.number().positive(),
+      distanceMax: z.number().positive(),
+      heightOffset: z.number(),
+      lookHeight: z.number(),
+      posStiffness: z.number().positive(),
+      posDamping: z.number().positive(),
+      fovBase: z.number().min(30).max(110),
+      fovSprintBonus: z.number().min(0).max(30),
+      fovSprintDelay: z.number().nonnegative(),
+      pitchMinDeg: z.number(),
+      pitchMaxDeg: z.number(),
+      collisionRadius: z.number().nonnegative(),
+      minFloorClearance: z.number().nonnegative(),
+    }),
+    input: z.object({
+      bufferFrames: z.number().int().min(1).max(60),
+      deadzone: z.number().min(0).max(0.9),
+      deadzoneHysteresis: z.number().min(0).max(0.5),
+      mouseSensitivity: z.number().min(0.05).max(5),
+      sprintToggleDefault: z.boolean(),
+    }),
+    render: z.object({
+      targetFps: z.number().int().positive(),
+      renderScaleDefault: z.number().min(0.25).max(1),
+      dprCap: z.number().min(1).max(4),
+    }),
+  })
+  .strict()
+  .superRefine((tuning, ctx) => {
+    if (tuning.camera.distanceMin > tuning.camera.distanceMax) {
+      ctx.addIssue({ code: 'custom', message: 'camera.distanceMin must be <= camera.distanceMax' });
+    }
+    if (tuning.camera.pitchMinDeg >= tuning.camera.pitchMaxDeg) {
+      ctx.addIssue({ code: 'custom', message: 'camera.pitchMinDeg must be < pitchMaxDeg' });
+    }
+    if (Math.abs(tuning.logic.fixedDt - 1 / tuning.logic.tickHz) > 0.002) {
+      ctx.addIssue({ code: 'custom', message: 'logic.fixedDt must equal 1 / logic.tickHz' });
+    }
+  });
+
+/* ---------------------------------------------------------------- manifest */
+
+export const AssetSchema = z.object({
+  id: z.string().min(3),
+  url: z.string().startsWith('/'),
+  type: z.enum(['texture', 'model', 'audio', 'font']),
+  category: z.string(),
+  license: z.string().min(2),
+  source: z.string().min(2),
+  authored: z.boolean(),
+  perfClass: z.enum(['env', 'hero', 'small']),
+});
+
+export const ManifestSchema = z.object({
+  version: z.number().int().positive(),
+  bundles: z.array(
+    z.object({
+      id: z.string().startsWith('bundle_'),
+      label: z.string().min(2),
+      assets: z.array(AssetSchema),
+    }),
+  ),
+  zones: z.array(z.object({ id: z.string(), bundle: z.string() })),
+});
+
+/* ------------------------------------------------------------------- zones */
+
+export const ZonePropSchema = z.object({
+  id: z.string().regex(/^[a-z0-9_]+$/, 'prop ids are snake_case'),
+  pos: Vec3Schema,
+  size: z.tuple([
+    z.number().positive(),
+    z.number().positive(),
+    z.number().positive(),
+  ]),
+  rotY: z.number().default(0),
+  rotX: z.number().default(0),
+  material: MaterialKeySchema,
+  solid: z.boolean().default(true),
+});
+
+export const ZoneSchema = z.object({
+  id: z.string().regex(/^Z[A-Z0-9_]+$/),
+  name: z.string().min(2),
+  dev: z.boolean(),
+  bundle: z.string(),
+  spawn: Vec3Schema,
+  spawnYaw: z.number(),
+  props: z.array(ZonePropSchema).min(1),
+});
+
+export const ZonesFileSchema = z.object({ zones: z.array(ZoneSchema).min(1) });
+
+/* ------------------------------------------------------------------- items */
+
+export const ItemSchema = z.object({
+  id: z.string().regex(/^ITM_[A-Z0-9_]+$/),
+  name: z.string().min(2),
+  category: z.enum(['weapon', 'equipment', 'collectible', 'quest', 'consumable']),
+  rarity: z.enum(['common', 'uncommon', 'rare', 'epic']),
+  icon: z.string(),
+  stack: z.number().int().min(1).max(99),
+  usable: z.union([z.boolean(), z.enum(['equip', 'consume'])]),
+  stats: z.record(z.number()).optional(),
+  dropable: z.boolean(),
+  description: z.string().min(10),
+});
+
+export const ItemsFileSchema = z.object({ items: z.array(ItemSchema).min(1) });
+
+/* -------------------------------------------------------------------- npcs */
+
+export const NpcSchema = z.object({
+  id: z.string().regex(/^NPC_[A-Z0-9_]+$/),
+  name: z.string().min(2),
+  model: z.string(),
+  position: Vec3Schema,
+  anchorFacing: z.number(),
+  behaviours: z.array(z.enum(['idle', 'walk', 'observe', 'talk', 'react'])),
+  interactRadius: z.number().positive(),
+  dialogue: z.string(),
+  flagsRead: z.array(z.string()),
+  flagsWrite: z.array(z.string()),
+  barks: z.record(z.union([z.string(), z.array(z.string())])),
+});
+
+export const NpcsFileSchema = z.object({ npcs: z.array(NpcSchema).min(1) });
+
+/* --------------------------------------------------------------- locations */
+
+export const LocationSchema = z.object({
+  id: z.string().regex(/^POI_[A-Z0-9_]+$/),
+  name: z.string().min(2),
+  zone: z.string(),
+  type: z.enum(['hamlet', 'district', 'poi', 'secret']),
+  discoveryXp: z.number().int().nonnegative(),
+  mapIcon: z.string(),
+  bounds: Vec2BoundsSchema,
+  secret: z.boolean(),
+});
+
+export const LocationsFileSchema = z.object({ locations: z.array(LocationSchema).min(1) });
+
+/* ---------------------------------------------------------------- missions */
+
+export const ConditionSchema: z.ZodType<Record<string, unknown>> = z.record(z.unknown());
+
+export const RewardSchema = z.object({
+  xp: z.number().int().nonnegative(),
+  coins: z.number().int().nonnegative().optional(),
+  items: z.array(z.string()).optional(),
+  unlock: z.array(z.string()).optional(),
+});
+
+export const MissionObjectiveSchema = z.object({
+  id: z.string().regex(/^[OS]\d+$/),
+  text: z.string().min(3),
+  type: z.enum(['reach', 'talk', 'interact', 'interactCount', 'follow', 'travel', 'traverse', 'puzzle']),
+  target: z.string(),
+  count: z.number().int().positive().optional(),
+  completeWhen: ConditionSchema,
+});
+
+export const MissionSchema = z.object({
+  id: z.string().regex(/^[MS]\d+$/),
+  title: z.string().min(3),
+  category: z.enum(['main', 'side']),
+  giver: z.string(),
+  startCondition: ConditionSchema,
+  objectives: z.array(MissionObjectiveSchema).min(1),
+  optional: z.array(
+    z.object({
+      id: z.string(),
+      text: z.string(),
+      xp: z.number().int().nonnegative(),
+      flag: z.string(),
+    }),
+  ),
+  failCondition: ConditionSchema.nullable(),
+  rewards: RewardSchema,
+  prerequisites: z.array(z.string()),
+  npcs: z.array(z.string()),
+  location: z.string(),
+  designNote: z.string(),
+});
+
+/* ---------------------------------------------------------------- dialogue */
+
+export const DialogueOptionSchema = z.object({
+  text: z.string().min(1),
+  next: z.string().nullable(),
+  requiresFlag: z.string().optional(),
+  setsFlag: z.string().optional(),
+});
+
+export const DialogueNodeSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  next: z.string().nullable().optional(),
+  options: z.array(DialogueOptionSchema).optional(),
+  setsFlag: z.string().optional(),
+});
+
+export const DialogueSchema = z.object({
+  id: z.string().min(1),
+  speaker: z.string(),
+  root: z.string(),
+  nodes: z.array(DialogueNodeSchema).min(1),
+});
+
+/* ---------------------------------------------------------------- assemble */
+
+export type Tuning = z.infer<typeof TuningSchema>;
+export type ZoneProp = z.infer<typeof ZonePropSchema>;
+export type Zone = z.infer<typeof ZoneSchema>;
+export type Item = z.infer<typeof ItemSchema>;
+export type Npc = z.infer<typeof NpcSchema>;
+export type Location = z.infer<typeof LocationSchema>;
+export type Mission = z.infer<typeof MissionSchema>;
+export type Dialogue = z.infer<typeof DialogueSchema>;
+export type Manifest = z.infer<typeof ManifestSchema>;
+export type MaterialKey = z.infer<typeof MaterialKeySchema>;
+
+export interface GameContent {
+  tuning: Tuning;
+  manifest: Manifest;
+  zones: Zone[];
+  items: Item[];
+  npcs: Npc[];
+  locations: Location[];
+  missions: Mission[];
+  dialogues: Dialogue[];
+}
+
+export interface ValidationResult {
+  ok: boolean;
+  errors: string[];
+  content: GameContent | null;
+}
+
+const missionModules = import.meta.glob('../content/missions/*.json', { eager: true }) as Record<
+  string,
+  { default: unknown }
+>;
+const dialogueModules = import.meta.glob('../content/dialogue/*.json', { eager: true }) as Record<
+  string,
+  { default: unknown }
+>;
+
+function collectParse<S extends z.ZodTypeAny>(
+  schema: S,
+  value: unknown,
+  label: string,
+  errors: string[],
+): z.infer<S> | null {
+  const parsed = schema.safeParse(value) as z.SafeParseReturnType<unknown, z.infer<S>>;
+  if (parsed.success) return parsed.data;
+  for (const issue of parsed.error.issues) {
+    errors.push(`${label}: ${issue.path.join('.') || '(root)'} — ${issue.message}`);
+  }
+  return null;
+}
+
+export function validateAllContent(): ValidationResult {
+  const errors: string[] = [];
+  const tuning = collectParse(TuningSchema, tuningJson, 'tuning.json', errors);
+  const manifest = collectParse(ManifestSchema, manifestJson, 'manifest.json', errors);
+  const zonesFile = collectParse(ZonesFileSchema, zonesJson, 'zones.json', errors);
+  const itemsFile = collectParse(ItemsFileSchema, itemsJson, 'items.json', errors);
+  const npcsFile = collectParse(NpcsFileSchema, npcsJson, 'npcs.json', errors);
+  const locationsFile = collectParse(LocationsFileSchema, locationsJson, 'locations.json', errors);
+
+  const missions: Mission[] = [];
+  for (const [path, mod] of Object.entries(missionModules)) {
+    const mission = collectParse(MissionSchema, mod.default, path, errors);
+    if (mission) missions.push(mission);
+  }
+  const dialogues: Dialogue[] = [];
+  for (const [path, mod] of Object.entries(dialogueModules)) {
+    const dialogue = collectParse(DialogueSchema, mod.default, path, errors);
+    if (dialogue) dialogues.push(dialogue);
+  }
+
+  const zones = zonesFile?.zones ?? [];
+  const items = itemsFile?.items ?? [];
+  const npcs = npcsFile?.npcs ?? [];
+  const locations = locationsFile?.locations ?? [];
+
+  if (errors.length > 0) {
+    return { ok: false, errors, content: null };
+  }
+
+  const zoneIds = new Set(zones.map((z) => z.id));
+  const bundleIds = new Set(manifest!.bundles.map((b) => b.id));
+  const itemIds = new Set(items.map((i) => i.id));
+  const npcIds = new Set(npcs.map((n) => n.id));
+  const locationIds = new Set(locations.map((l) => l.id));
+  const missionIds = new Set(missions.map((m) => m.id));
+  const dialogueIds = new Set(dialogues.map((d) => d.id));
+
+  // Zones <-> manifest.
+  for (const zone of zones) {
+    if (!bundleIds.has(zone.bundle)) {
+      errors.push(`zones.json: zone ${zone.id} references missing bundle ${zone.bundle}`);
+    }
+  }
+  for (const mz of manifest!.zones) {
+    if (!zoneIds.has(mz.id)) {
+      errors.push(`manifest.json: zone entry ${mz.id} has no matching zone in zones.json`);
+    }
+    if (!bundleIds.has(mz.bundle)) {
+      errors.push(`manifest.json: zone ${mz.id} references missing bundle ${mz.bundle}`);
+    }
+  }
+  for (const id of zoneIds) {
+    if (!manifest!.zones.some((z) => z.id === id)) {
+      errors.push(`zones.json: zone ${id} is missing from manifest.json zone list`);
+    }
+  }
+
+  // Assets.
+  const seenAssets = new Set<string>();
+  for (const bundle of manifest!.bundles) {
+    for (const asset of bundle.assets) {
+      if (seenAssets.has(asset.id)) {
+        errors.push(`manifest.json: duplicate asset id ${asset.id}`);
+      }
+      seenAssets.add(asset.id);
+    }
+  }
+
+  // Locations.
+  for (const location of locations) {
+    if (!zoneIds.has(location.zone)) {
+      errors.push(`locations.json: ${location.id} references missing zone ${location.zone}`);
+    }
+  }
+
+  // NPCs.
+  for (const npc of npcs) {
+    if (!dialogueIds.has(npc.dialogue)) {
+      errors.push(`npcs.json: ${npc.id} references missing dialogue ${npc.dialogue}`);
+    }
+  }
+
+  // Missions.
+  for (const mission of missions) {
+    if (!npcIds.has(mission.giver)) {
+      errors.push(`missions/${mission.id}: giver ${mission.giver} is not a registered NPC`);
+    }
+    for (const npc of mission.npcs) {
+      if (!npcIds.has(npc)) {
+        errors.push(`missions/${mission.id}: npc reference ${npc} is not registered`);
+      }
+    }
+    if (!locationIds.has(mission.location)) {
+      errors.push(`missions/${mission.id}: location ${mission.location} is not registered`);
+    }
+    for (const itemId of mission.rewards.items ?? []) {
+      if (!itemIds.has(itemId)) {
+        errors.push(`missions/${mission.id}: reward item ${itemId} is not registered`);
+      }
+    }
+    for (const pre of mission.prerequisites) {
+      if (!missionIds.has(pre)) {
+        errors.push(`missions/${mission.id}: prerequisite ${pre} is not a mission`);
+      }
+    }
+    for (const unlock of mission.rewards.unlock ?? []) {
+      if (!missionIds.has(unlock)) {
+        errors.push(`missions/${mission.id}: unlock ${unlock} is not a mission`);
+      }
+    }
+    const objectiveIds = new Set<string>();
+    for (const objective of mission.objectives) {
+      if (objectiveIds.has(objective.id)) {
+        errors.push(`missions/${mission.id}: duplicate objective id ${objective.id}`);
+      }
+      objectiveIds.add(objective.id);
+    }
+    const targetsNpc = mission.objectives.some((o) => o.type === 'talk');
+    if (targetsNpc && !mission.npcs.length) {
+      errors.push(`missions/${mission.id}: talk objectives but no npc refs`);
+    }
+  }
+
+  // Dialogues.
+  for (const dialogue of dialogues) {
+    if (!npcIds.has(dialogue.speaker)) {
+      errors.push(`dialogue/${dialogue.id}: speaker ${dialogue.speaker} is not registered`);
+    }
+    const nodeIds = new Set(dialogue.nodes.map((n) => n.id));
+    if (!nodeIds.has(dialogue.root)) {
+      errors.push(`dialogue/${dialogue.id}: root node ${dialogue.root} does not exist`);
+    }
+    for (const node of dialogue.nodes) {
+      if (node.next && !nodeIds.has(node.next)) {
+        errors.push(`dialogue/${dialogue.id}: node ${node.id} points to missing node ${node.next}`);
+      }
+      for (const option of node.options ?? []) {
+        if (option.next && !nodeIds.has(option.next)) {
+          errors.push(
+            `dialogue/${dialogue.id}: option in ${node.id} points to missing node ${option.next}`,
+          );
+        }
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors, content: null };
+  }
+
+  return {
+    ok: true,
+    errors: [],
+    content: {
+      tuning: tuning!,
+      manifest: manifest!,
+      zones,
+      items,
+      npcs,
+      locations,
+      missions,
+      dialogues,
+    },
+  };
+}
+
+let cached: GameContent | null = null;
+
+/** Returns validated content. Throws if a caller skipped boot validation. */
+export function getContent(): GameContent {
+  if (cached) return cached;
+  const result = validateAllContent();
+  if (!result.ok || !result.content) {
+    throw new Error(`Content validation failed:\n${result.errors.join('\n')}`);
+  }
+  cached = result.content;
+  return cached;
+}
+
+export function zoneById(id: string): Zone {
+  const zone = getContent().zones.find((z) => z.id === id);
+  if (!zone) throw new Error(`Unknown zone ${id}`);
+  return zone;
+}

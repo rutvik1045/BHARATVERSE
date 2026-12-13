@@ -1,0 +1,44 @@
+{
+  "id": "M1",
+  "title": "The Sealed Letter",
+  "category": "main",
+  "giver": "NPC_ELDER_BHUVAN",
+  "startCondition": { "all": [{ "flag": "prologue_done" }] },
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Travel to the Vayunagar river gate",
+      "type": "reach",
+      "target": "POI_GATE",
+      "completeWhen": { "flag": "poi_gate_reached" }
+    },
+    {
+      "id": "O2",
+      "text": "Speak to the gate guard",
+      "type": "talk",
+      "target": "NPC_GATE_GUARD",
+      "completeWhen": { "flag": "m1_guard_talked" }
+    },
+    {
+      "id": "O3",
+      "text": "Speak to Captain Viraj",
+      "type": "talk",
+      "target": "NPC_CAPTAIN_VIRAJ",
+      "completeWhen": { "flag": "m1_gate_talked" }
+    },
+    {
+      "id": "O4",
+      "text": "Follow Viraj to the duty post",
+      "type": "follow",
+      "target": "POI_GATE_DUTY_POST",
+      "completeWhen": { "flag": "m1_duty_post" }
+    }
+  ],
+  "optional": [],
+  "failCondition": null,
+  "rewards": { "xp": 120, "items": ["ITM_TOKEN_01", "ITM_NOTE_GATE_LEDGER"], "unlock": ["M2"] },
+  "prerequisites": [],
+  "npcs": ["NPC_ELDER_BHUVAN", "NPC_GATE_GUARD", "NPC_CAPTAIN_VIRAJ"],
+  "location": "POI_GATE",
+  "designNote": "If the player wanders >60 m off-path for 90 s, Viraj sends a runner bark hint. No hard leash."
+}

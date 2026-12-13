@@ -1,0 +1,15 @@
+{
+  "id": "dlg_viraj_root",
+  "speaker": "NPC_CAPTAIN_VIRAJ",
+  "root": "v1",
+  "nodes": [
+    { "id": "v1", "text": "The gate opens for people I vouch for. Today, that's you. Don't make me regret the paperwork.", "next": "v2" },
+    { "id": "v2", "text": "That seal. Where did you get it?", "options": [
+      { "text": "From Elder Bhuvan of Kerasi. The letter is for you.", "next": "v3", "setsFlag": "m1_gate_talked" },
+      { "text": "I found it in a ruined barn.", "next": "v4", "setsFlag": "m1_gate_talked" }
+    ] },
+    { "id": "v3", "text": "Bhuvan still keeps his seals. Of course he does.", "next": "v5" },
+    { "id": "v4", "text": "Then say nothing else about it. Not here.", "next": "v5" },
+    { "id": "v5", "text": "Come to the market square at dusk. Ask for Vasanti's stall. Say nothing else to anyone.", "setsFlag": "m1_complete", "next": null }
+  ]
+}

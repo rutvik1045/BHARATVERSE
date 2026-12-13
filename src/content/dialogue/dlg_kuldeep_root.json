@@ -1,0 +1,13 @@
+{
+  "id": "dlg_kuldeep_root",
+  "speaker": "NPC_KULDEEP",
+  "root": "ku1",
+  "nodes": [
+    { "id": "ku1", "text": "Sword's fine. Sword's fine. If you hit things with the flat again I'm billing you.", "options": [
+      { "text": "How do you tell good steel?", "next": "ku2" },
+      { "text": "Understood.", "next": "ku3" }
+    ] },
+    { "id": "ku2", "text": "Steel tells you. You listen to the ring and you stop arguing with it.", "next": "ku3" },
+    { "id": "ku3", "text": "And keep that blade away from anything with ash on it. I won't mend what ash has touched.", "setsFlag": "kuldeep_met", "next": null }
+  ]
+}
