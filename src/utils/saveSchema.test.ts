@@ -6,6 +6,8 @@ function baseSave(overrides: Partial<Omit<SaveV1, 'saveVersion' | 'checksum' | '
   return createSave({
     playtimeSec: 4321,
     chapter: 'CH1',
+    zone: 'Z2_TOWN',
+    timeOfDay: 'dusk',
     player: {
       pos: [12.4, 0.02, -88.1],
       rotY: 1.57,
@@ -44,6 +46,8 @@ describe('save checksum (§12.1)', () => {
     if (result.ok) {
       expect(result.save.player.hp).toBe(86);
       expect(result.save.missions.active).toEqual(['M2']);
+      expect(result.save.zone).toBe('Z2_TOWN');
+      expect(result.save.timeOfDay).toBe('dusk');
     }
   });
 });

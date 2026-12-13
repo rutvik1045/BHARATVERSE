@@ -273,6 +273,34 @@ export class PlayerCombat {
     this.comboStep = 0;
   }
 
+  /**
+   * Restores vitals and progression from a save (§12.1). Deliberately separate
+   * from `revive()`: a loaded run keeps its HP, it does not get a free heal.
+   */
+  loadProgress(patch: {
+    level: number;
+    xp: number;
+    hp: number;
+    hpMax: number;
+    stamina: number;
+  }): void {
+    this.level = Math.max(1, Math.round(patch.level));
+    this.xp = Math.max(0, patch.xp);
+    this.hpMax = Math.max(1, patch.hpMax);
+    this.hp = Math.min(this.hpMax, Math.max(1, patch.hp));
+    this.stamina = Math.min(this.staminaMax, Math.max(0, patch.stamina));
+    this.state = 'idle';
+    this.winded = false;
+    this.invulnerable = false;
+    this.blocking = false;
+    this.move = null;
+    this.comboStep = 0;
+    this.secondsSinceDamage = 999;
+    this.secondsSinceStaminaSpend = 999;
+    this.dodgeVelocity.x = 0;
+    this.dodgeVelocity.z = 0;
+  }
+
   revive(): void {
     this.hp = this.hpMax;
     this.stamina = this.staminaMax;

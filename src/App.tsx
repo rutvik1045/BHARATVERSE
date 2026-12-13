@@ -16,7 +16,7 @@ import { Hud } from './ui/Hud';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { MenuScreen } from './ui/MenuScreen';
 import { MissionBanner } from './ui/MissionBanner';
-import { PauseMenu } from './ui/PauseMenu';
+import { GamePanels } from './ui/GamePanels';
 import { VirtualJoystick } from './ui/VirtualJoystick';
 
 const MAX_ANISOTROPY = 8;
@@ -30,6 +30,8 @@ export function App() {
   const gameOver = useCombatStore((state) => state.gameOver);
   const showOverlaySetting = useSettingsStore((state) => state.showDevOverlay);
   const uiScale = useSettingsStore((state) => state.uiScale);
+  const showHud = useSettingsStore((state) => state.showHud);
+  const highContrast = useSettingsStore((state) => state.highContrast);
 
   // Real bundle loading with determinate progress (§8.10 / §13.6).
   useEffect(() => {
@@ -79,7 +81,7 @@ export function App() {
 
   return (
     <div
-      className="app"
+      className={`app${highContrast ? ' is-contrast' : ''}`}
       data-screen={screen}
       style={{ ['--ui-scale' as string]: String(uiScale) }}
     >
@@ -91,10 +93,10 @@ export function App() {
           <ErrorBoundary label="Game scene">
             <GameCanvas zoneId={activeZone} />
           </ErrorBoundary>
-          {!paused && !gameOver && <Hud />}
+          {!paused && !gameOver && showHud && <Hud />}
           {!paused && !gameOver && <BarkToast />}
           {!paused && !gameOver && <MissionBanner />}
-          {paused && <PauseMenu />}
+          <GamePanels />
           {gameOver && <GameOverOverlay />}
           <DialogueOverlay />
           <VirtualJoystick />

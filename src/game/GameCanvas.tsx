@@ -14,6 +14,7 @@ export function GameCanvas({ zoneId }: Props) {
   const renderScale = useSettingsStore((state) => state.renderScale);
   const quality = useSettingsStore((state) => resolveQuality(state));
   const shadows = useSettingsStore((state) => resolvedShadows(state) !== 'off');
+  const antialias = useSettingsStore((state) => state.antialias);
 
   const deviceDpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const dpr = Math.max(0.5, Math.min(deviceDpr, 2) * renderScale);
@@ -25,7 +26,7 @@ export function GameCanvas({ zoneId }: Props) {
       dpr={dpr}
       shadows={shadows}
       gl={{
-        antialias: quality !== 'low',
+        antialias: antialias && quality !== 'low',
         powerPreference: 'high-performance',
         alpha: false,
         stencil: false,

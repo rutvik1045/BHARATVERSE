@@ -20,13 +20,15 @@ export function DialogueOverlay() {
   const pageCount = useDialogueStore((state) => state.pageCount);
   const options = useDialogueStore((state) => state.options);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
+  const typewriterSpeed = useSettingsStore((state) => state.typewriterSpeed);
+  const subtitleSize = useSettingsStore((state) => state.subtitleSize);
 
   const [shown, setShown] = useState(0);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    if (reducedMotion) {
+    if (reducedMotion || typewriterSpeed === 'instant') {
       setShown(page.length);
       return;
     }
@@ -44,7 +46,7 @@ export function DialogueOverlay() {
       if (timer.current !== null) window.clearInterval(timer.current);
       timer.current = null;
     };
-  }, [page, open, reducedMotion]);
+  }, [page, open, reducedMotion, typewriterSpeed]);
 
   const complete = shown >= page.length;
 
@@ -74,7 +76,7 @@ export function DialogueOverlay() {
 
   return (
     <div className="dialogue" onClick={onAdvance} role="dialog" aria-label={`Dialogue with ${speakerName}`}>
-      <div className="dialogue__panel">
+      <div className={`dialogue__panel dialogue__panel--text-${subtitleSize.toLowerCase()}`}>
         <p className="dialogue__speaker">{speakerName}</p>
 
         <p className="dialogue__text">

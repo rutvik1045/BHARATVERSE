@@ -14,6 +14,7 @@ import { getContent } from '../utils/contentSchema';
 import { consumeCombatInput, consumeJump, inputState } from './input/inputState';
 import type { PlayerController } from './player/playerController';
 import type { PhysicsWorld } from './physics/world';
+import { playClock } from './save/playClock';
 import { cameraRuntime, loopRuntime, playerRuntime } from './runtime';
 
 interface Props {
@@ -99,6 +100,7 @@ export function GameLoop({ world, player, spawn, director, npcs, missions, inter
 
       accumulator.current -= fixed;
       steps += 1;
+      playClock.tick(fixed);
       loopRuntime.logicTicks += 1;
       stepsThisSecond.current += 1;
 

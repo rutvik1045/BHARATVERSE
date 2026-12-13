@@ -20,6 +20,7 @@ import {
 } from './cameraMath';
 
 const DEG2RAD = Math.PI / 180;
+const ASSIST_DELAY = { low: 2.5, medium: 1.8, high: 1.1 } as const;
 
 interface Props {
   world: PhysicsWorld;
@@ -36,12 +37,28 @@ export function CameraRig({ world, player }: Props): null {
   const smoothedLook = useRef(new Vector3());
   const initialised = useRef(false);
   const currentFov = useRef(tuning.fovBase);
+  const idleSeconds = useRef(0);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
     if (useUiStore.getState().paused) return;
 
     const look = consumeLook();
+
+    // §8.9 Gameplay: camera assist gently re-centres behind the player after the
+    // camera has been left alone, never fighting an active drag.
+    const assist = useSettingsStore.getState().cameraAssist;
+    if (assist === 'off') idleSeconds.current = 0;
+    else if (Math.abs(look.x) + Math.abs(look.y) > 0.01) idleSeconds.current = 0;
+    else idleSeconds.current += dt;
+    if (assist !== 'off' && idleSeconds.current > ASSIST_DELAY[assist] && playerRuntime.speed > 0.6) {
+      const target = playerRuntime.yaw;
+      let delta = (target - cameraRuntime.yaw) % (Math.PI * 2);
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      cameraRuntime.yaw += delta * Math.min(1, dt * 1.8);
+    }
+
     cameraRuntime.yaw -= look.x * DEG2RAD;
     cameraRuntime.pitch = clampPitch(
       cameraRuntime.pitch + look.y * DEG2RAD,

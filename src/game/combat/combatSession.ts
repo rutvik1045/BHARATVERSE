@@ -9,6 +9,11 @@ export function setCombatDirector(director: CombatDirector | null): void {
   current = director;
 }
 
+/** Read-only access for save rules and HUD bridges. */
+export function currentCombatDirector(): CombatDirector | null {
+  return current;
+}
+
 /** Mission rewards pay into the live combat session so XP/levels stay one number. */
 export function addCombatXp(amount: number): void {
   current?.combat.addXp(amount);

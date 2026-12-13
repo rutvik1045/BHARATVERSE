@@ -5,6 +5,8 @@ import { useCombatStore } from '../game/combat/combatStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useUiStore } from '../store/useUiStore';
 import { MissionTracker } from './MissionTracker';
+import { MiniMap } from './MiniMap';
+import { useSettingsStore } from '../store/useSettingsStore';
 
 export function Hud() {
   const hp = usePlayerStore((state) => state.hp);
@@ -19,6 +21,7 @@ export function Hud() {
   const kills = useCombatStore((state) => state.killCount);
   const zone = getContent().zones.find((entry) => entry.id === zoneId);
   const hasEnemies = Boolean(getContent().frameData.arena[zoneId]?.length);
+  const showTracker = useSettingsStore((state) => state.showMissionTracker);
 
   return (
     <div className="hud">
@@ -58,16 +61,17 @@ export function Hud() {
       </div>
 
       <div className="hud__right">
-        <MissionTracker />
+        <MiniMap />
+        {showTracker && <MissionTracker />}
         <p className="hud__zone">{zone?.name ?? zoneId}</p>
         <p className="hud__hint">
           {hasEnemies
-            ? 'click attack · hold click heavy · RMB block · Q dodge · E interact'
-            : 'drag to look · Shift sprint · Space jump · E interact · Esc pause'}
+            ? 'click attack · hold heavy · RMB block · Q dodge · E interact · Tab · J · M · Esc'
+            : 'drag to look · Shift sprint · Space jump · E interact · Tab · J · M · Esc'}
         </p>
       </div>
 
-      <p className="hud__build">Phase 7 slice build · missions, tracker, checkpoints</p>
+      <p className="hud__build">v0.8.0-slice · missions, inventory, map, saves</p>
     </div>
   );
 }

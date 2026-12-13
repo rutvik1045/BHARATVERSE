@@ -27,6 +27,8 @@ export interface JournalEntry {
 
 interface MissionUiState {
   missionId: string | null;
+  /** §8.5 — only one mission is tracked at a time; tracking never abandons. */
+  trackedMissionId: string | null;
   title: string;
   objectives: TrackerObjective[];
   distanceM: number | null;
@@ -34,6 +36,7 @@ interface MissionUiState {
   collapsed: boolean;
   banner: MissionBanner | null;
   journal: JournalEntry[];
+  trackMission: (missionId: string | null) => void;
   setTracker: (patch: {
     missionId: string | null;
     title: string;
@@ -51,6 +54,7 @@ interface MissionUiState {
 
 export const useMissionStore = create<MissionUiState>((set) => ({
   missionId: null,
+  trackedMissionId: null,
   title: '',
   objectives: [],
   distanceM: null,
@@ -58,6 +62,7 @@ export const useMissionStore = create<MissionUiState>((set) => ({
   collapsed: false,
   banner: null,
   journal: [],
+  trackMission: (missionId) => set({ trackedMissionId: missionId }),
   setTracker: (patch) => set(patch),
   clearTracker: () =>
     set({ missionId: null, title: '', objectives: [], distanceM: null, distanceTarget: null }),
@@ -69,6 +74,7 @@ export const useMissionStore = create<MissionUiState>((set) => ({
   reset: () =>
     set({
       missionId: null,
+      trackedMissionId: null,
       title: '',
       objectives: [],
       distanceM: null,

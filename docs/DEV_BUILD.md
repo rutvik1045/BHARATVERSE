@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.7.0-slice` · **Branch base:** `8644b4f` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.8.0-slice` · **Branch base:** `9c87e6a` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -9,15 +9,16 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. The main menu offers:
+Open the printed URL. The main menu sits over a slow 3D dusk shot of the river gate and offers:
 
-- **Enter the river gate** — starts a fresh run (flags, missions, inventory, dusk and checkpoint all reset) in `Z1_GATE`, with Elder Bhuvan, Naina, Captain Viraj and the gate guard.
-- **Market square** — `Z2_TOWN` with Dhanraj and Kuldeep.
-- **Riverfront** — `Z3_RIVER` with Ketan and his mother.
-- **Combat arena** — `Z_COMBAT_ARENA`, the Phase 5 scene: one training post (passive target) plus a 1v2 Scavenger encounter in a walled sandstone yard.
-- **Movement range** — `Z_TEST_RANGE`, the Phase 2 movement test scene (30° and 50° ramps, stairs, 1.2 m gap jump, camera torture corridor).
+- **Continue** — enabled only when slot 1 holds a save; loads position, HP/level, flags, inventory, missions, settings and playtime, then enters the saved zone.
+- **New game** — starts a fresh run (flags, missions, inventory, time of day, checkpoint all reset) in `Z1_GATE`. With a save present it first asks for confirmation, because starting over replaces slot 1 on the next save.
+- **Load** — slot 1 metadata (state, last saved, playtime), load and delete with a confirmation.
+- **Settings** — the same six-tab panel used in game, over the menu backdrop.
+- **Credits** — engine, asset-register and authorship note.
+- **Dev zones** (bottom-right, intentionally low-contrast): market, riverfront, combat arena, movement range. These load a zone directly without touching the save.
 
-`Continue` is deliberately disabled with the reason "No save found" — save/load UI is Phase 8. There is no autosave yet, so a reload restarts the run. Missions do survive zone changes and game-over restarts within a session.
+There is no autosave and no tab close prompt. Quitting to the menu with unsaved progress asks for confirmation; the pause screen states whether slot 1 is stale. Saving is blocked while a dialogue is open or a hostile is within 20 m, and the save screen prints that reason instead of disabling a button with no explanation.
 
 ## What is implemented
 
@@ -29,10 +30,12 @@ Open the printed URL. The main menu offers:
 - Zone data → meshes **and** colliders from one prop list, so they cannot drift.
 - Asset bundling with determinate progress (`loaded / total`), per-zone bundles, shared texture cache.
 - Dev overlay (`F3`): fps, frame ms, draw calls, triangles, textures, JS heap, logic tick rate, player state.
-- Settings (persisted): quality preset, render scale, shadows, sensitivity, invert Y, sprint toggle, reduced motion, screen shake, subtitle flag, UI scale, master volume, overlay.
+- **UI shell (§8.2–§8.12)** — main menu (3D dusk backdrop, real build hash in the footer), pause menu (Resume / Missions / Inventory / Map / Settings / Save / Main menu), missions screen (Main / Side / Completed tabs, real objective states, rewards, location, Track), inventory (category tabs, grid, detail sheet, coins), map (schematic paint-over from zone props, fog on undiscovered POIs, secrets hidden, zoom/pan/centre), save screen, settings (Controls / Audio / Display / Gameplay / Accessibility / Advanced), credits, and a 10 Hz minimap.
+- **Save/load (§12.1)** — one slot (`bharatverse.save.slot1`), FNV-1a checksum on every field including zone and time of day, schema validation with typed failure reasons (`invalid-json`, `schema`, `damaged`, `future-version`, `too-large`), playtime advanced by the fixed logic tick, and a pending-restore bridge so the scene can adopt a loaded run. Loading refuses a save whose zone is not in the shipped content.
+- **Settings (persisted)** — quality preset, render scale, shadows, sensitivity X/Y, invert Y, sprint and block toggle, reduced motion, screen shake, subtitles + size, text speed, UI scale, high contrast, HUD and tracker visibility, camera assist, anti-aliasing, five audio sliders, assist mode, overlay. Every value is clamped on write and copied into the save.
 - **Enemy AI (§7.4)** — 14-state FSM: patrol → suspicious → investigate → chase → combat stance → windup/active/recovery → block → retreat → search → return to patrol, plus stagger and death. Sight is a 100° cone × 14 m with a raycast line-of-sight check; hearing is a 8 m sprint / 12 m combat / 4 m interaction noise bus; a shout wakes allies within 15 m; at most 4 enemies commit at once, the rest circle at 3 m.
 - **NPCs (§7.5)** — 8 registered NPCs placed from data across three zones; idle breathing + look-around, three waypoint walkers, observe within 5 m, barks for nearby combat and for being swung at. Non-combatants: they block movement but cannot be hurt.
-- **Dialogue (§8.7)** — data trees with paging at 110 characters, flag-gated options, typewriter at 40 chars/s, `E` to continue, `1–4` to choose, `Esc` to step away; flags live in `useFlagStore` (persistence is Phase 8).
+- **Dialogue (§8.7)** — data trees with paging at 110 characters, flag-gated options, typewriter at 40 chars/s (or instant), `E` to continue, `1–4` to choose, `Esc` to step away; subtitle size changes the dialogue type size. Flags live in `useFlagStore` and are saved.
 - **Combat (§7.3)** — frame-data FSM (`idle / attacking / dodging / blocking / hurt / dead`) at 30 Hz: light 6/4/12 → 5/4/13 → 7/5/16, heavy 14/5/20, sprint attack 8/5/18; 15-frame input buffer; hit stop 3 f (light) / 5 f (heavy); damage applies only inside active windows with hit-ID dedupe.
 - **Defence** — dodge 3 f windup + 10 f invulnerable (frames 3–12) + 8 f recovery, 3.2 m travel; second dodge inside 45 f costs +20%; block −12 stamina/s and −8 per blocked hit, guard break at zero stamina.
 - **Vitals** — health 100, stamina 100; stamina denial sets **winded** and locks attacks until stamina is back to 25; health regen 5/s after 4 s, stamina 22/s after 0.7 s.
@@ -49,19 +52,20 @@ Open the printed URL. The main menu offers:
 
 | Missing | Phase | Guard against pretending |
 |---|---|---|
-| Combat, enemies, stamina drain | 5–6 | No attack button, no enemy placeholders |
-| NPCs, dialogue runtime | 3 & 6 | NPC data is authored + validated; nothing is rendered |
-| Mission log, map markers, mini-map | 8 | Tracker shows only the current mission; pause → Missions stays disabled |
-| Mission save/load | 8 | Snapshot exists and is tested; nothing is written to disk |
-| Save/load, inventory, map | 8 | `Continue` disabled with reason; `Save game` disabled with reason |
-| Audio playback | 9 | Sliders persist; no mute-looking-but-live controls |
-| Touch combat layout | 11 | Joystick + jump stub only |
-| Real Aarav mesh/rig | 3 | Capsule-man is labelled PLACEHOLDER in code and register |
+| Audio playback | 9 | Five sliders persist in settings and saves; there is no audio to attenuate yet and the panel says so |
+| Touch combat layout | 11 | Joystick + jump stub only; no fake buttons |
+| Real Aarav mesh/rig | 3 | Capsule-man is labelled PLACEHOLDER in code and register; the inventory character pane is a schematic silhouette and says so |
+| Equipping, dropping, selling | post-slice | Inventory shows real items and the action buttons are disabled with the reason |
+| Remapping, difficulty, colour-blind filters | post-slice | Settings lists only live controls and names these as pending subsystems |
+| Lock-on | post-slice | Declared in the input map with `implemented: false`; not shown in the controls list |
+| Autosave, multiple slots, cloud | post-slice | One slot; the save contract is versioned and migration-ready |
+| Illustrated map, zone-stitched world map | art phase | Map screen is a schematic paint-over from the same prop data and is labelled as such |
+| Mission log abandon/sell flows | post-slice | Missions screen reviews and tracks; it never offers abandoning |
 
 ## Testing
 
 ```bash
-npm test                      # 166 tests, includes headless Rapier simulations
+npm test                      # 185 tests across 23 files, includes headless Rapier simulations and jsdom UI tests
 npm run validate:content      # data gate (§13.8)
 npm run build                 # type-check + bundle
 ```
@@ -72,6 +76,18 @@ The headless simulations build the real zone colliders and drive the real contro
 - `src/game/player/stepUp.smoke.test.ts` — 0.3 m climbs, 0.9 m refuses, 60° refuses.
 - `src/game/missions/shrinePath.smoke.test.ts` — the dock → pier → shrine route is jumpable.
 - `src/game/missions/missionFlow.smoke.test.ts` — all three missions start-to-finish, three times, across all three zones.
+- `src/game/save/saveLayer.test.ts` — slot round-trip, tampered/oversized/malformed saves, capture/apply, settings clamping, mission snapshot rebuild, and the §8.4 save gate (13 tests, fake storage).
+- `src/ui/kit/kit.test.tsx` — dialog focus/Esc/Tab trap and tab arrow/Home/End semantics in jsdom (6 tests). React tests need a `// @vitest-environment jsdom` docblock; the default environment stays `node` for physics.
+
+## Phase 8 manual check (not yet run by a human)
+
+1. Menu: Continue disabled on a fresh profile; New game enters the gate; Esc pauses.
+2. Pause → Missions: M1 shows its description and objective; Track moves the HUD tracker.
+3. Pause → Inventory: quest items from M1 appear with quantity badges; disabled action buttons show their reason on hover.
+4. Pause → Map: gate POIs appear; walking into a new place reveals it after reopening the map; zoom and drag work.
+5. Complete M1, save, reload the page, Continue → position, HP, inventory, mission state and playtime survive.
+6. Open a dialogue, pause, Save game → blocked with the conversation reason.
+7. Keyboard-only pass: Tab strip arrows, Esc closes one level (sub-screen → pause → game), dialog default focus on Cancel.
 
 ## Content workflow
 
