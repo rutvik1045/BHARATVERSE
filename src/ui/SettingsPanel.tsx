@@ -1,8 +1,12 @@
 // GDD §8.9 — settings, grouped into the same tabs the GDD lists. Only controls
 // that actually exist are shown; audio buses and remapping are labelled as
-// pending subsystems instead of fake "coming soon" rows (§18).
+// pending subsystems instead of fake "coming soon" rows (§18). The Audio tab
+// reports the real Web Audio engine status — including "unavailable".
 import { useState } from 'react';
 
+import { emitCue } from '../game/audio/audioBus';
+import { unlockAudio } from '../game/audio/audioSession';
+import { useAudioStore } from '../game/audio/audioStore';
 import {
   useSettingsStore,
   type CameraAssist,
@@ -79,7 +83,17 @@ function Check({
 
 export function SettingsPanel({ onClose }: Props) {
   const settings = useSettingsStore();
+  const audioStatus = useAudioStore((state) => state.status);
+  const audioMessage = useAudioStore((state) => state.message);
   const [tab, setTab] = useState<TabId>('controls');
+
+  const audioLabel: Record<typeof audioStatus, string> = {
+    idle: 'Not started — click or press a key to enable sound.',
+    running: 'Running — synthesised in this browser, no audio files.',
+    suspended: 'Suspended — the tab lost focus.',
+    unsupported: 'Unavailable in this browser.',
+    error: 'Failed to start.',
+  };
 
   const pct = (value: number) => `${Math.round(value * 100)}%`;
 
@@ -162,10 +176,28 @@ export function SettingsPanel({ onClose }: Props) {
             <Slider label="Effects" value={settings.sfx} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('sfx', value)} />
             <Slider label="Ambience" value={settings.ambience} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('ambience', value)} />
             <Slider label="Interface" value={settings.ui} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('ui', value)} />
+            <div className="audio-status" role="status">
+              <span className={`chip chip--${audioStatus === 'running' ? 'complete' : 'inactive'}`}>
+                {audioStatus}
+              </span>
+              <p className="muted small">{audioMessage ?? audioLabel[audioStatus]}</p>
+            </div>
+            <button
+              type="button"
+              className="btn btn--tiny"
+              onClick={() => {
+                void unlockAudio().then(() => {
+                  emitCue('mission_accept');
+                  emitCue('ui_click');
+                });
+              }}
+            >
+              Test sound
+            </button>
             <p className="muted small">
-              Every slider persists in the save and in localStorage today. The audio buses they feed
-              arrive in Phase 9, so the slice currently has no audio to attenuate — the controls are
-              honest, not decorative.
+              Five buses: master → music, SFX, ambience and UI. Sliders are linear in the UI and
+              perceptual in the graph (dB = −60 + slider² × 60, §11.3). Music ducks −6 dB under
+              dialogue, ambience −3 dB in combat.
             </p>
           </>
         )}
@@ -209,6 +241,12 @@ export function SettingsPanel({ onClose }: Props) {
               checked={settings.antialias}
               onChange={(value) => settings.set('antialias', value)}
               hint="Applies on the next zone load."
+            />
+            <Check
+              label="Post FX"
+              checked={settings.postFx}
+              onChange={(value) => settings.set('postFx', value)}
+              hint="Aether glow breath and the time-of-day grade. Reduced motion also stops the breath."
             />
             <Check
               label="Show HUD"

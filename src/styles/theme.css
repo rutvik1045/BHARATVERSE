@@ -2142,3 +2142,142 @@ kbd {
       linear-gradient(160deg, #17120f 0%, #221a15 55%, #14100e 100%);
   }
 }
+
+/* ------------------------------------------------------------- audio ui --- */
+
+.audio-status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(20, 16, 14, 0.55);
+}
+
+/* ------------------------------------------------- post FX & motion (§9.4) -- */
+
+.grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.grade--day {
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 46%, rgba(8, 12, 16, 0.4) 100%),
+    linear-gradient(180deg, rgba(120, 160, 190, 0.07), transparent 42%);
+}
+
+.grade--dusk {
+  background:
+    radial-gradient(120% 88% at 50% 40%, transparent 36%, rgba(26, 10, 8, 0.58) 100%),
+    linear-gradient(180deg, rgba(196, 85, 59, 0.18), rgba(43, 30, 60, 0.14) 70%, rgba(10, 8, 7, 0.2));
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes panel-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.modal .panel,
+.menu__subview .panel {
+  animation: panel-in 170ms ease-out;
+}
+
+.dialog-backdrop .dialog {
+  animation: panel-in 140ms ease-out;
+}
+
+/* §9.4 / §19.2 — reduced motion kills every slide, scale and pulse. */
+.app.is-reduced-motion .modal .panel,
+.app.is-reduced-motion .menu__subview .panel,
+.app.is-reduced-motion .dialog-backdrop .dialog {
+  animation: none;
+}
+
+.app.is-reduced-motion .btn:active:not(:disabled) {
+  transform: none;
+}
+
+.app.is-reduced-motion .grade {
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 48%, rgba(8, 12, 16, 0.34) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal .panel,
+  .menu__subview .panel,
+  .dialog-backdrop .dialog {
+    animation: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* §2.3 — minimum 48×48 px touch targets. */
+@media (pointer: coarse) {
+  .touch-btn,
+  .btn,
+  button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .btn--tiny {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+.credits__details {
+  margin: 0.4rem 0 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(20, 16, 14, 0.5);
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+}
+
+.credits__details summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.credits__details h3 {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0.6rem 0 0.2rem;
+  color: var(--ink-dim);
+}
+
+.credits__details ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.credits__details code {
+  color: #e9c380;
+  font-size: 0.72rem;
+}

@@ -1,0 +1,92 @@
+{
+  "generatedBy": "scripts/genCredits.mjs",
+  "source": "docs/ASSET_LICENSES.md",
+  "assetCount": 8,
+  "attributionRequired": [],
+  "categories": [
+    {
+      "id": "texture",
+      "entries": [
+        {
+          "id": "TEX_SANDSTONE_LIGHT",
+          "path": "public/assets/tex/tex_sandstone_light_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "scripts/genPlaceholderTextures.mjs, seed 11",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_SANDSTONE_MID",
+          "path": "public/assets/tex/tex_sandstone_mid_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 23",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_ASH_BROWN",
+          "path": "public/assets/tex/tex_ash_brown_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 37",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_TERRACOTTA",
+          "path": "public/assets/tex/tex_terracotta_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 41",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_BRASS",
+          "path": "public/assets/tex/tex_brass_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 53",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_TEAL",
+          "path": "public/assets/tex/tex_teal_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 67",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_OLIVE",
+          "path": "public/assets/tex/tex_olive_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 71",
+          "status": "PLACEHOLDER"
+        },
+        {
+          "id": "TEX_AETHER",
+          "path": "public/assets/tex/tex_aether_512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "generator, seed 83",
+          "status": "PLACEHOLDER"
+        }
+      ]
+    }
+  ],
+  "procedural": [
+    {
+      "id": "AUD_CUES",
+      "category": "audio",
+      "licence": "CC0-equivalent (project-authored)",
+      "source": "src/game/audio/synthBackend.ts + audioCues.ts",
+      "status": "PROCEDURAL"
+    },
+    {
+      "id": "AUD_AMBIENCE",
+      "category": "audio",
+      "licence": "CC0-equivalent (project-authored)",
+      "source": "synthBackend.setBed (river, market, shrine beds)",
+      "status": "PROCEDURAL"
+    },
+    {
+      "id": "AUD_MUSIC",
+      "category": "audio",
+      "licence": "CC0-equivalent (project-authored)",
+      "source": "synthBackend.setMusic (menu, dawn, town, tension)",
+      "status": "PROCEDURAL"
+    }
+  ]
+}

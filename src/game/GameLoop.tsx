@@ -15,6 +15,8 @@ import { consumeCombatInput, consumeJump, inputState } from './input/inputState'
 import type { PlayerController } from './player/playerController';
 import type { PhysicsWorld } from './physics/world';
 import { playClock } from './save/playClock';
+import { audioTick } from './audio/audioSession';
+import { buildAudioSnapshot } from './audio/audioSnapshot';
 import { cameraRuntime, loopRuntime, playerRuntime } from './runtime';
 
 interface Props {
@@ -43,6 +45,10 @@ export function GameLoop({ world, player, spawn, director, npcs, missions, inter
     const now = performance.now();
     const elapsedMs = Math.min(now - lastTime.current, 250);
     lastTime.current = now;
+
+    // §11.2 — audio planning runs even while the world is frozen, so a dialogue
+    // ducks the music and a pause stops footsteps without stopping the tick.
+    audioTick(elapsedMs / 1000, buildAudioSnapshot(useUiStore.getState().activeZone));
 
     // Dialogue freezes the world like a pause (§8.4 save rules), but the
     // dialogue panel itself stays interactive.
@@ -126,6 +132,7 @@ export function GameLoop({ world, player, spawn, director, npcs, missions, inter
       player.grounded,
       player.sprintHeldSeconds,
     );
+
 
     if (player.grounded && player.position.y > -1.5) {
       lastGround.current.x = player.position.x;

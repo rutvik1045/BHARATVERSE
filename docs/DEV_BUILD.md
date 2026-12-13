@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.8.0-slice` · **Branch base:** `9c87e6a` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.9.0-slice` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -30,6 +30,10 @@ There is no autosave and no tab close prompt. Quitting to the menu with unsaved 
 - Zone data → meshes **and** colliders from one prop list, so they cannot drift.
 - Asset bundling with determinate progress (`loaded / total`), per-zone bundles, shared texture cache.
 - Dev overlay (`F3`): fps, frame ms, draw calls, triangles, textures, JS heap, logic tick rate, player state.
+- **Audio (§11, §9.1–§9.3)** — five buses (master/music/SFX/ambience/UI) with the §11.3 perceptual curve, dialogue ducking (music −6 dB), combat ducking (ambience −3 dB), suspend on tab hide, and unlock on the first gesture. Footsteps follow real speed and the surface under the feet (stone/dirt/wood/water) with three-variant jitter; combat emits swing, hit, block, dodge, hurt, death and level-up cues from the real combat events. Three ambience beds (river, market, shrine) cross-fade per zone; four music layers (menu, dawn, town, tension) cross-fade 1.5 s in / 3 s out and react to combat. There are **no audio files** — everything is synthesised by `src/game/audio/synthBackend.ts`, and the register records that as PROCEDURAL.
+- **Credits from the register (§11.4, §9.G)** — `npm run gen:credits` parses `docs/ASSET_LICENSES.md`, fails unless files ↔ rows are 1:1, and writes `src/content/generated/credits.json`; the Credits screen renders that document (and the build fails the test if it drifts).
+- **Post FX (§9.4)** — time-of-day grade/vignette overlay, Aether glow breath on one material, FX pool caps (12 sparks / 10 numbers) exported and visible in the overlay.
+- **Accessibility (§2.3, §9.5)** — reduced motion now also kills panel slide/scale animations and the Aether breath; 48 px minimum touch targets on coarse pointers; high-contrast class; independent volumes; hold-vs-toggle for sprint and block; subtitle size and UI scale.
 - **UI shell (§8.2–§8.12)** — main menu (3D dusk backdrop, real build hash in the footer), pause menu (Resume / Missions / Inventory / Map / Settings / Save / Main menu), missions screen (Main / Side / Completed tabs, real objective states, rewards, location, Track), inventory (category tabs, grid, detail sheet, coins), map (schematic paint-over from zone props, fog on undiscovered POIs, secrets hidden, zoom/pan/centre), save screen, settings (Controls / Audio / Display / Gameplay / Accessibility / Advanced), credits, and a 10 Hz minimap.
 - **Save/load (§12.1)** — one slot (`bharatverse.save.slot1`), FNV-1a checksum on every field including zone and time of day, schema validation with typed failure reasons (`invalid-json`, `schema`, `damaged`, `future-version`, `too-large`), playtime advanced by the fixed logic tick, and a pending-restore bridge so the scene can adopt a loaded run. Loading refuses a save whose zone is not in the shipped content.
 - **Settings (persisted)** — quality preset, render scale, shadows, sensitivity X/Y, invert Y, sprint and block toggle, reduced motion, screen shake, subtitles + size, text speed, UI scale, high contrast, HUD and tracker visibility, camera assist, anti-aliasing, five audio sliders, assist mode, overlay. Every value is clamped on write and copied into the save.
@@ -52,7 +56,7 @@ There is no autosave and no tab close prompt. Quitting to the menu with unsaved 
 
 | Missing | Phase | Guard against pretending |
 |---|---|---|
-| Audio playback | 9 | Five sliders persist in settings and saves; there is no audio to attenuate yet and the panel says so |
+| Sampled instruments, voice, murmurs | post-slice | All audio is synthesised; the register lists three PROCEDURAL rows instead of files |
 | Touch combat layout | 11 | Joystick + jump stub only; no fake buttons |
 | Real Aarav mesh/rig | 3 | Capsule-man is labelled PLACEHOLDER in code and register; the inventory character pane is a schematic silhouette and says so |
 | Equipping, dropping, selling | post-slice | Inventory shows real items and the action buttons are disabled with the reason |
@@ -60,12 +64,16 @@ There is no autosave and no tab close prompt. Quitting to the menu with unsaved 
 | Lock-on | post-slice | Declared in the input map with `implemented: false`; not shown in the controls list |
 | Autosave, multiple slots, cloud | post-slice | One slot; the save contract is versioned and migration-ready |
 | Illustrated map, zone-stitched world map | art phase | Map screen is a schematic paint-over from the same prop data and is labelled as such |
+| Bloom/DOF/real post-processing | 10+ | Post FX is a CSS grade plus a material pulse; the settings checkbox names exactly that |
+| Colour-blind filters | post-slice | Named as pending in Settings → Accessibility; no fake filter buttons |
+| Voice acting | out of scope | Dialogue is text; no "murmur" audio is faked |
 | Mission log abandon/sell flows | post-slice | Missions screen reviews and tracks; it never offers abandoning |
 
 ## Testing
 
 ```bash
-npm test                      # 185 tests across 23 files, includes headless Rapier simulations and jsdom UI tests
+npm test                      # 224 tests across 27 files, includes headless Rapier simulations and jsdom UI tests
+npm run gen:credits           # asset register ↔ files 1:1, then regenerate credits
 npm run validate:content      # data gate (§13.8)
 npm run build                 # type-check + bundle
 ```
@@ -78,8 +86,12 @@ The headless simulations build the real zone colliders and drive the real contro
 - `src/game/missions/missionFlow.smoke.test.ts` — all three missions start-to-finish, three times, across all three zones.
 - `src/game/save/saveLayer.test.ts` — slot round-trip, tampered/oversized/malformed saves, capture/apply, settings clamping, mission snapshot rebuild, and the §8.4 save gate (13 tests, fake storage).
 - `src/ui/kit/kit.test.tsx` — dialog focus/Esc/Tab trap and tab arrow/Home/End semantics in jsdom (6 tests). React tests need a `// @vitest-environment jsdom` docblock; the default environment stays `node` for physics.
+- `src/game/audio/audio.test.ts` — mix curve, ducking maths, cue budget, planner (footsteps, beds, music, pickups, banners), runtime→backend ordering, surface lookup (19 tests).
+- `src/game/audio/audioSession.test.ts` — unsupported-browser path, store publishing, cue counting, mixer sync (5 tests).
+- `src/utils/assetRegister.test.ts` — register ↔ files 1:1 and generated credits coverage (6 tests).
+- `src/utils/accessibility.test.ts` — §2.3 defaults, clamps and the CSS rules that implement motion/touch commitments (9 tests).
 
-## Phase 8 manual check (not yet run by a human)
+## Phase 8 manual check (still awaiting a human)
 
 1. Menu: Continue disabled on a fresh profile; New game enters the gate; Esc pauses.
 2. Pause → Missions: M1 shows its description and objective; Track moves the HUD tracker.
@@ -88,6 +100,23 @@ The headless simulations build the real zone colliders and drive the real contro
 5. Complete M1, save, reload the page, Continue → position, HP, inventory, mission state and playtime survive.
 6. Open a dialogue, pause, Save game → blocked with the conversation reason.
 7. Keyboard-only pass: Tab strip arrows, Esc closes one level (sub-screen → pause → game), dialog default focus on Cancel.
+
+## Phase 9 manual check (not yet run by a human)
+
+1. First click unlocks sound; the menu bed and menu music start, and Settings → Audio flips to `running`.
+2. Walk, run, sprint: cadence changes and footsteps differ on stone, the olive road and the dock planks.
+3. Enter the market and the river: the bed cross-fades and the town dawn cue changes; start a fight and tension fades in over ~1.5 s and out over ~3 s.
+4. Talk to an NPC: music drops ~6 dB for the length of the conversation and returns after.
+5. Hit, block, dodge, take a hit: each has a distinct cue; kills add a low thud.
+6. Toggle Reduced motion: panel slides stop, the Aether breath stops, screen shake stops.
+7. `npm run gen:credits`, then open Credits: 8 textures + 3 procedural audio rows, attribution "none".
+
+## Audio troubleshooting
+
+- **Silence at the menu:** browsers only allow audio after a gesture. Click once; the Settings → Audio tab shows `idle → running`.
+- **`unsupported`:** the browser has no Web Audio (or it is blocked by policy). The game stays silent and says so; there is nothing to download.
+- **`suspended`:** the tab lost focus. Return to the tab and it resumes.
+- **No sound from a specific event:** press `F3`; the overlay shows `audio: running · N cues · bed/music`, so you can tell a missing cue from a broken engine.
 
 ## Content workflow
 

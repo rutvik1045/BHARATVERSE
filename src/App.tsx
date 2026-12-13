@@ -5,6 +5,7 @@ import { GameCanvas } from './game/GameCanvas';
 import { zoneById } from './utils/contentSchema';
 import { useAssetStore } from './store/useAssetStore';
 import { useSettingsStore } from './store/useSettingsStore';
+import { useTimeStore } from './store/useTimeStore';
 import { useUiStore } from './store/useUiStore';
 import { useCombatStore } from './game/combat/combatStore';
 import { BarkToast } from './ui/BarkToast';
@@ -13,6 +14,7 @@ import { DialogueOverlay } from './ui/DialogueOverlay';
 import { GameOverOverlay } from './ui/GameOverOverlay';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Hud } from './ui/Hud';
+import { AudioController } from './game/audio/AudioController';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { MenuScreen } from './ui/MenuScreen';
 import { MissionBanner } from './ui/MissionBanner';
@@ -32,6 +34,9 @@ export function App() {
   const uiScale = useSettingsStore((state) => state.uiScale);
   const showHud = useSettingsStore((state) => state.showHud);
   const highContrast = useSettingsStore((state) => state.highContrast);
+  const postFx = useSettingsStore((state) => state.postFx);
+  const reducedMotion = useSettingsStore((state) => state.reducedMotion);
+  const timeOfDay = useTimeStore((state) => state.timeOfDay);
 
   // Real bundle loading with determinate progress (§8.10 / §13.6).
   useEffect(() => {
@@ -81,10 +86,11 @@ export function App() {
 
   return (
     <div
-      className={`app${highContrast ? ' is-contrast' : ''}`}
+      className={`app${highContrast ? ' is-contrast' : ''}${reducedMotion ? ' is-reduced-motion' : ''}`}
       data-screen={screen}
       style={{ ['--ui-scale' as string]: String(uiScale) }}
     >
+      <AudioController />
       {screen === 'menu' && <MenuScreen />}
       {screen === 'loading' && <LoadingScreen />}
 
@@ -93,6 +99,7 @@ export function App() {
           <ErrorBoundary label="Game scene">
             <GameCanvas zoneId={activeZone} />
           </ErrorBoundary>
+          {postFx && <div className={`grade grade--${timeOfDay}`} aria-hidden="true" />}
           {!paused && !gameOver && showHud && <Hud />}
           {!paused && !gameOver && <BarkToast />}
           {!paused && !gameOver && <MissionBanner />}

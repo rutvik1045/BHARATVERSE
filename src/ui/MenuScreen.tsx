@@ -2,6 +2,7 @@
 // Continue state, confirm before a new game overwrites a save, and no fake Exit.
 import { useEffect, useState } from 'react';
 
+import credits from '../content/generated/credits.json';
 import { getContent } from '../utils/contentSchema';
 import { useUiStore } from '../store/useUiStore';
 import { useSaveStore } from '../store/useSaveStore';
@@ -122,16 +123,54 @@ export function MenuScreen() {
               </div>
               <div>
                 <dt>Art</dt>
-                <dd>Procedural placeholder geometry and textures (see docs/ASSET_LICENSES.md)</dd>
+                <dd>
+                  {credits.assetCount} project-authored placeholder textures, generated from the
+                  GDD palette and registered in <code>docs/ASSET_LICENSES.md</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Audio</dt>
+                <dd>
+                  {credits.procedural.length} procedural audio systems — cues, ambience beds and
+                  music layers synthesised in the browser. No audio files, no sampled instruments.
+                </dd>
               </div>
               <div>
                 <dt>Typefaces</dt>
                 <dd>System serif and sans stacks — no web fonts shipped</dd>
               </div>
             </dl>
+
+            <details className="credits__details">
+              <summary>Generated asset register ({credits.assetCount} files)</summary>
+              {credits.categories.map((category) => (
+                <div key={category.id}>
+                  <h3>{category.id}</h3>
+                  <ul>
+                    {category.entries.map((entry) => (
+                      <li key={entry.id}>
+                        <code>{entry.id}</code> · {entry.licence} · {entry.source}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <h3>Procedural audio</h3>
+              <ul>
+                {credits.procedural.map((entry) => (
+                  <li key={entry.id}>
+                    <code>{entry.id}</code> · {entry.source}
+                  </li>
+                ))}
+              </ul>
+            </details>
+
             <p className="muted small">
-              No third-party art or audio is included. Every generated texture is registered in the
-              asset register in the same commit.
+              This list is generated from the asset register by <code>npm run gen:credits</code>,
+              which fails if a file and its row disagree (§11.4). Attribution obligations:{' '}
+              {credits.attributionRequired.length === 0
+                ? 'none — no third-party assets are included.'
+                : `${credits.attributionRequired.length} CC-BY row(s) listed above.`}
             </p>
           </section>
         )}
