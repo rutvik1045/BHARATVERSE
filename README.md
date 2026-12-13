@@ -4,7 +4,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — Phase 8 complete (of 12)
+## Status — Phase 9 complete (of 12)
 
 | Phase | Scope | State |
 |---|---|---|
@@ -16,9 +16,10 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 6 — AI & NPCs | Full §7.4 enemy FSM, sight/hearing/group alert, 8 placed NPCs, dialogue trees + flags | **Done** (Android smoke not run — see the script in the report) |
 | 7 — Missions | Mission runtime, M1–M3 content, world interactables, tracker, completion panel, checkpoints | **Done** (gate proven by 3 scripted headless runs; no human guided run yet) |
 | 8 — UI shell & save | Main menu with 3D dusk backdrop, pause menu, missions/inventory/map/settings screens, minimap, credits, one-slot save/load with checksummed documents | **Done** (no human UI pass yet) |
-| 8+ | Audio, mobile, polish | Not started |
+| 9 — Audio & polish | Synthesised audio engine (buses, ducking, footsteps, combat cues, ambience beds, layered music), generated credits, post-FX grade + Aether pulse, accessibility pass | **Done** (no listening test — see report) |
+| 10+ | PC tuning, mobile, localisation | Not started |
 
-Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, and one-slot save/load that survives a reload. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
+Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, one-slot save/load that survives a reload, and synthesized sound that reacts to the world: footsteps by surface, weapon and hit cues, zone ambience, layered music and combat tension with dialogue ducking. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
 ## Run it
 
@@ -32,7 +33,8 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Vite dev server (0.0.0.0:5173) |
 | `npm run build` | Type-check + production build to `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm test` | Vitest: 185 tests across 23 files (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save schema + save layer, UI kit, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
+| `npm run gen:credits` | Parse the asset register, check it 1:1 against `public/assets/`, regenerate `src/content/generated/credits.json` |
+| `npm test` | Vitest: 224 tests across 27 files (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save schema + save layer, audio mix/planner/session, asset-register credits, accessibility rules, UI kit, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
 | `npm run validate:content` | Content schema + cross-reference gate |
 | `npm run gen:textures` | Regenerate the authored placeholder textures into `public/assets/tex/` |
 
@@ -55,6 +57,7 @@ npm run dev        # http://localhost:5173
 | Inventory | `Tab` (or pause → Inventory) |
 | Map | `M` (or pause → Map) |
 | Performance overlay | `F3` |
+| Sound | starts on your first click or key press (browser policy); master/music/SFX/ambience/UI sliders in Settings → Audio |
 
 Lock-on stays declared-but-hidden in the input map until the lock-on system exists (§18 honesty clause). Inventory, map and missions are live screens; save/load is real and checksummed. Remapping, equipping gear, dropping items and selling are post-slice — the screens say so rather than offering dead buttons.
 
@@ -77,7 +80,8 @@ src/
     missions/         pure runtime + global session + scene director + tracker feeds
     interaction/      ranked prompt ladder (§7.9) shared by missions and NPCs
     input/            input map, mutable input state, DOM listeners
-    world/            zone renderer, lighting presets
+    world/            zone renderer, lighting presets, Aether glow pass
+    audio/            cue recipes, mix maths, planner, Web Audio synth, session glue
     assets/           bundle loader, material library
     debug/            dev-overlay stats
   ui/                 menu (+3D backdrop), loading, HUD + minimap, pause, missions, inventory, map, save, settings, kit/ (dialog, tabs), dev overlay, touch controls
@@ -99,3 +103,5 @@ scripts/              texture generator, tooling
 - The Phase 7 mission gate is proven by scripted headless runs, not by a human playtest, and the report says so.
 - The Phase 8 UI has been type-checked, linted, built and unit-tested in jsdom, but **no human has clicked through it** — the report marks layout, contrast and keyboard feel as pending.
 - Saving is blocked in dialogue and near a hostile within 20 m, with the reason shown; a tampered save is refused rather than half-loaded.
+- There are **no audio files**: every sound is synthesised from code, and the asset register says so. Credits are generated from that register and fail the build if a row and a file disagree.
+- Nobody has listened to the mix. The Phase 9 report verifies ducking and cue wiring mathematically and in tests, and states plainly that no human ear was available.

@@ -12,10 +12,10 @@ import {
   type MeshBasicMaterial,
 } from 'three';
 
-import { fxRuntime, type FloatingNumber, type Spark } from './fx';
+import { FX_CAPS, fxRuntime, type FloatingNumber, type Spark } from './fx';
 
-const SPARK_COUNT = 12;
-const NUMBER_COUNT = 10;
+const SPARK_COUNT = FX_CAPS.sparks;
+const NUMBER_COUNT = FX_CAPS.numbers;
 
 interface SparkSlot {
   mesh: Mesh;
@@ -63,6 +63,9 @@ export function CombatFx() {
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
+
+    fxRuntime.activeSparks = sparkSlots.current.filter((slot) => slot.spark !== null).length;
+    fxRuntime.activeNumbers = numberSlots.current.filter((slot) => slot.number !== null).length;
 
     // Spawn queued sparks.
     while (fxRuntime.pendingSparks.length > 0) {

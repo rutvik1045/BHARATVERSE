@@ -6,6 +6,9 @@ import { useEffect, useState } from 'react';
 import { debugStats } from '../game/debug/stats';
 import { loopRuntime } from '../game/runtime';
 import { textureStats } from '../game/assets/assetLoader';
+import { useAudioStore } from '../game/audio/audioStore';
+import { currentCombatDirector } from '../game/combat/combatSession';
+import { vfxStats } from '../game/combat/fx';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUiStore } from '../store/useUiStore';
@@ -25,6 +28,14 @@ interface Reading {
   speed: number;
   grounded: boolean;
   pos: [number, number, number];
+  audioStatus: string;
+  cues: number;
+  bed: string | null;
+  music: string | null;
+  duck: string | null;
+  enemies: number;
+  vfxSparks: number;
+  vfxNumbers: number;
 }
 
 const initial: Reading = {
@@ -42,6 +53,14 @@ const initial: Reading = {
   speed: 0,
   grounded: true,
   pos: [0, 0, 0],
+  audioStatus: 'idle',
+  cues: 0,
+  bed: null,
+  music: null,
+  duck: null,
+  enemies: 0,
+  vfxSparks: 0,
+  vfxNumbers: 0,
 };
 
 export function DevOverlay() {
@@ -53,6 +72,9 @@ export function DevOverlay() {
     const id = window.setInterval(() => {
       const player = usePlayerStore.getState();
       const textures = textureStats();
+      const audio = useAudioStore.getState();
+      const director = currentCombatDirector();
+      const vfx = vfxStats();
       setReading({
         fps: debugStats.fps,
         frameMs: debugStats.frameMs,
@@ -68,6 +90,14 @@ export function DevOverlay() {
         speed: player.speed,
         grounded: player.grounded,
         pos: player.pos,
+        audioStatus: audio.status,
+        cues: audio.cuesPlayed,
+        bed: audio.activeBed,
+        music: audio.activeMusic,
+        duck: audio.duck,
+        enemies: director ? director.enemies.filter((enemy) => enemy.brain.alive).length : 0,
+        vfxSparks: vfx.sparks,
+        vfxNumbers: vfx.numbers,
       });
     }, 250);
     return () => window.clearInterval(id);
@@ -115,9 +145,19 @@ export function DevOverlay() {
         </dd>
         <dt>position</dt>
         <dd>{reading.pos.map((v) => v.toFixed(1)).join(' / ')}</dd>
+        <dt>audio</dt>
+        <dd>
+          {reading.audioStatus} · {reading.cues} cues
+          {reading.duck ? ` · duck:${reading.duck}` : ''}
+        </dd>
+        <dt>bed / music</dt>
+        <dd>
+          {reading.bed ?? '—'} / {reading.music ?? '—'}
+        </dd>
       </dl>
       <p className="dev-overlay__note">
-        Active AI: 0 (Phase 6) · pooled FX: 0 (Phase 5) · listener count tracked per module.
+        Active AI: {reading.enemies} · pooled FX: {reading.vfxSparks} sparks / {reading.vfxNumbers}{' '}
+        numbers (capped §15.3).
       </p>
     </aside>
   );

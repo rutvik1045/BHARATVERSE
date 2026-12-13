@@ -16,6 +16,7 @@ import type { PlayerController } from '../player/playerController';
 import type { PhysicsWorld } from '../physics/world';
 import { cameraRuntime, combatRuntime } from '../runtime';
 import { useCombatStore } from './combatStore';
+import { emitCue } from '../audio/audioBus';
 import { spawnNumber, spawnSpark } from './fx';
 import {
   damageAfterAssist,
@@ -251,13 +252,28 @@ export class CombatDirector {
           this.lastSwingId = event.swingId;
           this.swingHits.clear();
         }
+        emitCue(event.move.id === 'heavy' ? 'swing_heavy' : 'swing_light');
         this.resolveSwing(event.move, playerPosition);
         this.emitNoise(playerPosition.x, playerPosition.z, 'combat');
       } else if (event.type === 'died') {
         useCombatStore.getState().setGameOver(true);
-      } else if (event.type === 'hurt' || event.type === 'blocked' || event.type === 'guardBreak') {
+        emitCue('death');
+      } else if (event.type === 'hurt') {
+        emitCue('hurt');
         spawnSpark(playerPosition.x, playerPosition.y + 1.2, playerPosition.z, '#E86A4A', 0.4);
         cameraRuntime.shake = Math.max(cameraRuntime.shake, 0.1);
+      } else if (event.type === 'blocked') {
+        emitCue('block');
+        spawnSpark(playerPosition.x, playerPosition.y + 1.2, playerPosition.z, '#E86A4A', 0.4);
+        cameraRuntime.shake = Math.max(cameraRuntime.shake, 0.1);
+      } else if (event.type === 'guardBreak') {
+        emitCue('guard_break');
+        spawnSpark(playerPosition.x, playerPosition.y + 1.2, playerPosition.z, '#E86A4A', 0.4);
+        cameraRuntime.shake = Math.max(cameraRuntime.shake, 0.1);
+      } else if (event.type === 'dodgeStart') {
+        emitCue('dodge');
+      } else if (event.type === 'levelUp') {
+        emitCue('level_up');
       }
     }
 
@@ -515,6 +531,7 @@ export class CombatDirector {
         // guard for a moment so the player learns to break it with a heavy.
         spawnSpark(enemy.position.x, enemy.position.y + 1.1, enemy.position.z, '#9FB3A8', 0.5);
         spawnNumber(enemy.position.x, enemy.position.y + 1.9, enemy.position.z, 'blocked', '#CFE0D6');
+        emitCue('hit_stone');
         cameraRuntime.shake = Math.max(cameraRuntime.shake, move.cameraShake * 0.5);
         this.combat.registerHit(2);
         continue;
@@ -531,6 +548,7 @@ export class CombatDirector {
         heavy,
       );
 
+      emitCue('hit_flesh', { gainDb: heavy ? 2 : 0 });
       enemy.flash = 0.16;
       spawnSpark(
         enemy.position.x,
@@ -554,6 +572,7 @@ export class CombatDirector {
         enemy.deathTimer = DEATH_FADE_SECONDS;
         this.combat.addXp(enemy.brain.archetype.xp);
         useCombatStore.getState().noteKill();
+        emitCue('enemy_death');
       }
     }
 

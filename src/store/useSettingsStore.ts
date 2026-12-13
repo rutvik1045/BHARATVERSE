@@ -44,6 +44,8 @@ export interface Settings {
   cameraAssist: CameraAssist;
   /** §8.9 Graphics — FXAA on/off. */
   antialias: boolean;
+  /** §8.9 Graphics — light post pass: aether pulse + time-of-day grade. */
+  postFx: boolean;
 }
 
 export const SETTINGS_LIMITS = {
@@ -84,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showMissionDistances: true,
   cameraAssist: 'low',
   antialias: true,
+  postFx: true,
 };
 
 export function clampSettings(input: Partial<Settings>): Settings {

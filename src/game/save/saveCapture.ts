@@ -47,6 +47,7 @@ function settingsForSave(): Record<string, unknown> {
     assistMode,
     showDevOverlay,
     antialias,
+    postFx,
   } = state;
   return {
     quality,
@@ -76,6 +77,7 @@ function settingsForSave(): Record<string, unknown> {
     assistMode,
     showDevOverlay,
     antialias,
+    postFx,
   };
 }
 

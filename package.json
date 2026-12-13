@@ -1,7 +1,7 @@
 {
   "name": "bharatverse",
   "private": true,
-  "version": "0.8.0-slice",
+  "version": "0.9.0-slice",
   "description": "Bharatverse \u2014 original Indian-inspired open-world action-adventure. Vertical slice build.",
   "type": "module",
   "scripts": {
@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "validate:content": "vitest run src/utils/content.test.ts",
-    "gen:textures": "node scripts/genPlaceholderTextures.mjs"
+    "gen:textures": "node scripts/genPlaceholderTextures.mjs",
+    "gen:credits": "node scripts/genCredits.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
