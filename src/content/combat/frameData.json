@@ -1,0 +1,194 @@
+{
+  "playerMoves": {
+    "light1": {
+      "id": "light1",
+      "label": "Light 1",
+      "comboIndex": 1,
+      "windup": 6,
+      "active": 4,
+      "recovery": 12,
+      "damage": 10,
+      "stamina": 8,
+      "reach": 2.1,
+      "arcDeg": 110,
+      "hitStop": 3,
+      "staggerFrames": 8,
+      "chainAtRecoveryPct": 60,
+      "knockdown": false,
+      "cameraShake": 0.06
+    },
+    "light2": {
+      "id": "light2",
+      "label": "Light 2",
+      "comboIndex": 2,
+      "windup": 5,
+      "active": 4,
+      "recovery": 13,
+      "damage": 12,
+      "stamina": 8,
+      "reach": 2.1,
+      "arcDeg": 110,
+      "hitStop": 3,
+      "staggerFrames": 8,
+      "chainAtRecoveryPct": 60,
+      "knockdown": false,
+      "cameraShake": 0.06
+    },
+    "light3": {
+      "id": "light3",
+      "label": "Light 3",
+      "comboIndex": 3,
+      "windup": 7,
+      "active": 5,
+      "recovery": 16,
+      "damage": 16,
+      "stamina": 10,
+      "reach": 2.2,
+      "arcDeg": 120,
+      "hitStop": 3,
+      "staggerFrames": 10,
+      "chainAtRecoveryPct": 100,
+      "knockdown": true,
+      "cameraShake": 0.09
+    },
+    "heavy": {
+      "id": "heavy",
+      "label": "Heavy",
+      "comboIndex": 0,
+      "windup": 14,
+      "active": 5,
+      "recovery": 20,
+      "damage": 22,
+      "stamina": 18,
+      "reach": 2.3,
+      "arcDeg": 90,
+      "hitStop": 5,
+      "staggerFrames": 12,
+      "chainAtRecoveryPct": 100,
+      "knockdown": false,
+      "cameraShake": 0.14
+    },
+    "sprintAttack": {
+      "id": "sprintAttack",
+      "label": "Sprint attack",
+      "comboIndex": 0,
+      "windup": 8,
+      "active": 5,
+      "recovery": 18,
+      "damage": 14,
+      "stamina": 14,
+      "reach": 2.3,
+      "arcDeg": 100,
+      "hitStop": 3,
+      "staggerFrames": 10,
+      "chainAtRecoveryPct": 100,
+      "knockdown": false,
+      "cameraShake": 0.1
+    }
+  },
+  "dodge": {
+    "windup": 3,
+    "iFrames": 10,
+    "recovery": 8,
+    "stamina": 12,
+    "distance": 3.2,
+    "repeatPenaltyPct": 20,
+    "repeatWindowFrames": 45
+  },
+  "block": {
+    "staminaPerSecond": 12,
+    "staminaPerBlockedHit": 8,
+    "damageChip": 0
+  },
+  "enemies": {
+    "E_SCAVENGER": {
+      "id": "E_SCAVENGER",
+      "name": "Scavenger",
+      "hp": 60,
+      "speed": 2.4,
+      "damageLight": 8,
+      "damageSpecial": 15,
+      "windup": 20,
+      "active": 5,
+      "recovery": 18,
+      "cooldown": 1.6,
+      "reach": 2.2,
+      "attackRange": 2.6,
+      "aggroRange": 14,
+      "staggerLight": 8,
+      "staggerHeavy": 12,
+      "xp": 20,
+      "bodyColor": "#8D7B6A",
+      "hoodColor": "#3A3029"
+    },
+    "E_INITIATE": {
+      "id": "E_INITIATE",
+      "name": "Ashen Initiate",
+      "hp": 90,
+      "speed": 2.6,
+      "damageLight": 10,
+      "damageSpecial": 18,
+      "windup": 18,
+      "active": 5,
+      "recovery": 20,
+      "cooldown": 2.1,
+      "reach": 2.3,
+      "attackRange": 2.7,
+      "aggroRange": 15,
+      "staggerLight": 4,
+      "staggerHeavy": 12,
+      "xp": 35,
+      "bodyColor": "#B7A896",
+      "hoodColor": "#4A4038"
+    },
+    "E_TRAINING_DUMMY": {
+      "id": "E_TRAINING_DUMMY",
+      "name": "Training Post",
+      "hp": 120,
+      "speed": 0.0,
+      "damageLight": 1,
+      "damageSpecial": 1,
+      "windup": 30,
+      "active": 5,
+      "recovery": 30,
+      "cooldown": 5,
+      "reach": 0.6,
+      "attackRange": 0.6,
+      "aggroRange": 0,
+      "staggerLight": 2,
+      "staggerHeavy": 2,
+      "xp": 0,
+      "bodyColor": "#6B5A46",
+      "hoodColor": "#4A3E30",
+      "passive": true
+    }
+  },
+  "arena": {
+    "Z_COMBAT_ARENA": [
+      {
+        "archetype": "E_TRAINING_DUMMY",
+        "spawn": [
+          0,
+          0,
+          -6
+        ]
+      },
+      {
+        "archetype": "E_SCAVENGER",
+        "spawn": [
+          -4,
+          0,
+          -12
+        ]
+      },
+      {
+        "archetype": "E_SCAVENGER",
+        "spawn": [
+          4,
+          0,
+          -13
+        ]
+      }
+    ]
+  }
+}

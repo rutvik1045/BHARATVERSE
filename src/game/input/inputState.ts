@@ -1,6 +1,37 @@
 // Mutable input snapshot. Written by DOM/pointer events, read by the fixed-tick
 // game loop. No React state, no per-frame allocation (§15.3).
 
+export interface CombatInputState {
+  light: boolean;
+  heavy: boolean;
+  dodge: boolean;
+  blockHeld: boolean;
+}
+
+export const combatInput: CombatInputState = {
+  light: false,
+  heavy: false,
+  dodge: false,
+  blockHeld: false,
+};
+
+export function queueCombatAction(action: 'light' | 'heavy' | 'dodge'): void {
+  combatInput[action] = true;
+}
+
+export function setBlockHeld(held: boolean): void {
+  combatInput.blockHeld = held;
+}
+
+/** One-shot flags are cleared by the game loop each tick. */
+export function consumeCombatInput(): CombatInputState {
+  const snapshot = { ...combatInput };
+  combatInput.light = false;
+  combatInput.heavy = false;
+  combatInput.dodge = false;
+  return snapshot;
+}
+
 export interface InputState {
   /** Keyboard axes, -1..1. */
   keyboardX: number;
@@ -69,6 +100,10 @@ export function clearInput(): void {
   inputState.lookY = 0;
   inputState.zoom = 0;
   inputState.dragging = false;
+  combatInput.light = false;
+  combatInput.heavy = false;
+  combatInput.dodge = false;
+  combatInput.blockHeld = false;
 }
 
 /** Recomputes resolved axes after any keyboard/joystick change. */

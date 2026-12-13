@@ -1263,6 +1263,216 @@
           "material": "sandstoneLight"
         }
       ]
+    },
+    {
+      "id": "Z_COMBAT_ARENA",
+      "name": "Combat Arena",
+      "dev": true,
+      "bundle": "bundle_core",
+      "spawn": [
+        0,
+        1.1,
+        10
+      ],
+      "spawnYaw": 0,
+      "props": [
+        {
+          "id": "ca_ground",
+          "pos": [
+            0,
+            -0.5,
+            0
+          ],
+          "size": [
+            36,
+            1,
+            36
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "ca_wall_n",
+          "pos": [
+            0,
+            1.2,
+            -18
+          ],
+          "size": [
+            36,
+            2.4,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_wall_s",
+          "pos": [
+            0,
+            1.2,
+            18
+          ],
+          "size": [
+            36,
+            2.4,
+            1
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_wall_e",
+          "pos": [
+            18,
+            1.2,
+            0
+          ],
+          "size": [
+            1,
+            2.4,
+            36
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_wall_w",
+          "pos": [
+            -18,
+            1.2,
+            0
+          ],
+          "size": [
+            1,
+            2.4,
+            36
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_pillar_1",
+          "pos": [
+            -11,
+            2,
+            -11
+          ],
+          "size": [
+            1.4,
+            4,
+            1.4
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_pillar_2",
+          "pos": [
+            11,
+            2,
+            -11
+          ],
+          "size": [
+            1.4,
+            4,
+            1.4
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_pillar_3",
+          "pos": [
+            -11,
+            2,
+            11
+          ],
+          "size": [
+            1.4,
+            4,
+            1.4
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_pillar_4",
+          "pos": [
+            11,
+            2,
+            11
+          ],
+          "size": [
+            1.4,
+            4,
+            1.4
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_plinth",
+          "pos": [
+            0,
+            0.25,
+            -8
+          ],
+          "size": [
+            3,
+            0.5,
+            3
+          ],
+          "material": "sandstoneLight"
+        },
+        {
+          "id": "ca_crate_1",
+          "pos": [
+            -4,
+            0.5,
+            4
+          ],
+          "size": [
+            1.2,
+            1,
+            1.2
+          ],
+          "material": "terracotta"
+        },
+        {
+          "id": "ca_crate_2",
+          "pos": [
+            -3,
+            0.4,
+            5.4
+          ],
+          "size": [
+            0.9,
+            0.8,
+            0.9
+          ],
+          "material": "sandstoneMid"
+        },
+        {
+          "id": "ca_channel",
+          "pos": [
+            0,
+            0.06,
+            6
+          ],
+          "size": [
+            0.5,
+            0.12,
+            10
+          ],
+          "material": "aether"
+        },
+        {
+          "id": "ca_landmark",
+          "pos": [
+            0,
+            3,
+            -16
+          ],
+          "size": [
+            2.4,
+            6,
+            1.2
+          ],
+          "material": "brass"
+        }
+      ]
     }
   ]
 }

@@ -28,6 +28,12 @@ export function MenuScreen() {
             Enter the river gate
             <span className="btn__sub">{zoneLabel('Z1_GATE')} — blockout</span>
           </button>
+          <button type="button" className="btn" onClick={() => beginLoad('Z_COMBAT_ARENA')}>
+            Combat arena
+            <span className="btn__sub">
+              {zoneLabel('Z_COMBAT_ARENA')} — dev · dummy + 1v2
+            </span>
+          </button>
           <button type="button" className="btn" onClick={() => beginLoad('Z_TEST_RANGE')}>
             Movement range
             <span className="btn__sub">{zoneLabel('Z_TEST_RANGE')} — dev</span>
@@ -64,6 +70,12 @@ export function MenuScreen() {
             </li>
             <li>drag to look · wheel to zoom</li>
             <li>
+              click light attack · hold click heavy
+            </li>
+            <li>
+              <kbd>RMB</kbd> block · <kbd>Q</kbd> dodge
+            </li>
+            <li>
               <kbd>Esc</kbd> pause · <kbd>F3</kbd> perf overlay
             </li>
           </ul>
@@ -75,7 +87,7 @@ export function MenuScreen() {
       </div>
 
       <footer className="menu__footer">
-        <span>v0.2.0-slice · GDD v2.0 · {zones.length} zones</span>
+        <span>v0.5.0-slice · GDD v2.0 · {zones.length} zones</span>
         <span>Every asset here is project-authored. No external licences to clear.</span>
       </footer>
 

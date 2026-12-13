@@ -1,7 +1,7 @@
-// Minimal Phase-2 HUD: health/stamina rails and zone label. Combat status
-// icons, minimap, tracker and prompts land with their systems (P5–P8) — no
-// decorative placeholders that imply those systems exist.
+// Phase 5 HUD: health, stamina, level/XP, winded state. Objective tracker,
+// minimap and interaction prompts arrive with their systems (P6–P8).
 import { getContent } from '../utils/contentSchema';
+import { useCombatStore } from '../game/combat/combatStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useUiStore } from '../store/useUiStore';
 
@@ -11,14 +11,22 @@ export function Hud() {
   const stamina = usePlayerStore((state) => state.stamina);
   const staminaMax = usePlayerStore((state) => state.staminaMax);
   const level = usePlayerStore((state) => state.level);
+  const xp = usePlayerStore((state) => state.xp);
+  const xpToNext = usePlayerStore((state) => state.xpToNext);
+  const winded = usePlayerStore((state) => state.winded);
   const zoneId = useUiStore((state) => state.activeZone);
-  const zoneName = getContent().zones.find((zone) => zone.id === zoneId)?.name ?? zoneId;
+  const kills = useCombatStore((state) => state.killCount);
+  const zone = getContent().zones.find((entry) => entry.id === zoneId);
+  const hasEnemies = Boolean(getContent().frameData.arena[zoneId]?.length);
 
   return (
     <div className="hud">
       <div className="hud__left">
         <div className="level-chip">
           <span>Lv {level}</span>
+          <span className="level-chip__xp">
+            {Math.floor(xp)}/{xpToNext}
+          </span>
         </div>
         <div className="bars">
           <div
@@ -41,15 +49,23 @@ export function Hud() {
           >
             <div className="bar__fill" style={{ width: `${(stamina / staminaMax) * 100}%` }} />
           </div>
+          <div className="status-row">
+            {winded && <span className="chip chip--winded">Winded — attacks locked</span>}
+            {kills > 0 && <span className="chip">Felled · {kills}</span>}
+          </div>
         </div>
       </div>
 
       <div className="hud__right">
-        <p className="hud__zone">{zoneName}</p>
-        <p className="hud__hint">drag to look · Shift sprint · Space jump · Esc pause</p>
+        <p className="hud__zone">{zone?.name ?? zoneId}</p>
+        <p className="hud__hint">
+          {hasEnemies
+            ? 'click attack · hold click heavy · RMB block · Q dodge · Space jump'
+            : 'drag to look · Shift sprint · Space jump · Esc pause'}
+        </p>
       </div>
 
-      <p className="hud__build">Phase 2 slice build · movement + camera</p>
+      <p className="hud__build">Phase 5 slice build · combat systems</p>
     </div>
   );
 }

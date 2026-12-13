@@ -31,10 +31,26 @@ export const playerRuntime = {
   },
 };
 
+/**
+ * Read-only combat snapshot for placeholder visuals. Written by CombatDirector
+ * on the logic tick, read by PlayerAvatar/EnemyAvatar in the render loop.
+ */
+export type CombatVisualState = 'idle' | 'attacking' | 'dodging' | 'blocking' | 'hurt' | 'dead';
+
+export const combatRuntime = {
+  state: 'idle' as CombatVisualState,
+  phase: 'none' as 'none' | 'windup' | 'active' | 'recovery',
+  moveProgress: 0,
+  blocking: false,
+  winded: false,
+};
+
 export const cameraRuntime = {
   yaw: 0,
   pitch: 14,
   distance: 4.2,
+  /** 0..1 impulse consumed by the camera rig (screen-shake toggle honours it). */
+  shake: 0,
 };
 
 export const loopRuntime = {

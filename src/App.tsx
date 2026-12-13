@@ -6,7 +6,9 @@ import { zoneById } from './utils/contentSchema';
 import { useAssetStore } from './store/useAssetStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useUiStore } from './store/useUiStore';
+import { useCombatStore } from './game/combat/combatStore';
 import { DevOverlay } from './ui/DevOverlay';
+import { GameOverOverlay } from './ui/GameOverOverlay';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Hud } from './ui/Hud';
 import { LoadingScreen } from './ui/LoadingScreen';
@@ -22,6 +24,7 @@ export function App() {
   const activeZone = useUiStore((state) => state.activeZone);
   const pendingZone = useUiStore((state) => state.pendingZone);
   const devOverlay = useUiStore((state) => state.devOverlay);
+  const gameOver = useCombatStore((state) => state.gameOver);
   const showOverlaySetting = useSettingsStore((state) => state.showDevOverlay);
   const uiScale = useSettingsStore((state) => state.uiScale);
 
@@ -85,8 +88,9 @@ export function App() {
           <ErrorBoundary label="Game scene">
             <GameCanvas zoneId={activeZone} />
           </ErrorBoundary>
-          {!paused && <Hud />}
+          {!paused && !gameOver && <Hud />}
           {paused && <PauseMenu />}
+          {gameOver && <GameOverOverlay />}
           <VirtualJoystick />
         </div>
       )}

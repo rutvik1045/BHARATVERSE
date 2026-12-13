@@ -1,7 +1,12 @@
 import { useEffect, useMemo } from 'react';
 
 import { getContent, zoneById } from '../utils/contentSchema';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { CameraRig } from './camera/CameraRig';
+import { CombatDirector } from './combat/combatDirector';
+import { CombatFx } from './combat/CombatFx';
+import { EnemyAvatar } from './combat/EnemyAvatar';
+import { setCombatDirector } from './combat/combatSession';
 import { InputController } from './input/InputController';
 import { GameLoop } from './GameLoop';
 import { PlayerAvatar } from './player/PlayerAvatar';
@@ -20,6 +25,7 @@ interface Props {
 export function GameScene({ zoneId }: Props) {
   const content = getContent();
   const zone = useMemo(() => zoneById(zoneId), [zoneId]);
+  const assistMode = useSettingsStore((state) => state.assistMode);
 
   // Build world + colliders synchronously so the first tick never sees a hole.
   const world = useMemo(() => {
@@ -38,8 +44,23 @@ export function GameScene({ zoneId }: Props) {
     cameraRuntime.yaw = 0;
     cameraRuntime.pitch = 14;
     cameraRuntime.distance = content.tuning.camera.distance;
+    cameraRuntime.shake = 0;
     return new PlayerController(world, zone.spawn, content.tuning);
   }, [world, zone.spawn, content.tuning]);
+
+  const director = useMemo(
+    () => new CombatDirector(world, player, content, zone),
+    [world, player, content, zone],
+  );
+
+  useEffect(() => {
+    setCombatDirector(director);
+    return () => setCombatDirector(null);
+  }, [director]);
+
+  useEffect(() => {
+    director.setAssistMode(assistMode);
+  }, [director, assistMode]);
 
   useEffect(
     () => () => {
@@ -54,11 +75,15 @@ export function GameScene({ zoneId }: Props) {
       <Lighting zoneId={zone.id} />
       <ZoneView zone={zone} />
       <PlayerAvatar />
+      {director.enemies.map((enemy) => (
+        <EnemyAvatar key={enemy.id} enemy={enemy} />
+      ))}
+      <CombatFx />
       <CameraRig world={world} player={player} />
-      <GameLoop world={world} player={player} spawn={zone.spawn} />
+      <GameLoop world={world} player={player} spawn={zone.spawn} director={director} />
       <StatsProbe />
       <InputController />
-      <PlayerBridge />
+      <PlayerBridge director={director} />
     </>
   );
 }

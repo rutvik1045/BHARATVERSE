@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 
+import { useSettingsStore } from '../../store/useSettingsStore';
 import { useUiStore } from '../../store/useUiStore';
 import { getContent } from '../../utils/contentSchema';
 import { consumeLook, consumeZoom } from '../input/inputState';
@@ -96,6 +97,17 @@ export function CameraRig({ world, player }: Props): null {
     }
 
     camera.lookAt(smoothedLook.current);
+
+    // Hit shake (§7.3): decays fast, fully disabled by the reduced-motion and
+    // screen-shake settings.
+    cameraRuntime.shake = Math.max(0, cameraRuntime.shake - dt * 1.8);
+    const settings = useSettingsStore.getState();
+    if (settings.screenShake && !settings.reducedMotion && cameraRuntime.shake > 0.001) {
+      const amplitude = cameraRuntime.shake * 0.4;
+      camera.position.x += (Math.random() - 0.5) * amplitude;
+      camera.position.y += (Math.random() - 0.5) * amplitude;
+      camera.rotation.z += (Math.random() - 0.5) * cameraRuntime.shake * 0.03;
+    }
 
     const targetFov = sprintFov(
       tuning.fovBase,

@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 
+import { getContent } from '../../utils/contentSchema';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useUiStore } from '../../store/useUiStore';
 import { actionForCode } from './inputMap';
-import { getContent } from '../../utils/contentSchema';
 import {
   addLook,
   addZoom,
@@ -14,12 +14,14 @@ import {
   dropTransient,
   inputConfig,
   inputState,
+  isKeyDown,
+  queueCombatAction,
   queueJump,
+  setBlockHeld,
   setJoystick,
   setKey,
   setKeyboardAxes,
   setSprint,
-  isKeyDown,
 } from './inputState';
 
 const MOVE_KEYS = {
@@ -29,6 +31,10 @@ const MOVE_KEYS = {
   right: ['KeyD', 'ArrowRight'],
 };
 
+const LOOK_DEGREES_PER_PIXEL = 0.16;
+const CLICK_MAX_MOVE_PX = 6;
+const HEAVY_HOLD_MS = 350;
+
 function refreshAxes(): void {
   setKeyboardAxes(
     MOVE_KEYS.forward.some(isKeyDown),
@@ -37,8 +43,6 @@ function refreshAxes(): void {
     MOVE_KEYS.right.some(isKeyDown),
   );
 }
-
-const LOOK_DEGREES_PER_PIXEL = 0.16;
 
 export function InputController(): null {
   const gl = useThree((state) => state.gl);
@@ -53,11 +57,14 @@ export function InputController(): null {
     inputConfig.deadzone = getContent().tuning.input.deadzone;
   }, [sprintToggle, sensitivity, invertY]);
 
-  // A pause must not queue a jump or a camera whip for the moment it resumes.
+  // A pause must not queue a jump, an attack or a camera whip for resume.
   useEffect(
     () =>
       useUiStore.subscribe((state) => {
-        if (state.paused) dropTransient();
+        if (state.paused) {
+          dropTransient();
+          clearInput();
+        }
       }),
     [],
   );
@@ -66,7 +73,10 @@ export function InputController(): null {
     const canvas = gl.domElement;
     let lastX = 0;
     let lastY = 0;
+    let movedPixels = 0;
+    let downAt = 0;
     let activePointer: number | null = null;
+    let activeButton = 0;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) {
@@ -76,36 +86,59 @@ export function InputController(): null {
       const action = actionForCode(event.code);
       if (!action) return;
 
-      if (action === 'pause') {
-        event.preventDefault();
-        const ui = useUiStore.getState();
-        if (ui.screen === 'game') ui.setPaused(!ui.paused);
-        return;
-      }
-      if (action === 'devOverlay') {
-        event.preventDefault();
-        useUiStore.getState().setDevOverlay(!useUiStore.getState().devOverlay);
-        return;
-      }
-      if (action === 'jump') {
-        event.preventDefault();
-        queueJump();
-        return;
-      }
-      if (action === 'sprint') {
-        if (inputConfig.sprintToggle) setSprint(!inputState.sprint);
-        else setSprint(true);
-        return;
-      }
-      if (
-        action === 'moveForward' ||
-        action === 'moveBack' ||
-        action === 'moveLeft' ||
-        action === 'moveRight'
-      ) {
-        event.preventDefault();
-        setKey(event.code, true);
-        refreshAxes();
+      switch (action) {
+        case 'pause': {
+          event.preventDefault();
+          const ui = useUiStore.getState();
+          if (ui.screen === 'game') ui.setPaused(!ui.paused);
+          return;
+        }
+        case 'devOverlay': {
+          event.preventDefault();
+          useUiStore.getState().setDevOverlay(!useUiStore.getState().devOverlay);
+          return;
+        }
+        case 'jump': {
+          event.preventDefault();
+          queueJump();
+          return;
+        }
+        case 'sprint': {
+          if (inputConfig.sprintToggle) setSprint(!inputState.sprint);
+          else setSprint(true);
+          return;
+        }
+        case 'attack': {
+          event.preventDefault();
+          queueCombatAction('light');
+          return;
+        }
+        case 'heavy': {
+          event.preventDefault();
+          queueCombatAction('heavy');
+          return;
+        }
+        case 'dodge': {
+          event.preventDefault();
+          queueCombatAction('dodge');
+          return;
+        }
+        case 'block': {
+          event.preventDefault();
+          setBlockHeld(true);
+          return;
+        }
+        case 'moveForward':
+        case 'moveBack':
+        case 'moveLeft':
+        case 'moveRight': {
+          event.preventDefault();
+          setKey(event.code, true);
+          refreshAxes();
+          return;
+        }
+        default:
+          return;
       }
     };
 
@@ -116,6 +149,10 @@ export function InputController(): null {
         if (!inputConfig.sprintToggle) setSprint(false);
         return;
       }
+      if (action === 'block') {
+        setBlockHeld(false);
+        return;
+      }
       setKey(event.code, false);
       refreshAxes();
     };
@@ -124,11 +161,21 @@ export function InputController(): null {
       if (event.pointerType === 'touch' && event.clientX < window.innerWidth * 0.4) {
         return; // left zone belongs to the joystick stub
       }
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (event.pointerType === 'mouse') {
+        if (event.button === 2) {
+          // RMB hold = block (§9.1). No camera drag on this button.
+          setBlockHeld(true);
+          return;
+        }
+        if (event.button !== 0) return;
+      }
       activePointer = event.pointerId;
+      activeButton = event.button;
       inputState.dragging = true;
       lastX = event.clientX;
       lastY = event.clientY;
+      movedPixels = 0;
+      downAt = performance.now();
       canvas.setPointerCapture?.(event.pointerId);
     };
 
@@ -138,13 +185,26 @@ export function InputController(): null {
       const dy = event.clientY - lastY;
       lastX = event.clientX;
       lastY = event.clientY;
+      movedPixels += Math.abs(dx) + Math.abs(dy);
       addLook(dx * LOOK_DEGREES_PER_PIXEL, dy * LOOK_DEGREES_PER_PIXEL);
     };
 
     const endPointer = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' && event.button === 2) {
+        setBlockHeld(false);
+        return;
+      }
       if (activePointer !== event.pointerId) return;
+      const held = performance.now() - downAt;
       activePointer = null;
       inputState.dragging = false;
+
+      // Click = light attack, hold = heavy (§9.1). A drag is only a camera move.
+      if (movedPixels <= CLICK_MAX_MOVE_PX) {
+        if (held >= HEAVY_HOLD_MS) queueCombatAction('heavy');
+        else queueCombatAction('light');
+      }
+      void activeButton;
     };
 
     const onWheel = (event: WheelEvent) => {
@@ -168,8 +228,8 @@ export function InputController(): null {
     window.addEventListener('keyup', onKeyUp);
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerup', endPointer);
-    canvas.addEventListener('pointercancel', endPointer);
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('blur', onBlur);
@@ -180,8 +240,8 @@ export function InputController(): null {
       window.removeEventListener('keyup', onKeyUp);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', endPointer);
-      canvas.removeEventListener('pointercancel', endPointer);
+      window.removeEventListener('pointerup', endPointer);
+      window.removeEventListener('pointercancel', endPointer);
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('blur', onBlur);
@@ -197,16 +257,22 @@ export function InputController(): null {
       setJoystick(detail.x, detail.z);
     };
     const onJump = () => queueJump();
+    const onAttack = () => queueCombatAction('light');
+    const onDodge = () => queueCombatAction('dodge');
     const onPause = () => {
       const ui = useUiStore.getState();
       if (ui.screen === 'game') ui.setPaused(!ui.paused);
     };
     window.addEventListener('bv-joystick-move', onJoystick);
     window.addEventListener('bv-jump', onJump);
+    window.addEventListener('bv-attack', onAttack);
+    window.addEventListener('bv-dodge', onDodge);
     window.addEventListener('bv-pause', onPause);
     return () => {
       window.removeEventListener('bv-joystick-move', onJoystick);
       window.removeEventListener('bv-jump', onJump);
+      window.removeEventListener('bv-attack', onAttack);
+      window.removeEventListener('bv-dodge', onDodge);
       window.removeEventListener('bv-pause', onPause);
     };
   }, []);
