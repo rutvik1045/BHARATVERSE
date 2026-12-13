@@ -1,6 +1,7 @@
 {
   "id": "M3",
   "title": "The Sunken Charm",
+  "description": "Ketan still rows to the sunken shrine even though the Council told him to stop. The charm under the shrine door is older than the town, and the pier has been broken for years. Weigh the door, take the charm, and bring it back before dark.",
   "category": "side",
   "giver": "NPC_KETAN",
   "startCondition": {

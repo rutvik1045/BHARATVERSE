@@ -68,14 +68,18 @@ export const inputState: InputState = {
 export interface InputRuntimeConfig {
   sprintToggle: boolean;
   sensitivity: number;
+  sensitivityY: number;
   invertY: boolean;
+  blockToggle: boolean;
   deadzone: number;
 }
 
 export const inputConfig: InputRuntimeConfig = {
   sprintToggle: true,
   sensitivity: 1,
+  sensitivityY: 1,
   invertY: false,
+  blockToggle: false,
   deadzone: 0.18,
 };
 
@@ -151,7 +155,7 @@ export function consumeJump(): boolean {
 
 export function addLook(dx: number, dy: number): void {
   inputState.lookX += dx * inputConfig.sensitivity;
-  inputState.lookY += dy * inputConfig.sensitivity * (inputConfig.invertY ? -1 : 1);
+  inputState.lookY += dy * inputConfig.sensitivityY * (inputConfig.invertY ? -1 : 1);
 }
 
 export function consumeLook(): { x: number; y: number } {

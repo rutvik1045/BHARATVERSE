@@ -399,6 +399,8 @@ export const MissionObjectiveSchema = z.object({
 export const MissionSchema = z.object({
   id: z.string().regex(/^[MS]\d+$/),
   title: z.string().min(3),
+  /** Player-facing pitch, 3–4 lines max (§8.5). */
+  description: z.string().min(20),
   category: z.enum(['main', 'side']),
   giver: z.string(),
   startCondition: ConditionSchema,

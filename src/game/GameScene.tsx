@@ -12,6 +12,8 @@ import { currentCheckpoint, setCheckpoint } from './checkpoint';
 import { InteractionCoordinator } from './interaction/interactionCoordinator';
 import { setInteractHandler } from './interaction/interactionSession';
 import { MissionDirector } from './missions/missionDirector';
+import { consumePendingRestore } from './save/pendingRestore';
+import { playClock } from './save/playClock';
 import { useNpcStore } from '../store/useNpcStore';
 import { InteractionPrompt } from './npc/InteractionPrompt';
 import { NpcAvatar } from './npc/NpcAvatar';
@@ -50,18 +52,34 @@ export function GameScene({ zoneId }: Props) {
     return physics;
   }, [zone, content.tuning.player.gravity]);
 
-  const player = useMemo(() => {
+  // Player + combat are built together so a pending save restore can place the
+  // capsule and copy vitals before the first logic tick (§12.1).
+  const rig = useMemo(() => {
     cameraRuntime.yaw = 0;
     cameraRuntime.pitch = 14;
     cameraRuntime.distance = content.tuning.camera.distance;
     cameraRuntime.shake = 0;
-    return new PlayerController(world, zone.spawn, content.tuning);
-  }, [world, zone.spawn, content.tuning]);
+    const player = new PlayerController(world, zone.spawn, content.tuning);
+    const restore = consumePendingRestore();
+    if (restore && restore.zone === zone.id) {
+      player.reset(restore.pos);
+      cameraRuntime.yaw = restore.rotY;
+      playClock.reset(restore.playtimeSec);
+    }
+    const director = new CombatDirector(world, player, content, zone);
+    if (restore && restore.zone === zone.id) {
+      director.combat.loadProgress({
+        level: restore.level,
+        xp: restore.xp,
+        hp: restore.hp,
+        hpMax: restore.hpMax,
+        stamina: restore.stamina,
+      });
+    }
+    return { player, director, restored: Boolean(restore && restore.zone === zone.id) };
+  }, [world, zone, content]);
 
-  const director = useMemo(
-    () => new CombatDirector(world, player, content, zone),
-    [world, player, content, zone],
-  );
+  const { player, director } = rig;
 
   const npcs = useMemo(
     () => new NpcDirector(world, player, content, zone, director),
@@ -81,7 +99,8 @@ export function GameScene({ zoneId }: Props) {
   useEffect(() => {
     setCombatDirector(director);
     setNpcDirector(npcs);
-    // §8.11: standing in a zone for the first time seeds its checkpoint.
+    // §8.11: entering a zone seeds its checkpoint — unless a loaded save (or an
+    // existing checkpoint in this zone) already placed one.
     if (currentCheckpoint()?.zoneId !== zone.id) setCheckpoint(zone.id, zone.spawn);
     setInteractHandler(() => interactions.interact());
     return () => {

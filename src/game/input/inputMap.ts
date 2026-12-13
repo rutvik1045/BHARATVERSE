@@ -51,9 +51,9 @@ export const BINDINGS: Binding[] = [
   { action: 'block', code: 'KeyC', label: 'C', implemented: true },
   { action: 'dodge', code: 'KeyQ', label: 'Q', implemented: true },
   { action: 'lockOn', code: 'KeyT', label: 'T', implemented: false },
-  { action: 'inventory', code: 'Tab', label: 'Tab', implemented: false },
-  { action: 'map', code: 'KeyM', label: 'M', implemented: false },
-  { action: 'missions', code: 'KeyJ', label: 'J', implemented: false },
+  { action: 'inventory', code: 'Tab', label: 'Tab', implemented: true },
+  { action: 'map', code: 'KeyM', label: 'M', implemented: true },
+  { action: 'missions', code: 'KeyJ', label: 'J', implemented: true },
 ];
 
 export const DISPLAY_BINDINGS = BINDINGS.filter((b) => b.implemented);

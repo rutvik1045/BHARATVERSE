@@ -18,6 +18,7 @@ import {
   addLook,
   addZoom,
   clearInput,
+  combatInput,
   dropTransient,
   inputConfig,
   inputState,
@@ -55,14 +56,18 @@ export function InputController(): null {
   const gl = useThree((state) => state.gl);
   const sprintToggle = useSettingsStore((s) => s.sprintToggle);
   const sensitivity = useSettingsStore((s) => s.sensitivity);
+  const sensitivityY = useSettingsStore((s) => s.sensitivityY);
   const invertY = useSettingsStore((s) => s.invertY);
+  const blockToggle = useSettingsStore((s) => s.blockToggle);
 
   useEffect(() => {
     inputConfig.sprintToggle = sprintToggle;
     inputConfig.sensitivity = sensitivity;
+    inputConfig.sensitivityY = sensitivityY;
     inputConfig.invertY = invertY;
+    inputConfig.blockToggle = blockToggle;
     inputConfig.deadzone = getContent().tuning.input.deadzone;
-  }, [sprintToggle, sensitivity, invertY]);
+  }, [sprintToggle, sensitivity, sensitivityY, invertY, blockToggle]);
 
   // A pause must not queue a jump, an attack or a camera whip for resume.
   useEffect(
@@ -110,6 +115,11 @@ export function InputController(): null {
         }
         return;
       }
+      const uiStateNow = useUiStore.getState();
+      if (uiStateNow.panel !== 'none' && event.code !== 'Escape' && event.code !== 'F3') {
+        return; // pause screens own the keyboard
+      }
+
       const action = actionForCode(event.code);
       if (!action) return;
 
@@ -117,7 +127,19 @@ export function InputController(): null {
         case 'pause': {
           event.preventDefault();
           const ui = useUiStore.getState();
-          if (ui.screen === 'game') ui.setPaused(!ui.paused);
+          if (ui.screen !== 'game') return;
+          if (ui.panel !== 'none') ui.closePanel();
+          else ui.openPanel('pause');
+          return;
+        }
+        case 'inventory':
+        case 'map':
+        case 'missions': {
+          event.preventDefault(); // Tab must never move focus out of the canvas
+          const ui = useUiStore.getState();
+          if (ui.screen !== 'game') return;
+          if (ui.panel !== 'none') return;
+          ui.openPanel(action === 'inventory' ? 'inventory' : action === 'map' ? 'map' : 'missions');
           return;
         }
         case 'devOverlay': {
@@ -157,7 +179,7 @@ export function InputController(): null {
         }
         case 'block': {
           event.preventDefault();
-          setBlockHeld(true);
+          setBlockHeld(inputConfig.blockToggle ? !combatInput.blockHeld : true);
           return;
         }
         case 'moveForward':
@@ -182,7 +204,7 @@ export function InputController(): null {
         return;
       }
       if (action === 'block') {
-        setBlockHeld(false);
+        if (!inputConfig.blockToggle) setBlockHeld(false);
         return;
       }
       setKey(event.code, false);
@@ -191,13 +213,14 @@ export function InputController(): null {
 
     const onPointerDown = (event: PointerEvent) => {
       if (useDialogueStore.getState().open) return;
+      if (useUiStore.getState().panel !== 'none') return;
       if (event.pointerType === 'touch' && event.clientX < window.innerWidth * 0.4) {
         return; // left zone belongs to the joystick stub
       }
       if (event.pointerType === 'mouse') {
         if (event.button === 2) {
-          // RMB hold = block (§9.1). No camera drag on this button.
-          setBlockHeld(true);
+          // RMB hold = block, or toggle when the controls setting says so (§9.1).
+          setBlockHeld(inputConfig.blockToggle ? !combatInput.blockHeld : true);
           return;
         }
         if (event.button !== 0) return;
@@ -224,7 +247,7 @@ export function InputController(): null {
 
     const endPointer = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button === 2) {
-        setBlockHeld(false);
+        if (!inputConfig.blockToggle) setBlockHeld(false);
         return;
       }
       if (activePointer !== event.pointerId) return;
@@ -294,7 +317,9 @@ export function InputController(): null {
     const onDodge = () => queueCombatAction('dodge');
     const onPause = () => {
       const ui = useUiStore.getState();
-      if (ui.screen === 'game') ui.setPaused(!ui.paused);
+      if (ui.screen !== 'game') return;
+      if (ui.panel !== 'none') ui.closePanel();
+      else ui.openPanel('pause');
     };
     const onInteract = () => {
       requestWorldInteract();

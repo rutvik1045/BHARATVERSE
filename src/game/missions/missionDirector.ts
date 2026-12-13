@@ -35,6 +35,7 @@ export class MissionDirector {
   }
 
   step(): void {
+    this.markDiscoveries();
     this.evaluatePositionTriggers();
     this.evaluatePlates();
     const events = pumpMissions();
@@ -58,6 +59,19 @@ export class MissionDirector {
       }
     }
     this.updateTracker();
+  }
+
+  /** §7.1/§8.8 — entering a POI marks it discovered for the map and the save. */
+  private markDiscoveries(): void {
+    const flags = useFlagStore.getState().flags;
+    for (const location of this.content.locations) {
+      if (location.zone !== this.zone.id) continue;
+      const key = `location:${location.id}`;
+      if (flags[key]) continue;
+      if (missionRuntime().insideLocation(location.id, this.zone.id, this.player.position.x, this.player.position.z)) {
+        useFlagStore.getState().setFlag(key);
+      }
+    }
   }
 
   /** `reach/travel/traverse/follow` objectives tick when the location bounds are entered. */
@@ -197,7 +211,10 @@ export class MissionDirector {
     const active = runtime
       .activeMissions()
       .sort((a, b) => (a.category === 'main' ? -1 : 1) - (b.category === 'main' ? -1 : 1));
-    const mission = active[0];
+    // §8.5: a tracked mission wins; otherwise the main line is the default.
+    const trackedId = useMissionStore.getState().trackedMissionId;
+    const tracked = trackedId ? active.find((entry) => entry.id === trackedId) : undefined;
+    const mission = tracked ?? active[0];
     const ui = useMissionStore.getState();
 
     if (!mission) {

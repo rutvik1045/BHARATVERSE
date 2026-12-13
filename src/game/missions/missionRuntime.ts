@@ -45,6 +45,8 @@ export interface MissionRewardsDef {
 export interface MissionDef {
   id: string;
   title: string;
+  /** Player-facing pitch (§8.5). Optional so hand-built test missions stay small. */
+  description?: string;
   category: 'main' | 'side';
   giver: string;
   startCondition: ConditionNode;

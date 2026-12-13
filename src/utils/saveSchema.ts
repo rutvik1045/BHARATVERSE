@@ -12,7 +12,11 @@ export const SaveV1Schema = z.object({
   checksum: z.string().startsWith('fnv1a:'),
   createdAt: z.string(),
   playtimeSec: z.number().nonnegative(),
+  /** Narrative chapter label. Slice ships one chapter. */
   chapter: z.string(),
+  /** Zone the player was standing in; `beginLoad(zone)` on load. */
+  zone: z.string(),
+  timeOfDay: z.enum(['day', 'dusk']),
   player: z.object({
     pos: z.tuple([z.number(), z.number(), z.number()]),
     rotY: z.number(),
@@ -59,13 +63,29 @@ export function fnv1a(input: string): string {
 
 /** Checksum covers the canonical payload (everything except the checksum field). */
 export function checksumFor(save: Omit<SaveV1, 'checksum'>): string {
-  const { saveVersion, createdAt, playtimeSec, chapter, player, inventory, missions, locationsDiscovered, flags, settings, checkpoint } = save;
+  const {
+    saveVersion,
+    createdAt,
+    playtimeSec,
+    chapter,
+    zone,
+    timeOfDay,
+    player,
+    inventory,
+    missions,
+    locationsDiscovered,
+    flags,
+    settings,
+    checkpoint,
+  } = save;
   return fnv1a(
     JSON.stringify({
       saveVersion,
       createdAt,
       playtimeSec,
       chapter,
+      zone,
+      timeOfDay,
       player,
       inventory,
       missions,

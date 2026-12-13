@@ -1,164 +1,356 @@
-import { useSettingsStore, type Quality, type ShadowQuality } from '../store/useSettingsStore';
+// GDD §8.9 — settings, grouped into the same tabs the GDD lists. Only controls
+// that actually exist are shown; audio buses and remapping are labelled as
+// pending subsystems instead of fake "coming soon" rows (§18).
+import { useState } from 'react';
+
+import {
+  useSettingsStore,
+  type CameraAssist,
+  type Quality,
+  type ShadowQuality,
+  type SubtitleSize,
+  type TypewriterSpeed,
+} from '../store/useSettingsStore';
+import { Tabs } from './kit/Tabs';
 
 interface Props {
   onClose: () => void;
 }
 
+type TabId = 'controls' | 'audio' | 'display' | 'gameplay' | 'accessibility' | 'advanced';
+
+function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  format,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  format?: (value: number) => string;
+  onChange: (value: number) => void;
+}) {
+  const id = `setting-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  return (
+    <label className="field" htmlFor={id}>
+      <span>
+        {label} · {format ? format(value) : value.toFixed(2)}
+      </span>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+    </label>
+  );
+}
+
+function Check({
+  label,
+  checked,
+  onChange,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  hint?: string;
+}) {
+  return (
+    <label className="field field--check">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>
+        {label}
+        {hint && <em className="field__hint">{hint}</em>}
+      </span>
+    </label>
+  );
+}
+
 export function SettingsPanel({ onClose }: Props) {
   const settings = useSettingsStore();
+  const [tab, setTab] = useState<TabId>('controls');
+
+  const pct = (value: number) => `${Math.round(value * 100)}%`;
 
   return (
-    <section className="panel settings" aria-label="Settings">
+    <section className="panel panel--wide settings" aria-label="Settings">
       <header className="panel__header">
-        <h2>Settings</h2>
+        <div>
+          <p className="eyebrow">Options</p>
+          <h2>Settings</h2>
+        </div>
         <button type="button" className="btn btn--ghost" onClick={onClose}>
           Close
         </button>
       </header>
 
-      <div className="settings__grid">
-        <label className="field">
-          <span>Quality preset</span>
-          <select
-            value={settings.quality}
-            onChange={(e) => settings.set('quality', e.target.value as Quality)}
-          >
-            <option value="auto">Auto (provisional: medium)</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
-        </label>
+      <Tabs
+        label="Settings categories"
+        active={tab}
+        onChange={(id) => setTab(id as TabId)}
+        tabs={[
+          { id: 'controls', label: 'Controls' },
+          { id: 'audio', label: 'Audio' },
+          { id: 'display', label: 'Display' },
+          { id: 'gameplay', label: 'Gameplay' },
+          { id: 'accessibility', label: 'Accessibility' },
+          { id: 'advanced', label: 'Advanced' },
+        ]}
+      />
 
-        <label className="field">
-          <span>Render scale · {Math.round(settings.renderScale * 100)}%</span>
-          <input
-            type="range"
-            min={0.5}
-            max={1}
-            step={0.05}
-            value={settings.renderScale}
-            onChange={(e) => settings.set('renderScale', Number(e.target.value))}
-          />
-        </label>
+      <div
+        className="settings__grid"
+        role="tabpanel"
+        id={`panel-${tab}`}
+        aria-labelledby={`tab-${tab}`}
+      >
+        {tab === 'controls' && (
+          <>
+            <Slider
+              label="Camera X sensitivity"
+              value={settings.sensitivity}
+              min={0.2}
+              max={3}
+              step={0.05}
+              onChange={(value) => settings.set('sensitivity', value)}
+            />
+            <Slider
+              label="Camera Y sensitivity"
+              value={settings.sensitivityY}
+              min={0.2}
+              max={3}
+              step={0.05}
+              onChange={(value) => settings.set('sensitivityY', value)}
+            />
+            <Check
+              label="Invert camera Y"
+              checked={settings.invertY}
+              onChange={(value) => settings.set('invertY', value)}
+            />
+            <Check
+              label="Sprint: toggle (off = hold)"
+              checked={settings.sprintToggle}
+              onChange={(value) => settings.set('sprintToggle', value)}
+            />
+            <Check
+              label="Block: toggle (off = hold right mouse)"
+              checked={settings.blockToggle}
+              onChange={(value) => settings.set('blockToggle', value)}
+            />
+            <p className="muted small">
+              Remapping is not in the slice; the binding table lives in one module so the remap
+              screen can read it without touching gameplay code (§9.1).
+            </p>
+          </>
+        )}
 
-        <label className="field">
-          <span>Shadows</span>
-          <select
-            value={settings.shadows}
-            onChange={(e) => settings.set('shadows', e.target.value as ShadowQuality)}
-          >
-            <option value="off">Off</option>
-            <option value="low">Low (1024)</option>
-            <option value="high">High (2048)</option>
-          </select>
-        </label>
+        {tab === 'audio' && (
+          <>
+            <Slider label="Master" value={settings.master} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('master', value)} />
+            <Slider label="Music" value={settings.music} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('music', value)} />
+            <Slider label="Effects" value={settings.sfx} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('sfx', value)} />
+            <Slider label="Ambience" value={settings.ambience} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('ambience', value)} />
+            <Slider label="Interface" value={settings.ui} min={0} max={1} step={0.05} format={pct} onChange={(value) => settings.set('ui', value)} />
+            <p className="muted small">
+              Every slider persists in the save and in localStorage today. The audio buses they feed
+              arrive in Phase 9, so the slice currently has no audio to attenuate — the controls are
+              honest, not decorative.
+            </p>
+          </>
+        )}
 
-        <label className="field">
-          <span>Camera sensitivity · {settings.sensitivity.toFixed(2)}</span>
-          <input
-            type="range"
-            min={0.2}
-            max={3}
-            step={0.05}
-            value={settings.sensitivity}
-            onChange={(e) => settings.set('sensitivity', Number(e.target.value))}
-          />
-        </label>
+        {tab === 'display' && (
+          <>
+            <label className="field">
+              <span>Quality preset</span>
+              <select
+                value={settings.quality}
+                onChange={(event) => settings.set('quality', event.target.value as Quality)}
+              >
+                <option value="auto">Auto (provisional: medium)</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <Slider
+              label="Render scale"
+              value={settings.renderScale}
+              min={0.5}
+              max={1}
+              step={0.05}
+              format={pct}
+              onChange={(value) => settings.set('renderScale', value)}
+            />
+            <label className="field">
+              <span>Shadows</span>
+              <select
+                value={settings.shadows}
+                onChange={(event) => settings.set('shadows', event.target.value as ShadowQuality)}
+              >
+                <option value="off">Off</option>
+                <option value="low">Low (1024)</option>
+                <option value="high">High (2048)</option>
+              </select>
+            </label>
+            <Check
+              label="Anti-aliasing"
+              checked={settings.antialias}
+              onChange={(value) => settings.set('antialias', value)}
+              hint="Applies on the next zone load."
+            />
+            <Check
+              label="Show HUD"
+              checked={settings.showHud}
+              onChange={(value) => settings.set('showHud', value)}
+            />
+            <Check
+              label="Screen shake"
+              checked={settings.screenShake}
+              onChange={(value) => settings.set('screenShake', value)}
+            />
+            <p className="muted small">
+              Resolution presets are not exposed: the canvas renders at device pixel ratio × render
+              scale, which is what the frame budget was tuned against (§13.4).
+            </p>
+          </>
+        )}
 
-        <label className="field">
-          <span>Master volume · {Math.round(settings.master * 100)}</span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={settings.master}
-            onChange={(e) => settings.set('master', Number(e.target.value))}
-          />
-        </label>
+        {tab === 'gameplay' && (
+          <>
+            <label className="field">
+              <span>Camera assist</span>
+              <select
+                value={settings.cameraAssist}
+                onChange={(event) =>
+                  settings.set('cameraAssist', event.target.value as CameraAssist)
+                }
+              >
+                <option value="off">Off</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <Check
+              label="Assist mode"
+              checked={settings.assistMode}
+              onChange={(value) => settings.set('assistMode', value)}
+              hint="Softer combat windows and a forgiving parry timer."
+            />
+            <Check
+              label="Objective tracker"
+              checked={settings.showMissionTracker}
+              onChange={(value) => settings.set('showMissionTracker', value)}
+            />
+            <Check
+              label="Tracker distances"
+              checked={settings.showMissionDistances}
+              onChange={(value) => settings.set('showMissionDistances', value)}
+            />
+            <p className="muted small">
+              Difficulty is not offered: the slice ships one tuned combat curve (§10.10), and a
+              difficulty menu without separate tuning passes would be a menu that lies.
+            </p>
+          </>
+        )}
 
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.sprintToggle}
-            onChange={(e) => settings.set('sprintToggle', e.target.checked)}
-          />
-          <span>Sprint: toggle (off = hold)</span>
-        </label>
+        {tab === 'accessibility' && (
+          <>
+            <Check
+              label="Subtitles"
+              checked={settings.subtitles}
+              onChange={(value) => settings.set('subtitles', value)}
+            />
+            <label className="field">
+              <span>Subtitle size</span>
+              <select
+                value={settings.subtitleSize}
+                onChange={(event) =>
+                  settings.set('subtitleSize', event.target.value as SubtitleSize)
+                }
+              >
+                <option value="S">Small</option>
+                <option value="M">Medium</option>
+                <option value="L">Large</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>Text speed</span>
+              <select
+                value={settings.typewriterSpeed}
+                onChange={(event) =>
+                  settings.set('typewriterSpeed', event.target.value as TypewriterSpeed)
+                }
+              >
+                <option value="fast">Fast</option>
+                <option value="instant">Instant</option>
+              </select>
+            </label>
+            <Slider
+              label="Interface scale"
+              value={settings.uiScale}
+              min={1}
+              max={1.2}
+              step={0.05}
+              format={pct}
+              onChange={(value) => settings.set('uiScale', value)}
+            />
+            <Check
+              label="High contrast UI"
+              checked={settings.highContrast}
+              onChange={(value) => settings.set('highContrast', value)}
+            />
+            <Check
+              label="Reduced motion"
+              checked={settings.reducedMotion}
+              onChange={(value) => settings.set('reducedMotion', value)}
+            />
+            <p className="muted small">
+              Remapping, colour-blind filters and fullscreen toggling are post-slice. Reduced motion
+              already disables camera shake and typewriter reveal.
+            </p>
+          </>
+        )}
 
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.invertY}
-            onChange={(e) => settings.set('invertY', e.target.checked)}
-          />
-          <span>Invert camera Y</span>
-        </label>
-
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.reducedMotion}
-            onChange={(e) => settings.set('reducedMotion', e.target.checked)}
-          />
-          <span>Reduced motion</span>
-        </label>
-
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.screenShake}
-            onChange={(e) => settings.set('screenShake', e.target.checked)}
-          />
-          <span>Screen shake</span>
-        </label>
-
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.subtitles}
-            onChange={(e) => settings.set('subtitles', e.target.checked)}
-          />
-          <span>Subtitles</span>
-        </label>
-
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.showMissionTracker}
-            onChange={(e) => settings.set('showMissionTracker', e.target.checked)}
-          />
-          <span>Objective tracker</span>
-        </label>
-
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.showMissionDistances}
-            onChange={(e) => settings.set('showMissionDistances', e.target.checked)}
-          />
-          <span>Tracker distances</span>
-        </label>
-
-        <label className="field field--check">
-          <input
-            type="checkbox"
-            checked={settings.showDevOverlay}
-            onChange={(e) => settings.set('showDevOverlay', e.target.checked)}
-          />
-          <span>Performance overlay (also F3)</span>
-        </label>
+        {tab === 'advanced' && (
+          <>
+            <Check
+              label="Performance overlay (F3)"
+              checked={settings.showDevOverlay}
+              onChange={(value) => settings.set('showDevOverlay', value)}
+            />
+            <p className="muted small">
+              The overlay reports draw calls, triangles, memory and frame time from the renderer
+              (§13.10). Dev-only toggles do not ship to players in the final build.
+            </p>
+          </>
+        )}
       </div>
 
       <footer className="panel__footer">
-        <p className="muted">
-          Audio sliders persist now and wire to the audio buses in Phase 9. Remapping is
-          post-slice — no “coming soon” buttons are shown.
+        <p className="muted small">
+          Settings persist in localStorage and are copied into every save, then restored on load.
         </p>
-        <button type="button" className="btn btn--ghost" onClick={settings.reset}>
-          Reset to defaults
-        </button>
+        <div className="settings__footer-actions">
+          <button type="button" className="btn btn--ghost" onClick={settings.reset}>
+            Reset to defaults
+          </button>
+          <button type="button" className="btn btn--primary" onClick={onClose}>
+            Done
+          </button>
+        </div>
       </footer>
     </section>
   );

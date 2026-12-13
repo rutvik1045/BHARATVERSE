@@ -4,7 +4,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — Phase 7 complete (of 12)
+## Status — Phase 8 complete (of 12)
 
 | Phase | Scope | State |
 |---|---|---|
@@ -15,9 +15,10 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 5 — Combat | Frame-data combat FSM, hit detection in active windows, i-frames, block, winded, composure, Scavenger/Initiate brains, combat arena | **Done** (automated gate green; recorded 30 fps capture still pending) |
 | 6 — AI & NPCs | Full §7.4 enemy FSM, sight/hearing/group alert, 8 placed NPCs, dialogue trees + flags | **Done** (Android smoke not run — see the script in the report) |
 | 7 — Missions | Mission runtime, M1–M3 content, world interactables, tracker, completion panel, checkpoints | **Done** (gate proven by 3 scripted headless runs; no human guided run yet) |
-| 8+ | UI shell, save/load, audio, mobile | Not started |
+| 8 — UI shell & save | Main menu with 3D dusk backdrop, pause menu, missions/inventory/map/settings screens, minimap, credits, one-slot save/load with checksummed documents | **Done** (no human UI pass yet) |
+| 8+ | Audio, mobile, polish | Not started |
 
-Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town and a playable three-mission storyline. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
+Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, and one-slot save/load that survives a reload. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
 ## Run it
 
@@ -31,7 +32,7 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Vite dev server (0.0.0.0:5173) |
 | `npm run build` | Type-check + production build to `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm test` | Vitest: 166 tests (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save integrity, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
+| `npm test` | Vitest: 185 tests across 23 files (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save schema + save layer, UI kit, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
 | `npm run validate:content` | Content schema + cross-reference gate |
 | `npm run gen:textures` | Regenerate the authored placeholder textures into `public/assets/tex/` |
 
@@ -50,9 +51,12 @@ npm run dev        # http://localhost:5173
 | Talk / interact | `E` on the prompt: NPCs, doors, search spots, benches, the charm, and travel roads between zones |
 | Dialogue | `E` / `Space` continue, `1–4` choose, `Esc` step away |
 | Pause | `Esc` |
+| Missions | `J` (or pause → Missions) |
+| Inventory | `Tab` (or pause → Inventory) |
+| Map | `M` (or pause → Map) |
 | Performance overlay | `F3` |
 
-Lock-on, inventory, map and mission log stay declared-but-hidden in the input map until their systems exist (§18 honesty clause). The mission tracker is real; the log screen is Phase 8.
+Lock-on stays declared-but-hidden in the input map until the lock-on system exists (§18 honesty clause). Inventory, map and missions are live screens; save/load is real and checksummed. Remapping, equipping gear, dropping items and selling are post-slice — the screens say so rather than offering dead buttons.
 
 ## Repository map
 
@@ -60,7 +64,8 @@ Lock-on, inventory, map and mission log stay declared-but-hidden in the input ma
 src/
   content/            data only — tuning, zones, items, npcs, locations, interactables, missions/, dialogue/
   utils/              content validation + save schema (zod)
-  store/              zustand stores: settings, ui, assets, player snapshot
+  game/save/          playtime clock, slot storage, capture/apply, rules, mission rebuild
+  store/              zustand stores: settings, ui, assets, player snapshot, save, flags, inventory, missions
   game/
     physics/          Rapier world wrapper
     player/           controller, movement maths, jump buffer, placeholder avatar
@@ -75,7 +80,7 @@ src/
     world/            zone renderer, lighting presets
     assets/           bundle loader, material library
     debug/            dev-overlay stats
-  ui/                 menu, loading, HUD, pause, settings, dev overlay, touch controls
+  ui/                 menu (+3D backdrop), loading, HUD + minimap, pause, missions, inventory, map, save, settings, kit/ (dialog, tabs), dev overlay, touch controls
 docs/
   adr/                architecture decision records
   test-reports/       phase reports (10-line format, §16)
@@ -92,3 +97,5 @@ scripts/              texture generator, tooling
 - Disabled controls state their reason instead of pretending to work.
 - Perf numbers are only reported when measured. The Phase 2 report marks the manual feel sheet and FPS readings as **pending**, not green.
 - The Phase 7 mission gate is proven by scripted headless runs, not by a human playtest, and the report says so.
+- The Phase 8 UI has been type-checked, linted, built and unit-tested in jsdom, but **no human has clicked through it** — the report marks layout, contrast and keyboard feel as pending.
+- Saving is blocked in dialogue and near a hostile within 20 m, with the reason shown; a tampered save is refused rather than half-loaded.
