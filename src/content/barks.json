@@ -1,0 +1,44 @@
+{
+  "barks": [
+    {
+      "id": "BARK_BHUVAN_ALERT",
+      "text": "Not in my street. Put the blade down until the smoke clears."
+    },
+    {
+      "id": "BARK_BHUVAN_IDLE_01",
+      "text": "The river keeps its own accounts. Sit, boy, before it bills you."
+    },
+    {
+      "id": "BARK_NAINA_IDLE_01",
+      "text": "Every crate in this square has been counted twice since the ash came."
+    },
+    {
+      "id": "BARK_VIRAJ_ALERT",
+      "text": "Weapons down or you answer to the watch!"
+    },
+    {
+      "id": "BARK_VIRAJ_IDLE_01",
+      "text": "Gate stays shut after the third bell. That is not my rule to bend."
+    },
+    {
+      "id": "BARK_GUARD_IDLE_01",
+      "text": "Three bells and the gate closes. You have the light for one errand."
+    },
+    {
+      "id": "BARK_DHANRAJ_IDLE_01",
+      "text": "Truth costs nothing today. It is remembering that I charge for."
+    },
+    {
+      "id": "BARK_KETAN_IDLE_01",
+      "text": "Sun-brass. Looks cold until noon. Then it looks like it remembers the sun."
+    },
+    {
+      "id": "BARK_KULDEEP_IDLE_01",
+      "text": "Steel's fine. Come back when you've stopped hitting things with the flat."
+    },
+    {
+      "id": "BARK_NPC_STOP",
+      "text": "Stop it! Take that blade away from here."
+    }
+  ]
+}

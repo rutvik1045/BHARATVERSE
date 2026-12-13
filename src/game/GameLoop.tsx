@@ -5,6 +5,8 @@ import { useFrame } from '@react-three/fiber';
 
 import { useCombatStore } from './combat/combatStore';
 import type { CombatDirector } from './combat/combatDirector';
+import { isDialogueOpen } from './dialogue/dialogueController';
+import type { NpcDirector } from './npc/npcDirector';
 import { useUiStore } from '../store/useUiStore';
 import { getContent } from '../utils/contentSchema';
 import { consumeCombatInput, consumeJump, inputState } from './input/inputState';
@@ -17,11 +19,12 @@ interface Props {
   player: PlayerController;
   spawn: [number, number, number];
   director: CombatDirector;
+  npcs: NpcDirector;
 }
 
 const RESET_PLANE = -12;
 
-export function GameLoop({ world, player, spawn, director }: Props): null {
+export function GameLoop({ world, player, spawn, director, npcs }: Props): null {
   const tuning = getContent().tuning;
   const accumulator = useRef(0);
   const lastTime = useRef(performance.now());
@@ -36,7 +39,9 @@ export function GameLoop({ world, player, spawn, director }: Props): null {
     const elapsedMs = Math.min(now - lastTime.current, 250);
     lastTime.current = now;
 
-    if (useUiStore.getState().paused || useCombatStore.getState().gameOver) {
+    // Dialogue freezes the world like a pause (§8.4 save rules), but the
+    // dialogue panel itself stays interactive.
+    if (useUiStore.getState().paused || useCombatStore.getState().gameOver || isDialogueOpen()) {
       accumulator.current = 0;
       return;
     }
@@ -61,6 +66,7 @@ export function GameLoop({ world, player, spawn, director }: Props): null {
 
       // Combat resolves first so its dodge impulse and hit-stop apply to this tick.
       director.step(fixed, intent);
+      npcs.step(fixed);
       const combat = director.combat;
       const frozen = director.frozen;
       const actionLocked =
@@ -82,6 +88,7 @@ export function GameLoop({ world, player, spawn, director }: Props): null {
         world.step(fixed);
         player.sync();
         director.sync();
+        npcs.sync();
       }
 
       accumulator.current -= fixed;

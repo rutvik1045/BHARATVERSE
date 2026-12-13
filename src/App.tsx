@@ -7,7 +7,9 @@ import { useAssetStore } from './store/useAssetStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useUiStore } from './store/useUiStore';
 import { useCombatStore } from './game/combat/combatStore';
+import { BarkToast } from './ui/BarkToast';
 import { DevOverlay } from './ui/DevOverlay';
+import { DialogueOverlay } from './ui/DialogueOverlay';
 import { GameOverOverlay } from './ui/GameOverOverlay';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Hud } from './ui/Hud';
@@ -89,8 +91,10 @@ export function App() {
             <GameCanvas zoneId={activeZone} />
           </ErrorBoundary>
           {!paused && !gameOver && <Hud />}
+          {!paused && !gameOver && <BarkToast />}
           {paused && <PauseMenu />}
           {gameOver && <GameOverOverlay />}
+          <DialogueOverlay />
           <VirtualJoystick />
         </div>
       )}

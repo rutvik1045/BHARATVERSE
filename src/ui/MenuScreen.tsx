@@ -76,6 +76,9 @@ export function MenuScreen() {
               <kbd>RMB</kbd> block · <kbd>Q</kbd> dodge
             </li>
             <li>
+              <kbd>E</kbd> talk to NPCs · <kbd>1–4</kbd> dialogue choices
+            </li>
+            <li>
               <kbd>Esc</kbd> pause · <kbd>F3</kbd> perf overlay
             </li>
           </ul>
@@ -87,7 +90,7 @@ export function MenuScreen() {
       </div>
 
       <footer className="menu__footer">
-        <span>v0.5.0-slice · GDD v2.0 · {zones.length} zones</span>
+        <span>v0.6.0-slice · GDD v2.0 · {zones.length} zones</span>
         <span>Every asset here is project-authored. No external licences to clear.</span>
       </footer>
 

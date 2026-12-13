@@ -7,6 +7,12 @@ import { CombatDirector } from './combat/combatDirector';
 import { CombatFx } from './combat/CombatFx';
 import { EnemyAvatar } from './combat/EnemyAvatar';
 import { setCombatDirector } from './combat/combatSession';
+import { closeDialogue } from './dialogue/dialogueController';
+import { useNpcStore } from '../store/useNpcStore';
+import { InteractionPrompt } from './npc/InteractionPrompt';
+import { NpcAvatar } from './npc/NpcAvatar';
+import { NpcDirector } from './npc/npcDirector';
+import { setNpcDirector } from './npc/npcSession';
 import { InputController } from './input/InputController';
 import { GameLoop } from './GameLoop';
 import { PlayerAvatar } from './player/PlayerAvatar';
@@ -53,10 +59,21 @@ export function GameScene({ zoneId }: Props) {
     [world, player, content, zone],
   );
 
+  const npcs = useMemo(
+    () => new NpcDirector(world, player, content, zone, director),
+    [world, player, content, zone, director],
+  );
+
   useEffect(() => {
     setCombatDirector(director);
-    return () => setCombatDirector(null);
-  }, [director]);
+    setNpcDirector(npcs);
+    return () => {
+      setCombatDirector(null);
+      setNpcDirector(null);
+      closeDialogue();
+      useNpcStore.getState().reset();
+    };
+  }, [director, npcs]);
 
   useEffect(() => {
     director.setAssistMode(assistMode);
@@ -78,9 +95,19 @@ export function GameScene({ zoneId }: Props) {
       {director.enemies.map((enemy) => (
         <EnemyAvatar key={enemy.id} enemy={enemy} />
       ))}
+      {npcs.npcs.map((npc) => (
+        <NpcAvatar key={npc.def.id} npc={npc} />
+      ))}
+      <InteractionPrompt />
       <CombatFx />
       <CameraRig world={world} player={player} />
-      <GameLoop world={world} player={player} spawn={zone.spawn} director={director} />
+      <GameLoop
+        world={world}
+        player={player}
+        spawn={zone.spawn}
+        director={director}
+        npcs={npcs}
+      />
       <StatsProbe />
       <InputController />
       <PlayerBridge director={director} />

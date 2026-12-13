@@ -4,105 +4,340 @@
       "id": "NPC_ELDER_BHUVAN",
       "name": "Elder Bhuvan",
       "model": "chr_bhuvan",
-      "position": [0, 0, -8],
+      "position": [
+        -4,
+        0,
+        8
+      ],
       "anchorFacing": 180,
-      "behaviours": ["idle", "observe", "talk"],
+      "behaviours": [
+        "idle",
+        "observe",
+        "talk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_bhuvan_root",
-      "flagsRead": ["prologue_done"],
-      "flagsWrite": ["prologue_started"],
-      "barks": { "combatNearby": "BARK_BHUVAN_ALERT", "idle": ["BARK_BHUVAN_IDLE_01"] }
+      "flagsRead": [
+        "prologue_done"
+      ],
+      "flagsWrite": [
+        "prologue_started"
+      ],
+      "barks": {
+        "combatNearby": "BARK_BHUVAN_ALERT",
+        "idle": [
+          "BARK_BHUVAN_IDLE_01"
+        ]
+      },
+      "zone": "Z1_GATE",
+      "palette": {
+        "robe": "#E8DCC2",
+        "trim": "#C4553B",
+        "skin": "#B98A62"
+      }
     },
     {
       "id": "NPC_NAINA",
       "name": "Naina",
       "model": "chr_naina",
-      "position": [-4, 0, 2],
-      "anchorFacing": 90,
-      "behaviours": ["idle", "observe", "talk"],
+      "position": [
+        4,
+        0,
+        6
+      ],
+      "anchorFacing": 200,
+      "behaviours": [
+        "idle",
+        "observe",
+        "talk",
+        "walk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_naina_root",
-      "flagsRead": ["prologue_started"],
-      "flagsWrite": ["naina_met"],
-      "barks": { "idle": ["BARK_NAINA_IDLE_01"] }
+      "flagsRead": [
+        "prologue_started"
+      ],
+      "flagsWrite": [
+        "naina_met"
+      ],
+      "barks": {
+        "idle": [
+          "BARK_NAINA_IDLE_01"
+        ]
+      },
+      "zone": "Z1_GATE",
+      "palette": {
+        "robe": "#1B4E57",
+        "trim": "#C9A24B",
+        "skin": "#A9764E"
+      },
+      "waypoints": [
+        [
+          4,
+          0,
+          6
+        ],
+        [
+          6,
+          0,
+          10
+        ],
+        [
+          4,
+          0,
+          12
+        ],
+        [
+          2,
+          0,
+          8
+        ]
+      ],
+      "walkSpeed": 1.1
     },
     {
       "id": "NPC_CAPTAIN_VIRAJ",
       "name": "Captain Viraj",
       "model": "chr_viraj",
-      "position": [0, 0, 22],
+      "position": [
+        1.6,
+        0,
+        22.4
+      ],
       "anchorFacing": 180,
-      "behaviours": ["idle", "observe", "talk"],
+      "behaviours": [
+        "idle",
+        "observe",
+        "talk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_viraj_root",
-      "flagsRead": ["m1_started"],
-      "flagsWrite": ["m1_gate_talked"],
-      "barks": { "combatNearby": "BARK_VIRAJ_ALERT", "idle": ["BARK_VIRAJ_IDLE_01"] }
+      "flagsRead": [
+        "m1_started"
+      ],
+      "flagsWrite": [
+        "m1_gate_talked"
+      ],
+      "barks": {
+        "combatNearby": "BARK_VIRAJ_ALERT",
+        "idle": [
+          "BARK_VIRAJ_IDLE_01"
+        ]
+      },
+      "zone": "Z1_GATE",
+      "palette": {
+        "robe": "#2B2320",
+        "trim": "#C9A24B",
+        "skin": "#B98A62"
+      }
     },
     {
       "id": "NPC_GATE_GUARD",
       "name": "River Gate Guard",
       "model": "chr_guard",
-      "position": [2.4, 0, 23],
-      "anchorFacing": 180,
-      "behaviours": ["idle", "observe", "talk"],
+      "position": [
+        -1.8,
+        0,
+        23.4
+      ],
+      "anchorFacing": 170,
+      "behaviours": [
+        "idle",
+        "observe",
+        "talk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_gate_guard_root",
-      "flagsRead": ["m1_started"],
-      "flagsWrite": ["m1_guard_talked"],
-      "barks": { "idle": ["BARK_GUARD_IDLE_01"] }
+      "flagsRead": [
+        "m1_started"
+      ],
+      "flagsWrite": [
+        "m1_guard_talked"
+      ],
+      "barks": {
+        "idle": [
+          "BARK_GUARD_IDLE_01"
+        ]
+      },
+      "zone": "Z1_GATE",
+      "palette": {
+        "robe": "#3E4A45",
+        "trim": "#8D7B6A",
+        "skin": "#A9764E"
+      }
     },
     {
       "id": "NPC_DHANRAJ",
       "name": "Dhanraj",
       "model": "chr_dhanraj",
-      "position": [4.5, 0, -2],
-      "anchorFacing": 200,
-      "behaviours": ["idle", "talk"],
+      "position": [
+        -5,
+        0,
+        5.2
+      ],
+      "anchorFacing": 180,
+      "behaviours": [
+        "idle",
+        "talk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_dhanraj_root",
-      "flagsRead": ["m2_started"],
-      "flagsWrite": ["dhanraj_met"],
-      "barks": { "idle": ["BARK_DHANRAJ_IDLE_01"] }
+      "flagsRead": [
+        "m2_started"
+      ],
+      "flagsWrite": [
+        "dhanraj_met"
+      ],
+      "barks": {
+        "idle": [
+          "BARK_DHANRAJ_IDLE_01"
+        ]
+      },
+      "zone": "Z2_TOWN",
+      "palette": {
+        "robe": "#6E7B4F",
+        "trim": "#C4553B",
+        "skin": "#B98A62"
+      }
     },
     {
       "id": "NPC_KETAN",
       "name": "Ketan",
       "model": "chr_ketan",
-      "position": [0, 0, -1],
-      "anchorFacing": 180,
-      "behaviours": ["idle", "walk", "observe", "talk"],
+      "position": [
+        -2.2,
+        0,
+        4
+      ],
+      "anchorFacing": 200,
+      "behaviours": [
+        "idle",
+        "walk",
+        "observe",
+        "talk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_ketan_root",
-      "flagsRead": ["m1_complete"],
-      "flagsWrite": ["m3_started"],
-      "barks": { "idle": ["BARK_KETAN_IDLE_01"] }
+      "flagsRead": [
+        "m1_complete"
+      ],
+      "flagsWrite": [
+        "m3_started"
+      ],
+      "barks": {
+        "idle": [
+          "BARK_KETAN_IDLE_01"
+        ]
+      },
+      "zone": "Z3_RIVER",
+      "palette": {
+        "robe": "#C4553B",
+        "trim": "#EDE3CF",
+        "skin": "#A9764E"
+      },
+      "waypoints": [
+        [
+          -2.2,
+          0,
+          4
+        ],
+        [
+          -2.2,
+          0,
+          9
+        ],
+        [
+          2.6,
+          0,
+          9
+        ],
+        [
+          2.6,
+          0,
+          4
+        ]
+      ],
+      "walkSpeed": 1.3
     },
     {
       "id": "NPC_KULDEEP",
       "name": "Kuldeep",
       "model": "chr_kuldeep",
-      "position": [8, 0, 4],
-      "anchorFacing": 270,
-      "behaviours": ["idle", "observe", "talk"],
+      "position": [
+        5,
+        0,
+        5.4
+      ],
+      "anchorFacing": 180,
+      "behaviours": [
+        "idle",
+        "observe",
+        "talk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_kuldeep_root",
       "flagsRead": [],
-      "flagsWrite": ["kuldeep_met"],
-      "barks": { "idle": ["BARK_KULDEEP_IDLE_01"] }
+      "flagsWrite": [
+        "kuldeep_met"
+      ],
+      "barks": {
+        "idle": [
+          "BARK_KULDEEP_IDLE_01"
+        ]
+      },
+      "zone": "Z2_TOWN",
+      "palette": {
+        "robe": "#2B2320",
+        "trim": "#C4553B",
+        "skin": "#8C5A38"
+      }
     },
     {
       "id": "NPC_KETAN_MOTHER",
       "name": "Ketan's Mother",
       "model": "chr_mother",
-      "position": [-6, 0, 3],
-      "anchorFacing": 90,
-      "behaviours": ["idle", "talk"],
+      "position": [
+        2.6,
+        0,
+        5
+      ],
+      "anchorFacing": 210,
+      "behaviours": [
+        "idle",
+        "talk",
+        "walk"
+      ],
       "interactRadius": 2.5,
       "dialogue": "dlg_mother_root",
-      "flagsRead": ["m3_charm_found"],
+      "flagsRead": [
+        "m3_charm_found"
+      ],
       "flagsWrite": [],
-      "barks": {}
+      "barks": {},
+      "zone": "Z3_RIVER",
+      "palette": {
+        "robe": "#8D7B6A",
+        "trim": "#1B4E57",
+        "skin": "#A9764E"
+      },
+      "waypoints": [
+        [
+          2.6,
+          0,
+          5
+        ],
+        [
+          -2,
+          0,
+          8
+        ],
+        [
+          2.6,
+          0,
+          10
+        ]
+      ],
+      "walkSpeed": 0.9
     }
   ]
 }

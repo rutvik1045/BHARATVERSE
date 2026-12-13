@@ -78,5 +78,27 @@
       400
     ],
     "xpSwordBonusLevel": 3
+  },
+  "ai": {
+    "sightAngleDeg": 100,
+    "sightRange": 14,
+    "hearingSprint": 8,
+    "hearingCombat": 12,
+    "hearingInteract": 4,
+    "suspiciousSec": 1.2,
+    "investigateSec": 3,
+    "chaseLossSec": 6,
+    "searchSec": 10,
+    "returnSec": 5,
+    "groupAlertRadius": 15,
+    "blockChance": 0.25,
+    "blockHoldSec": 1,
+    "retreatSec": 3
+  },
+  "npc": {
+    "observeRange": 5,
+    "barkCooldownSec": 20,
+    "idleLookAroundSec": 3.5,
+    "interactRadius": 2.5
   }
 }
