@@ -42,7 +42,7 @@ export const BINDINGS: Binding[] = [
   { action: 'jump', code: 'Space', label: 'Space', implemented: true },
   { action: 'pause', code: 'Escape', label: 'Esc', implemented: true },
   { action: 'devOverlay', code: 'F3', label: 'F3', implemented: true },
-  { action: 'interact', code: 'KeyE', label: 'E', implemented: false },
+  { action: 'interact', code: 'KeyE', label: 'E', implemented: true },
   { action: 'attack', code: 'Mouse0', label: 'LMB', implemented: true },
   { action: 'attack', code: 'KeyF', label: 'F', implemented: true },
   { action: 'heavy', code: 'Mouse0Hold', label: 'Hold LMB', implemented: true },

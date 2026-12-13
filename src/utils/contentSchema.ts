@@ -9,6 +9,7 @@ import itemsJson from '../content/items.json';
 import npcsJson from '../content/npcs.json';
 import locationsJson from '../content/locations.json';
 import frameDataJson from '../content/combat/frameData.json';
+import barksJson from '../content/barks.json';
 
 export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 export const Vec2BoundsSchema = z.tuple([z.tuple([z.number(), z.number()]), z.tuple([z.number(), z.number()])]);
@@ -108,6 +109,8 @@ export const FrameDataSchema = z
           archetype: z.string(),
           spawn: Vec3Schema,
           elite: z.boolean().optional(),
+          /** Patrol loop in world X/Z; enemies start here and return here. */
+          patrol: z.array(z.tuple([z.number(), z.number()])).min(2).optional(),
         }),
       ),
     ),
@@ -187,6 +190,28 @@ export const TuningSchema = z
       assistCooldownMultiplier: z.number().min(1).max(2),
       levelXpTable: z.array(z.number().positive()).min(1),
       xpSwordBonusLevel: z.number().int().positive(),
+    }),
+    ai: z.object({
+      sightAngleDeg: z.number().min(30).max(360),
+      sightRange: z.number().positive(),
+      hearingSprint: z.number().nonnegative(),
+      hearingCombat: z.number().nonnegative(),
+      hearingInteract: z.number().nonnegative(),
+      suspiciousSec: z.number().positive(),
+      investigateSec: z.number().positive(),
+      chaseLossSec: z.number().positive(),
+      searchSec: z.number().positive(),
+      returnSec: z.number().positive(),
+      groupAlertRadius: z.number().positive(),
+      blockChance: z.number().min(0).max(1),
+      blockHoldSec: z.number().positive(),
+      retreatSec: z.number().positive(),
+    }),
+    npc: z.object({
+      observeRange: z.number().positive(),
+      barkCooldownSec: z.number().positive(),
+      idleLookAroundSec: z.number().positive(),
+      interactRadius: z.number().positive(),
     }),
   })
   .strict()
@@ -278,9 +303,21 @@ export const NpcSchema = z.object({
   id: z.string().regex(/^NPC_[A-Z0-9_]+$/),
   name: z.string().min(2),
   model: z.string(),
+  /** Zone the NPC stands in (§7.5 static placement). */
+  zone: z.string(),
   position: Vec3Schema,
   anchorFacing: z.number(),
   behaviours: z.array(z.enum(['idle', 'walk', 'observe', 'talk', 'react'])),
+  /** Required when `walk` is in behaviours; loops in order. */
+  waypoints: z.array(Vec3Schema).min(2).optional(),
+  walkSpeed: z.number().positive().optional(),
+  palette: z
+    .object({
+      robe: z.string().startsWith('#'),
+      trim: z.string().startsWith('#'),
+      skin: z.string().startsWith('#'),
+    })
+    .strict(),
   interactRadius: z.number().positive(),
   dialogue: z.string(),
   flagsRead: z.array(z.string()),
@@ -348,6 +385,14 @@ export const MissionSchema = z.object({
   designNote: z.string(),
 });
 
+/* ------------------------------------------------------------------- barks */
+
+export const BarkSchema = z
+  .object({ id: z.string().regex(/^BARK_[A-Z0-9_]+$/), text: z.string().min(2).max(120) })
+  .strict();
+
+export const BarksFileSchema = z.object({ barks: z.array(BarkSchema).min(1) });
+
 /* ---------------------------------------------------------------- dialogue */
 
 export const DialogueOptionSchema = z.object({
@@ -382,6 +427,7 @@ export type Npc = z.infer<typeof NpcSchema>;
 export type Location = z.infer<typeof LocationSchema>;
 export type Mission = z.infer<typeof MissionSchema>;
 export type Dialogue = z.infer<typeof DialogueSchema>;
+export type Bark = z.infer<typeof BarkSchema>;
 export type Manifest = z.infer<typeof ManifestSchema>;
 export type FrameData = z.infer<typeof FrameDataSchema>;
 export type EnemyArchetype = z.infer<typeof EnemyArchetypeSchema>;
@@ -397,6 +443,7 @@ export interface GameContent {
   locations: Location[];
   missions: Mission[];
   dialogues: Dialogue[];
+  barks: Bark[];
   frameData: FrameData;
 }
 
@@ -438,6 +485,7 @@ export function validateAllContent(): ValidationResult {
   const npcsFile = collectParse(NpcsFileSchema, npcsJson, 'npcs.json', errors);
   const locationsFile = collectParse(LocationsFileSchema, locationsJson, 'locations.json', errors);
   const frameData = collectParse(FrameDataSchema, frameDataJson, 'combat/frameData.json', errors);
+  const barksFile = collectParse(BarksFileSchema, barksJson, 'barks.json', errors);
 
   const missions: Mission[] = [];
   for (const [path, mod] of Object.entries(missionModules)) {
@@ -453,6 +501,7 @@ export function validateAllContent(): ValidationResult {
   const zones = zonesFile?.zones ?? [];
   const items = itemsFile?.items ?? [];
   const npcs = npcsFile?.npcs ?? [];
+  const barks = barksFile?.barks ?? [];
   const locations = locationsFile?.locations ?? [];
 
   if (errors.length > 0) {
@@ -466,6 +515,7 @@ export function validateAllContent(): ValidationResult {
   const locationIds = new Set(locations.map((l) => l.id));
   const missionIds = new Set(missions.map((m) => m.id));
   const dialogueIds = new Set(dialogues.map((d) => d.id));
+  const barkIds = new Set(barks.map((b) => b.id));
 
   // Combat arena definitions must reference real zones and archetypes.
   for (const [zoneId, spawns] of Object.entries(frameData?.arena ?? {})) {
@@ -526,6 +576,35 @@ export function validateAllContent(): ValidationResult {
   for (const npc of npcs) {
     if (!dialogueIds.has(npc.dialogue)) {
       errors.push(`npcs.json: ${npc.id} references missing dialogue ${npc.dialogue}`);
+    }
+    if (!zoneIds.has(npc.zone)) {
+      errors.push(`npcs.json: ${npc.id} stands in unknown zone ${npc.zone}`);
+    }
+    if (npc.behaviours.includes('walk') && !npc.waypoints) {
+      errors.push(`npcs.json: ${npc.id} has the walk behaviour but no waypoints`);
+    }
+    if (npc.waypoints && !npc.behaviours.includes('walk')) {
+      errors.push(`npcs.json: ${npc.id} has waypoints but no walk behaviour`);
+    }
+    for (const [key, value] of Object.entries(npc.barks)) {
+      for (const bark of Array.isArray(value) ? value : [value]) {
+        if (!barkIds.has(bark)) {
+          errors.push(`npcs.json: ${npc.id} bark ${key} references missing ${bark}`);
+        }
+      }
+    }
+  }
+
+  // Barks must belong to someone (no orphan lines).
+  const referencedBarks = new Set<string>();
+  for (const npc of npcs) {
+    for (const value of Object.values(npc.barks)) {
+      for (const bark of Array.isArray(value) ? value : [value]) referencedBarks.add(bark);
+    }
+  }
+  for (const bark of barks) {
+    if (!referencedBarks.has(bark.id) && bark.id !== 'BARK_NPC_STOP') {
+      errors.push(`barks.json: ${bark.id} is not referenced by any NPC`);
     }
   }
 
@@ -609,6 +688,7 @@ export function validateAllContent(): ValidationResult {
       locations,
       missions,
       dialogues,
+      barks,
       frameData: frameData!,
     },
   };

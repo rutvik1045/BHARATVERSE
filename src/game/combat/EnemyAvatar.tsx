@@ -17,6 +17,8 @@ export function EnemyAvatar({ enemy }: Props) {
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);
   const telegraph = useRef<Group>(null);
+  const suspicious = useRef<Group>(null);
+  const weapon = useRef<Group>(null);
   const flashMaterial = useRef<MeshStandardMaterial>(null);
   const archetype = enemy.brain.archetype;
 
@@ -45,6 +47,25 @@ export function EnemyAvatar({ enemy }: Props) {
     }
     if (flashMaterial.current) {
       flashMaterial.current.emissiveIntensity = enemy.flash > 0 ? 0.85 : 0;
+    }
+    if (suspicious.current) {
+      suspicious.current.visible = alive && enemy.brain.suspiciousMark;
+      if (suspicious.current.visible) {
+        suspicious.current.position.y = 2.15 + Math.sin(performance.now() * 0.006) * 0.05;
+      }
+    }
+    if (weapon.current) {
+      const blocking = enemy.brain.blocking;
+      const windup = enemy.brain.state === 'windup';
+      const target = blocking ? -1.35 : windup ? -2.1 : 0;
+      weapon.current.rotation.x = MathUtils.lerp(weapon.current.rotation.x, target, dt * 14);
+      weapon.current.rotation.z = blocking ? -1.1 : -0.35;
+    }
+    if (enemy.deathTimer > 0 && body.current) {
+      // §7.4 death: sag, then hide at the end of the fade window.
+      const t = Math.min(1, (8 - enemy.deathTimer) / 2);
+      body.current.rotation.z = -1.3 * t;
+      body.current.position.y = -0.45 * t;
     }
   });
 
@@ -85,11 +106,21 @@ export function EnemyAvatar({ enemy }: Props) {
           <meshStandardMaterial color="#C9C1B4" roughness={1} />
         </mesh>
 
-        {/* hooked blade */}
-        <mesh position={[0.3, 0.95, 0]} rotation={[0.15, 0, -0.35]} castShadow>
-          <boxGeometry args={[0.05, 0.6, 0.1]} />
-          <meshStandardMaterial color="#6E6558" roughness={0.6} metalness={0.4} />
-        </mesh>
+        {/* hooked blade — raised on windup, held across the body on block */}
+        <group ref={weapon} position={[0.3, 1.05, 0]} rotation={[0, 0, -0.35]}>
+          <mesh position={[0, 0.3, 0]} rotation={[0.15, 0, 0]} castShadow>
+            <boxGeometry args={[0.05, 0.6, 0.1]} />
+            <meshStandardMaterial color="#6E6558" roughness={0.6} metalness={0.4} />
+          </mesh>
+        </group>
+
+        {/* "?" suspicion marker (GDD §7.4: 1.2 s) */}
+        <group ref={suspicious} position={[0, 2.15, 0]} visible={false}>
+          <mesh rotation={[0, 0, Math.PI / 4]}>
+            <octahedronGeometry args={[0.11, 0]} />
+            <meshBasicMaterial color="#E8A24C" />
+          </mesh>
+        </group>
 
         {/* telegraph marker */}
         <group ref={telegraph} position={[0, 2.05, 0]} visible={false}>

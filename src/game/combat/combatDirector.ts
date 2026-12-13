@@ -1,14 +1,21 @@
-// GDD §7.3/§7.4 — wires the pure combat state machines to Rapier, the player
-// controller and the feedback pools. One instance per scene.
+// GDD §7.3/§7.4 — wires the pure combat + AI state machines to Rapier, the
+// player controller and the feedback pools. One instance per scene.
 import RAPIER from '@dimforge/rapier3d-compat';
 import { Vector3 } from 'three';
 
 import type { GameContent, Zone } from '../../utils/contentSchema';
+import { DEFAULT_AI_LOOP, EnemyBrain, type EnemyEvent } from '../ai/enemyBrain';
+import {
+  facingFromYaw,
+  inSightCone,
+  insideRadius,
+  type HearingEvent,
+  type Point2,
+} from '../ai/perception';
 import type { PlayerController } from '../player/playerController';
 import type { PhysicsWorld } from '../physics/world';
 import { cameraRuntime, combatRuntime } from '../runtime';
 import { useCombatStore } from './combatStore';
-import { EnemyBrain } from './enemyBrain';
 import { spawnNumber, spawnSpark } from './fx';
 import {
   damageAfterAssist,
@@ -27,10 +34,12 @@ export interface EnemyActor {
   collider: RAPIER.Collider;
   controller: RAPIER.KinematicCharacterController;
   spawn: [number, number, number];
+  patrol: Point2[];
   position: Vector3;
   facing: number;
   flash: number;
   centerOffset: number;
+  deathTimer: number;
 }
 
 export interface DirectorIntent {
@@ -44,27 +53,45 @@ export interface DirectorIntent {
   cameraYaw: number;
 }
 
+interface NoiseEvent {
+  x: number;
+  z: number;
+  kind: HearingEvent;
+  life: number;
+}
+
 const ENEMY_RADIUS = 0.35;
 const ENEMY_HEIGHT = 1.7;
+const EYE_HEIGHT = 1.5;
+const PLAYER_CHEST_HEIGHT = 1.0;
+const DEATH_FADE_SECONDS = 8;
+
+const _eye = new Vector3();
+const _target = new Vector3();
+const _dir = new Vector3();
 
 export class CombatDirector {
   readonly combat: PlayerCombat;
   readonly enemies: EnemyActor[] = [];
   frozen = false;
   private readonly player: PlayerController;
+  private readonly world: PhysicsWorld;
   private readonly content: GameContent;
   private readonly zone: Zone;
   private swingHits = new Set<number>();
   private lastSwingId = -1;
   private assistMode = false;
+  private readonly noises: NoiseEvent[] = [];
 
   constructor(world: PhysicsWorld, player: PlayerController, content: GameContent, zone: Zone) {
+    this.world = world;
     this.player = player;
     this.content = content;
     this.zone = zone;
 
     const frameData = content.frameData;
     const tuning = content.tuning.combat;
+    const ai = content.tuning.ai;
     this.combat = new PlayerCombat({
       moves: {
         light1: frameData.playerMoves.light1,
@@ -110,28 +137,40 @@ export class CombatDirector {
         RAPIER.ColliderDesc.capsule(halfHeight, ENEMY_RADIUS).setFriction(0.4),
         body,
       );
-
       const controller = world.rapier.createCharacterController(0.02);
       controller.setApplyImpulsesToDynamicBodies(false);
       controller.enableAutostep(0.35, 0.2, true);
       controller.enableSnapToGround(0.3);
 
+      const brain = new EnemyBrain(archetype, {
+        limit: tuning.staggerComposureLimit,
+        windowSec: tuning.composureWindowSec,
+        multiplier: tuning.composureMultiplier,
+      }, {
+        ...DEFAULT_AI_LOOP,
+        suspiciousSec: ai.suspiciousSec,
+        investigateSec: ai.investigateSec,
+        chaseLossSec: ai.chaseLossSec,
+        searchSec: ai.searchSec,
+        blockHoldSec: ai.blockHoldSec,
+        retreatSec: ai.retreatSec,
+      });
+      brain.reset({ x: spawnDef.spawn[0], z: spawnDef.spawn[2] });
+
       this.enemies.push({
         id: index,
         archetypeId: archetype.id,
-        brain: new EnemyBrain(archetype, {
-          limit: tuning.staggerComposureLimit,
-          windowSec: tuning.composureWindowSec,
-          multiplier: tuning.composureMultiplier,
-        }),
+        brain,
         body,
         collider,
         controller,
         spawn: spawnDef.spawn,
+        patrol: (spawnDef.patrol ?? []).map(([x, z]) => ({ x, z })),
         position: new Vector3(spawnDef.spawn[0], spawnDef.spawn[1], spawnDef.spawn[2]),
         facing: 0,
         flash: 0,
         centerOffset,
+        deathTimer: 0,
       });
     });
   }
@@ -144,11 +183,16 @@ export class CombatDirector {
     return this.zone.spawn;
   }
 
+  /** Broadcasts a noise the AI can hear (sprint / combat / interaction). */
+  emitNoise(x: number, z: number, kind: HearingEvent): void {
+    this.noises.push({ x, z, kind, life: 0.35 });
+  }
+
   restart(): void {
     this.combat.revive();
     this.player.reset(this.zone.spawn);
     for (const enemy of this.enemies) {
-      enemy.brain.reset();
+      enemy.brain.reset({ x: enemy.spawn[0], z: enemy.spawn[2] });
       const target = {
         x: enemy.spawn[0],
         y: enemy.spawn[1] + enemy.centerOffset,
@@ -159,9 +203,12 @@ export class CombatDirector {
       enemy.collider.setEnabled(true);
       enemy.position.set(enemy.spawn[0], enemy.spawn[1], enemy.spawn[2]);
       enemy.flash = 0;
+      enemy.deathTimer = 0;
+      enemy.facing = 0;
     }
     this.swingHits.clear();
     this.lastSwingId = -1;
+    this.noises.length = 0;
     combatRuntime.state = 'idle';
     combatRuntime.phase = 'none';
     combatRuntime.moveProgress = 0;
@@ -199,7 +246,8 @@ export class CombatDirector {
           this.lastSwingId = event.swingId;
           this.swingHits.clear();
         }
-        this.resolveSwing(event.move, event.swingId, playerPosition);
+        this.resolveSwing(event.move, playerPosition);
+        this.emitNoise(playerPosition.x, playerPosition.z, 'combat');
       } else if (event.type === 'died') {
         useCombatStore.getState().setGameOver(true);
       } else if (event.type === 'hurt' || event.type === 'blocked' || event.type === 'guardBreak') {
@@ -208,101 +256,72 @@ export class CombatDirector {
       }
     }
 
-    // Enemies. §7.4 keeps at most N of them committed at once: everyone else
-    // circles at arm's length so the player is never surrounded by windups.
+    if (this.player.speed > tuning.staminaMax * 0.05 && intent.sprinting) {
+      this.emitNoise(playerPosition.x, playerPosition.z, 'sprint');
+    }
+
+    // Noise bus: each entry is heard once by every enemy inside its radius.
+    const ai = this.content.tuning.ai;
+    const radioFor: Record<HearingEvent, number> = {
+      sprint: ai.hearingSprint,
+      combat: ai.hearingCombat,
+      interact: ai.hearingInteract,
+    };
+
     const committed = this.enemies.filter(
       (enemy) => enemy.brain.alive && enemy.brain.isAttacking,
     ).length;
     const attackSlots = Math.max(1, tuning.maxConcurrentAttackers);
-    const orbitDistance = tuning.orbitDistance;
+    const playerAttacking =
+      this.combat.state === 'attacking' && this.combat.move !== null;
 
     for (const enemy of this.enemies) {
+      if (enemy.deathTimer > 0) {
+        enemy.deathTimer = Math.max(0, enemy.deathTimer - dt);
+        continue;
+      }
       if (!enemy.brain.alive) continue;
+
       const dx = playerPosition.x - enemy.position.x;
       const dz = playerPosition.z - enemy.position.z;
       const distance = Math.hypot(dx, dz);
-      const committedNow = this.enemies.filter(
-        (other) => other !== enemy && other.brain.alive && other.brain.isAttacking,
-      ).length;
 
-      const events = enemy.brain.step(dt, {
+      const heard = this.noises.find(
+        (noise) => Math.hypot(noise.x - enemy.position.x, noise.z - enemy.position.z) <= radioFor[noise.kind],
+      );
+
+      const ctx = {
+        self: { x: enemy.position.x, z: enemy.position.z },
+        player: { x: playerPosition.x, z: playerPosition.z },
+        home: { x: enemy.spawn[0], z: enemy.spawn[2] },
+        patrol: enemy.patrol,
         distanceToPlayer: distance,
         playerAlive: this.combat.state !== 'dead',
+        canSeePlayer: this.canSeePlayer(enemy, playerPosition),
+        hearing: heard ? { x: heard.x, z: heard.z } : null,
+        playerAttacking,
+        attackSlotAvailable: committed < attackSlots,
         assistCooldownMultiplier: this.assistMode ? tuning.assistCooldownMultiplier : 1,
-        attackSlotAvailable: committedNow < attackSlots && committed < attackSlots + 1,
-      });
+      };
 
-      for (const event of events) {
-        if (event.type === 'strike') {
-          if (enemy.brain.canReach(distance) && this.combat.state !== 'dead') {
-            const damage = damageAfterAssist(
-              event.damage,
-              this.assistMode,
-              tuning.assistDamageMultiplier,
-            );
-            this.combat.takeDamage(damage, true);
-            if (this.combat.hp <= 0) {
-              useCombatStore.getState().setGameOver(true);
-            }
-            spawnSpark(playerPosition.x, playerPosition.y + 1.1, playerPosition.z, '#FF8A5C');
-            spawnNumber(
-              playerPosition.x,
-              playerPosition.y + 2.0,
-              playerPosition.z,
-              `-${Math.round(damage)}`,
-              '#FF9B7A',
-            );
-          }
-        }
+      const events = enemy.brain.step(dt, ctx);
+      this.handleBrainEvents(enemy, events, dx, dz);
+
+      if (enemy.brain.facing !== null) enemy.facing = enemy.brain.facing;
+
+      if (enemy.brain.move) {
+        const speed = enemy.brain.archetype.speed * enemy.brain.speedScale * dt;
+        this.moveEnemy(enemy, enemy.brain.move.x * speed, enemy.brain.move.z * speed);
       }
-
-      const archetype = enemy.brain.archetype;
-      let desiredX = 0;
-      let desiredZ = 0;
-      let speed = archetype.speed;
-      const state = enemy.brain.state;
-      const unitX = dx / (distance || 1);
-      const unitZ = dz / (distance || 1);
-
-      if (state === 'chase') {
-        if (distance > archetype.attackRange * 0.9) {
-          desiredX = unitX;
-          desiredZ = unitZ;
-        } else if (distance < orbitDistance * 0.8) {
-          desiredX = -unitX;
-          desiredZ = -unitZ;
-          speed *= 0.5;
-        } else {
-          // Strafe so the approaching silhouette never reads as a static prop.
-          desiredX = -unitZ * Math.sign(enemy.id % 2 === 0 ? 1 : -1);
-          desiredZ = unitX * Math.sign(enemy.id % 2 === 0 ? 1 : -1);
-          speed *= 0.45;
-        }
-      } else if (state === 'retreat') {
-        desiredX = -unitX;
-        desiredZ = -unitZ;
-      } else if (state === 'windup') {
-        // Commit: step in so the strike can actually reach, then plant.
-        if (distance > archetype.reach * 0.75) {
-          desiredX = unitX;
-          desiredZ = unitZ;
-          speed *= 0.55;
-        }
-        enemy.facing = Math.atan2(-dx, -dz);
-      } else if (state === 'active' || state === 'recovery' || state === 'stagger') {
-        enemy.facing = Math.atan2(-dx, -dz);
-      }
-
-      if (desiredX !== 0 || desiredZ !== 0) {
-        enemy.facing = Math.atan2(-desiredX, -desiredZ);
-        this.moveEnemy(enemy, desiredX * speed * dt, desiredZ * speed * dt);
-      }
+      if (enemy.flash > 0) enemy.flash = Math.max(0, enemy.flash - dt);
     }
 
     this.separateEnemies();
 
-    for (const enemy of this.enemies) {
-      if (enemy.flash > 0) enemy.flash = Math.max(0, enemy.flash - dt);
+    // Hit-stop-freeze is only for the player's strikes; the noise bus ages here.
+    for (const noise of this.noises) noise.life -= dt;
+    for (let i = this.noises.length - 1; i >= 0; i -= 1) {
+      if (this.noises[i].life <= 0) this.noises.splice(i, 1);
     }
 
     const combat = this.combat;
@@ -320,12 +339,80 @@ export class CombatDirector {
   sync(): void {
     for (const enemy of this.enemies) {
       const translation = enemy.body.translation();
-      enemy.position.set(
-        translation.x,
-        translation.y - enemy.centerOffset,
-        translation.z,
-      );
+      enemy.position.set(translation.x, translation.y - enemy.centerOffset, translation.z);
     }
+  }
+
+  private handleBrainEvents(enemy: EnemyActor, events: EnemyEvent[], dx: number, dz: number): void {
+    const playerPosition = this.player.position;
+    const tuning = this.content.tuning;
+    for (const event of events) {
+      if (event.type === 'strike') {
+        if (enemy.brain.canReach(Math.hypot(dx, dz)) && this.combat.state !== 'dead') {
+          const damage = damageAfterAssist(
+            event.damage,
+            this.assistMode,
+            tuning.combat.assistDamageMultiplier,
+          );
+          this.combat.takeDamage(damage, true);
+          if (this.combat.hp <= 0) useCombatStore.getState().setGameOver(true);
+          spawnSpark(playerPosition.x, playerPosition.y + 1.1, playerPosition.z, '#FF8A5C');
+          spawnNumber(
+            playerPosition.x,
+            playerPosition.y + 2.0,
+            playerPosition.z,
+            `-${Math.round(damage)}`,
+            '#FF9B7A',
+          );
+        }
+      } else if (event.type === 'shout') {
+        // §7.4 group alert: allies within 15 m become suspicious of the spot.
+        for (const ally of this.enemies) {
+          if (ally === enemy || !ally.brain.alive) continue;
+          if (insideRadius(ally.position.x, ally.position.z, event.x, event.z, tuning.ai.groupAlertRadius)) {
+            ally.brain.alertTo(event.x, event.z);
+          }
+        }
+        useCombatStore.getState().noteShout();
+      } else if (event.type === 'retreat') {
+        spawnSpark(enemy.position.x, enemy.position.y + 1.6, enemy.position.z, '#C4553B', 0.4);
+      }
+    }
+  }
+
+  /**
+   * §7.4 sight: cone test + raycast line-of-sight. The ray starts at the enemy's
+   * eye and must either reach the player capsule or be clear of it.
+   */
+  private canSeePlayer(enemy: EnemyActor, playerPosition: Vector3): boolean {
+    const ai = this.content.tuning.ai;
+    const facing = facingFromYaw(enemy.facing);
+    if (
+      !inSightCone(
+        enemy.position.x,
+        enemy.position.z,
+        facing.x,
+        facing.z,
+        playerPosition.x,
+        playerPosition.z,
+        ai.sightRange,
+        ai.sightAngleDeg,
+      )
+    ) {
+      return false;
+    }
+
+    _eye.set(enemy.position.x, enemy.position.y + EYE_HEIGHT, enemy.position.z);
+    _target.set(playerPosition.x, playerPosition.y + PLAYER_CHEST_HEIGHT, playerPosition.z);
+    _dir.copy(_target).sub(_eye);
+    const distance = _dir.length();
+    if (distance < 0.01) return true;
+    _dir.divideScalar(distance);
+
+    const hit = this.world.castRay(_eye, _dir, distance, enemy.collider);
+    if (!hit) return true;
+    if (hit.colliderHandle === this.player.collider.handle) return true;
+    return hit.toi >= distance - 0.4;
   }
 
   /** Character-controller move so enemies respect walls, pillars and the player. */
@@ -401,7 +488,7 @@ export class CombatDirector {
     };
   }
 
-  private resolveSwing(move: MoveFrameData, swingId: number, playerPosition: Vector3): void {
+  private resolveSwing(move: MoveFrameData, playerPosition: Vector3): void {
     const yaw = this.player.facingYaw;
     const forwardX = -Math.sin(yaw);
     const forwardZ = -Math.cos(yaw);
@@ -417,6 +504,17 @@ export class CombatDirector {
 
       this.swingHits.add(enemy.id);
       connected = true;
+
+      if (enemy.brain.blocking) {
+        // Enemy guard holds: no damage, but the hit still reads and staggers the
+        // guard for a moment so the player learns to break it with a heavy.
+        spawnSpark(enemy.position.x, enemy.position.y + 1.1, enemy.position.z, '#9FB3A8', 0.5);
+        spawnNumber(enemy.position.x, enemy.position.y + 1.9, enemy.position.z, 'blocked', '#CFE0D6');
+        cameraRuntime.shake = Math.max(cameraRuntime.shake, move.cameraShake * 0.5);
+        this.combat.registerHit(2);
+        continue;
+      }
+
       const heavy = move.id === 'heavy' || move.id === 'light3';
       const damage = move.damage + this.combat.damageBonus;
       const killed = enemy.brain.applyHit(
@@ -448,14 +546,12 @@ export class CombatDirector {
       if (killed) {
         spawnSpark(enemy.position.x, enemy.position.y + 1.0, enemy.position.z, '#C4553B', 1.1);
         enemy.collider.setEnabled(false);
+        enemy.deathTimer = DEATH_FADE_SECONDS;
         this.combat.addXp(enemy.brain.archetype.xp);
         useCombatStore.getState().noteKill();
       }
     }
 
-    if (connected) {
-      this.combat.registerHit(move.hitStop);
-      void swingId;
-    }
+    if (connected) this.combat.registerHit(move.hitStop);
   }
 }

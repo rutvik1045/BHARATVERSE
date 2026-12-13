@@ -2,6 +2,8 @@
 // input layer through window events so the UI never imports game internals.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useNpcStore } from '../store/useNpcStore';
+
 const RADIUS = 52;
 
 function useCoarsePointer(): boolean {
@@ -22,6 +24,7 @@ export function VirtualJoystick() {
   const baseRef = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const pointerId = useRef<number | null>(null);
+  const prompt = useNpcStore((state) => state.prompt);
 
   const emit = useCallback((x: number, z: number) => {
     window.dispatchEvent(new CustomEvent('bv-joystick-move', { detail: { x, z } }));
@@ -77,6 +80,27 @@ export function VirtualJoystick() {
         />
       </div>
       <div className="touch-controls__buttons">
+        {prompt && (
+          <button
+            type="button"
+            className="touch-btn touch-btn--interact"
+            aria-label={`Talk to ${prompt.name}`}
+            onPointerDown={() => window.dispatchEvent(new CustomEvent('bv-interact'))}
+          >
+            Talk
+          </button>
+        )}
+        <button
+          type="button"
+          className="touch-btn touch-btn--hold"
+          aria-label="Block"
+          onPointerDown={() => window.dispatchEvent(new CustomEvent('bv-block-start'))}
+          onPointerUp={() => window.dispatchEvent(new CustomEvent('bv-block-end'))}
+          onPointerCancel={() => window.dispatchEvent(new CustomEvent('bv-block-end'))}
+          onPointerLeave={() => window.dispatchEvent(new CustomEvent('bv-block-end'))}
+        >
+          Block
+        </button>
         <button
           type="button"
           className="touch-btn touch-btn--attack"

@@ -4,6 +4,13 @@ import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 
 import { getContent } from '../../utils/contentSchema';
+import {
+  advanceDialogue,
+  chooseDialogue,
+  closeDialogue,
+} from '../dialogue/dialogueController';
+import { useDialogueStore } from '../dialogue/dialogueStore';
+import { requestInteract } from '../npc/npcSession';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useUiStore } from '../../store/useUiStore';
 import { actionForCode } from './inputMap';
@@ -83,6 +90,26 @@ export function InputController(): null {
         if (event.code === 'Space') event.preventDefault();
         return;
       }
+
+      // Dialogue owns the keyboard while it is open (§8.7).
+      if (useDialogueStore.getState().open) {
+        if (event.code === 'Escape') {
+          event.preventDefault();
+          closeDialogue();
+          return;
+        }
+        if (event.code === 'Space' || event.code === 'Enter' || event.code === 'KeyE') {
+          event.preventDefault();
+          advanceDialogue();
+          return;
+        }
+        if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(event.code)) {
+          event.preventDefault();
+          chooseDialogue(Number(event.code.slice(5)) - 1);
+          return;
+        }
+        return;
+      }
       const action = actionForCode(event.code);
       if (!action) return;
 
@@ -106,6 +133,11 @@ export function InputController(): null {
         case 'sprint': {
           if (inputConfig.sprintToggle) setSprint(!inputState.sprint);
           else setSprint(true);
+          return;
+        }
+        case 'interact': {
+          event.preventDefault();
+          requestInteract();
           return;
         }
         case 'attack': {
@@ -158,6 +190,7 @@ export function InputController(): null {
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      if (useDialogueStore.getState().open) return;
       if (event.pointerType === 'touch' && event.clientX < window.innerWidth * 0.4) {
         return; // left zone belongs to the joystick stub
       }
@@ -263,17 +296,28 @@ export function InputController(): null {
       const ui = useUiStore.getState();
       if (ui.screen === 'game') ui.setPaused(!ui.paused);
     };
+    const onInteract = () => {
+      requestInteract();
+    };
+    const onBlockStart = () => setBlockHeld(true);
+    const onBlockEnd = () => setBlockHeld(false);
     window.addEventListener('bv-joystick-move', onJoystick);
     window.addEventListener('bv-jump', onJump);
     window.addEventListener('bv-attack', onAttack);
     window.addEventListener('bv-dodge', onDodge);
     window.addEventListener('bv-pause', onPause);
+    window.addEventListener('bv-interact', onInteract);
+    window.addEventListener('bv-block-start', onBlockStart);
+    window.addEventListener('bv-block-end', onBlockEnd);
     return () => {
       window.removeEventListener('bv-joystick-move', onJoystick);
       window.removeEventListener('bv-jump', onJump);
       window.removeEventListener('bv-attack', onAttack);
       window.removeEventListener('bv-dodge', onDodge);
       window.removeEventListener('bv-pause', onPause);
+      window.removeEventListener('bv-interact', onInteract);
+      window.removeEventListener('bv-block-start', onBlockStart);
+      window.removeEventListener('bv-block-end', onBlockEnd);
     };
   }, []);
 

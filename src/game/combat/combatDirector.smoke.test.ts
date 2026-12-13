@@ -77,8 +77,9 @@ function placeInFrontOfEnemy(
   gap = 1.5,
 ) {
   const enemy = director.enemies[index];
-  player.teleport(enemy.position.x, 0.1, enemy.position.z + gap);
-  player.faceTowards(-0, -1);
+  // Enemies start facing −Z, so stand in front of them at −Z and face back.
+  player.teleport(enemy.position.x, 0.1, enemy.position.z - gap);
+  player.faceTowards(0, 1);
   return enemy;
 }
 
@@ -116,16 +117,28 @@ describe('CombatDirector on the real arena (§7.3/§7.4)', () => {
   it('never damages an enemy standing behind the player', () => {
     const { world, player, director } = buildArena();
     const enemy = placeInFrontOfEnemy(player, director, 0);
-    player.faceTowards(0, 1); // turn away from the enemy
+    player.faceTowards(0, -1); // turn away from the enemy
     const startHp = enemy.brain.hp;
 
     tickGame(world, player, director, intent({ light: false }), 1);
     // Face away immediately before the swing so auto-face cannot re-target.
-    player.faceTowards(0, 1);
+    player.faceTowards(0, -1);
     director.combat.queueInput({ light: true });
     tickGame(world, player, director, intent(), 10);
 
     expect(enemy.brain.hp).toBe(startHp);
+    world.dispose();
+  });
+
+  it('shouts on first sight and wakes the other scavenger', () => {
+    const { world, player, director } = buildArena();
+    // Stand in front of scavenger #1, inside its sight cone and LOS.
+    placeInFrontOfEnemy(player, director, 1, 4);
+    tickGame(world, player, director, intent(), 2);
+
+    expect(useCombatStore.getState().shoutCount).toBeGreaterThan(0);
+    const ally = director.enemies[2];
+    expect(['suspicious', 'investigate', 'chase']).toContain(ally.brain.state);
     world.dispose();
   });
 
