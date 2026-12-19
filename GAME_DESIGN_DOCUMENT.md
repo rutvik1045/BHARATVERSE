@@ -935,7 +935,8 @@ whose licence must be checked at adoption. Unmeasured device claims stay PLACEHO
 
 `0.12.0-rc1` re-runs the automated half of §19 and records the human half as open. Two defects found
 in the RC pass are fixed (menu-level save-failure reporting, stale build caption) and the tab-close
-gap is now a `beforeunload` warning rather than an autosave. Brand assets are palette-only SVGs,
+gap is a `beforeunload` warning rather than an autosave, and `0.12.3-rc4` makes that warning count a
+reached checkpoint and a deleted slot — the two cases where it used to stay silent. Brand assets are palette-only SVGs,
 registered 1:1. Key art is captured from the real build only — `npm run art:keyart` — never
 composited. The gate (§23) stays open until external testers run the demo script; see
 `docs/test-reports/PHASE-12.md`, `docs/KNOWN-ISSUES.md` and `docs/test-reports/BUGS.md`.
@@ -1078,7 +1079,7 @@ Assumes ~6 focused hours/day, solo. Every task is sized for ≤1 day. Each phase
 | 11.2 Low tier profile on device; render scale/DPR caps; resolve top 5 mobile perf costs |
 | 11.3 Wrapper packaging (license-checked tool at adoption); app icons/splash from palette |
 | 11.4 Device test matrix recorded (at least: the one real device + 2 browser emulations — labelled honestly as emulation) |
-| **11.G** | **Gate:** ≥27 fps median in market zone, ≤700 MB memory, touch combat completable for M1–M3, or documented explicit decision to ship PC-first with Android beta flagged |
+| **11.G** | **Gate:** ≥27 fps median in market zone, ≤700 MB memory, touch combat completable for M1–M3, or documented explicit decision to ship PC-first with Android beta flagged — **decided 2026-12-13 by the owner: PC-first shipping target, Android flagged beta.** The decision uses the gate's own alternative, not numbers that were never taken (§23.10). Record: `docs/test-reports/PHASE-11.md` |
 
 ### Phase 12 — Release candidate (Days 78–90)
 
@@ -1269,7 +1270,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.12.2-rc3 · build a1b2c3                        © 2026   |
+|  v0.12.3-rc4 · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 

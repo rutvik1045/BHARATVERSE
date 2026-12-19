@@ -1,4 +1,4 @@
-# Known issues — `0.12.2-rc3`
+# Known issues — `0.12.3-rc4`
 
 Written for players and testers, not for the repository. Every item here is real and was
 deliberately left in the slice; none of them is a surprise the build hides.
@@ -6,10 +6,13 @@ deliberately left in the slice; none of them is a surprise the build hides.
 ## Before you start
 
 - **No autosave.** Save from the pause menu (or the Save screen). The game warns before you close
-  the tab if you have unsaved progress, but it cannot save for you.
+  the tab if you have unsaved progress — a checkpoint you just reached, or a run whose save slot you
+  deleted, counts too — but it cannot save for you. If the warning appears, save before you leave.
 - **One save slot.** New game overwrites slot 1 after a confirmation.
-- **Desktop-first.** Touch controls work and the build installs as an app, but nothing has been
-  verified on a phone yet (see below).
+- **PC-first.** The shipping target for this slice is the desktop browser, the platform the automated
+  gates run on. Android is a **flagged beta**: installable, low tier by default, touch controls wired
+  and tested headlessly — but no phone has ever run it, so treat every touch and performance claim as
+  unverified (see below and `docs/DEVICE-MATRIX.md`).
 - **No installers.** It is a web build: open it in a browser, or install it from Chrome's address bar.
 
 ## Things that are missing on purpose

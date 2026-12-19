@@ -6,6 +6,11 @@ project's honesty rule (§18) does not allow one.
 
 Run these on hardware, write the numbers in, and copy the summary into `docs/test-reports/PHASE-11.md`.
 
+**Scope note (2026-12-13).** The owner signed off a **PC-first** shipping target with Android flagged as a
+beta — gate 11.G's own alternative, recorded in `docs/test-reports/PHASE-11.md`. The decision fills in no
+cell below and lowers no bar: these rows are still what a real device run has to produce before Android
+stops being a beta.
+
 ## How to run a row
 
 1. `npm run build:share` (or open the dev server for a quick check) and load the build on the device.

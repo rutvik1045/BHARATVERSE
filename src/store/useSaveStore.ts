@@ -4,7 +4,7 @@ import { create } from 'zustand';
 
 import { applySave, captureSave, saveZoneExists } from '../game/save/saveCapture';
 import { deleteSlot, hasSave, loadSlot, readSlot, writeSlot } from '../game/save/saveSlots';
-import { clearCleanMark, hasUnsavedProgress, markClean } from '../game/save/saveSession';
+import { hasUnsavedProgress, markClean, markDirty } from '../game/save/saveSession';
 import { playClock } from '../game/save/playClock';
 import type { SaveV1 } from '../utils/saveSchema';
 
@@ -100,13 +100,14 @@ export const useSaveStore = create<SaveUiState>((set, get) => ({
   },
   remove: () => {
     deleteSlot();
-    clearCleanMark();
-    playClock.reset(0);
+    // The run itself keeps going, so the clock does not rewind and the whole
+    // in-memory run is unsaved from this moment (§8.4).
+    markDirty();
     set({
       exists: false,
       savedAt: null,
       playtimeSec: 0,
-      dirty: false,
+      dirty: hasUnsavedProgress(),
       status: 'idle',
       message: 'Slot 1 deleted.',
       warnings: [],

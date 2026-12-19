@@ -10,12 +10,33 @@ import {
   shouldWarnBeforeUnload,
 } from './unloadGuard';
 import { playClock } from './playClock';
-import { markClean } from './saveSession';
+import { clearCleanMark, hasUnsavedProgress, markClean } from './saveSession';
+import { setSaveStorage, type KeyValueStore } from './saveSlots';
+import { resetCheckpoint, setCheckpoint } from '../checkpoint';
+import { resetMissionSession } from '../missions/missionSession';
 import { useFlagStore } from '../../store/useFlagStore';
+import { useInventoryStore } from '../../store/useInventoryStore';
+import { usePlayerStore } from '../../store/usePlayerStore';
 import { useSaveStore } from '../../store/useSaveStore';
+import { useTimeStore } from '../../store/useTimeStore';
 import { useUiStore } from '../../store/useUiStore';
 
 const base = { inGame: true, dirty: false, hasSave: true, playtimeSec: 600 };
+
+/** The same throwaway store `saveLayer.test.ts` uses: no browser needed. */
+function fakeStorage(): KeyValueStore & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => {
+      data.set(key, value);
+    },
+    removeItem: (key) => {
+      data.delete(key);
+    },
+  };
+}
 
 afterEach(cleanup);
 
@@ -78,5 +99,103 @@ describe('unload guard listener (§19.8)', () => {
     const dispose = installUnloadGuard();
     dispose();
     expect(remove.mock.calls.map(([type]) => type)).toContain('beforeunload');
+  });
+});
+
+// BUG-001 — the old suite proved the *rule* with hand-written state objects and
+// never touched the save pipeline, so it could not notice that the guard was
+// quiet where it mattered. These tests drive the real stores: a real new game,
+// real progress, a real slot write, a real checkpoint and a real slot deletion.
+describe('unload guard against the real save pipeline (BUG-001)', () => {
+  const storage = fakeStorage();
+
+  const resetPipeline = (): void => {
+    setSaveStorage(storage);
+    storage.data.clear();
+    useFlagStore.getState().clear();
+    useInventoryStore.getState().reset();
+    usePlayerStore.setState({
+      hp: 100,
+      hpMax: 100,
+      stamina: 100,
+      level: 1,
+      xp: 0,
+      xpToNext: 100,
+      pos: [0, 0, 0],
+    });
+    useTimeStore.getState().setTimeOfDay('day');
+    useUiStore.setState({ screen: 'game', activeZone: 'Z1_GATE' });
+    resetCheckpoint();
+    resetMissionSession();
+    playClock.reset(0);
+    useSaveStore.setState({ exists: false, dirty: false, savedAt: null, playtimeSec: 0 });
+  };
+
+  beforeEach(resetPipeline);
+  afterEach(() => setSaveStorage(null));
+
+  it('is silent on a new game, warns after real progress, and silent again after a real save', () => {
+    useSaveStore.getState().noteNewGame(); // the menu's New Game path
+    expect(currentUnloadState().dirty).toBe(false);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(false);
+
+    useFlagStore.getState().setFlag('prologue_done'); // real progress
+    expect(hasUnsavedProgress()).toBe(true);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(true);
+
+    expect(useSaveStore.getState().save()).toBe(true); // real slot write + markClean
+    expect(storage.data.size).toBe(1);
+    expect(hasUnsavedProgress()).toBe(false);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(false);
+
+    useInventoryStore.getState().addCoins(25); // progress after the save
+    expect(hasUnsavedProgress()).toBe(true);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(true);
+  });
+
+  it('counts a reached checkpoint as progress even when no flag moved', () => {
+    useSaveStore.getState().noteNewGame();
+    expect(useSaveStore.getState().save()).toBe(true);
+    expect(hasUnsavedProgress()).toBe(false);
+
+    setCheckpoint('Z2_TOWN', [3, 0, 4]); // §8.11 progress the document carries
+    expect(hasUnsavedProgress()).toBe(true);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(true);
+  });
+
+  it('treats the whole run as unsaved once its slot is deleted mid-run', () => {
+    useSaveStore.getState().noteNewGame();
+    useSaveStore.getState().save();
+    playClock.reset(45);
+    expect(hasUnsavedProgress()).toBe(false);
+
+    useSaveStore.getState().remove(); // deleting the slot must not silence the guard
+    expect(useSaveStore.getState().exists).toBe(false);
+    expect(useSaveStore.getState().dirty).toBe(true);
+    expect(hasUnsavedProgress()).toBe(true);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(true);
+
+    const event = new Event('beforeunload', { cancelable: true });
+    const dispose = installUnloadGuard();
+    window.dispatchEvent(event);
+    dispose();
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('lets a new game clear the forced-dirty state after a deletion', () => {
+    useSaveStore.getState().noteNewGame();
+    useSaveStore.getState().save();
+    useSaveStore.getState().remove();
+    expect(hasUnsavedProgress()).toBe(true);
+
+    useSaveStore.getState().noteNewGame(); // deliberate fresh run
+    expect(hasUnsavedProgress()).toBe(false);
+  });
+
+  it('has no baseline before a run starts, so the fresh-run clock is the only net', () => {
+    clearCleanMark();
+    expect(hasUnsavedProgress()).toBe(false); // documented: nothing to compare yet
+    playClock.reset(UNLOAD_MIN_PLAYTIME);
+    expect(shouldWarnBeforeUnload(currentUnloadState())).toBe(true); // no save + real time
   });
 });

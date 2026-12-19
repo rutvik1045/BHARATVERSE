@@ -83,6 +83,32 @@ That makes four walkers of eight NPCs — the "living town" claim is now true fo
 the gate and the riverbank. It is still **not** seen by a human: whether the loop reads as purpose or
 as pacing needs eyes, and that remains on the demo-script checklist.
 
+## Follow-up 2 — the tab-close guard now has teeth (`0.12.3-rc4`, BUG-001)
+
+The sweep left BUG-001 as "mitigated by a warning". That was half a claim: the guard's *rule* had tests,
+but none of them touched the save pipeline, so nothing could notice where the guard went quiet. It went
+quiet in two places that lose real progress:
+
+1. **A reached checkpoint.** `runSignature()` did not include the checkpoint, though the save document
+   carries it (§8.11). Reaching one after a save changed nothing the guard compared, so closing the tab
+   stayed silent — exactly the progress a player expects to keep.
+2. **A deleted slot mid-run.** `remove()` called `clearCleanMark()`, which means "no baseline to compare
+   against", and reset the play clock to zero. Deleting slot 1 while in game therefore silenced the guard
+   for the rest of the run.
+
+Fixes: the signature now carries the checkpoint; a `markDirty()` path makes a run whose slot was deleted
+unsaved by definition; `remove()` no longer rewinds the run clock.
+
+Evidence the tests bite: with `saveSession.ts` reverted to the previous commit, the new suite fails **3 of
+12** (`counts a reached checkpoint…`, `treats the whole run as unsaved…`, `lets a new game clear the
+forced-dirty state…`). With the fix, 12/12 pass. The suite drives the real stores — a real new game, a real
+`setFlag`, a real `writeSlot` through an injected store, a real `setCheckpoint`, a real `remove()` — so it
+cannot drift from the pipeline the way hand-written state objects can.
+
+What is still true: there is **no autosave**, and §12.4 keeps it that way for this slice. A guard can only
+warn; a browser prompt is not a save. What changed is that the warning now appears where silence cost the
+player a checkpoint.
+
 ## What the next branch must not break
 
 - Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.

@@ -11,7 +11,7 @@
 | 11.2     | Low tier on device; render scale/DPR caps; resolve top 5 mobile costs                             | Done **as rules**: handheld detection (UA + touch/hover fallback for iPad's desktop UA), DPR capped at 1.5, render scale band 0.5–0.7, `autoTier` defaults to `low`, memory ceiling 700 MB surfaced in the overlay. No device has run it                                                                                                                                      |
 | 11.3     | Wrapper packaging (license-checked tool at adoption); app icons/splash from palette               | Done **as a PWA**: manifest (fullscreen, landscape, palette colours), three icons generated from the §10.6 palette by `npm run gen:icons` (no image library, no download), service worker that caches only hashed assets and keeps navigations network-first, iOS meta tags, register rows + credits. Capacitor remains the documented next step if a store package is needed |
 | 11.4     | Device test matrix recorded (real device + 2 browser emulations — labelled honestly as emulation) | **Partly.** `docs/DEVICE-MATRIX.md` records the plan, the emulation configs and the expected numbers; every result cell says **not run**. No device, no browser and no GPU exist in this environment                                                                                                                                                                          |
-| **11.G** | Gate: ≥27 fps median in the market zone, ≤700 MB memory, touch combat completable for M1–M3       | **Not met by measurement.** Three of the four claims are unmeasured (fps, memory, full mission play-through). Touch combat _input_ is proven headlessly. The gate offers an alternative — "documented explicit decision to ship PC-first with Android beta flagged" — and that is the recommendation recorded here; it needs the owner's sign-off, not the agent's            |
+| **11.G** | Gate: ≥27 fps median in the market zone, ≤700 MB memory, touch combat completable for M1–M3       | **Closed by the gate's own alternative, on the owner's sign-off (2026-12-13): PC-first shipping target, Android flagged beta.** Not met by measurement — fps, memory and a thumbs-only mission run are still unmeasured, and the decision record below says exactly that            |
 
 ## Gate evidence — what was actually run
 
@@ -93,6 +93,29 @@ Ship **PC-first, Android beta flagged** (the gate's own alternative):
 - PC: automated gates green, budgets computed, no fps reading either — the Phase 10 caveat stands.
 - Android: installable PWA, low tier by default, DPR and render-scale caps, touch combat wired and tested headlessly. It is a _credible_ beta, not a certified target.
 - What would close 11.G properly: one real device run of the market zone reading median fps and overlay memory, plus one M1–M3 play-through with thumbs. Both are one sitting on hardware.
+
+## Gate 11.G decision record — owner sign-off, 2026-12-13
+
+**Decision.** The vertical slice ships **PC-first**. Android ships as a **flagged beta**: an installable
+PWA, low tier by default, DPR and render-scale caps, touch combat wired and tested headlessly — with every
+device claim still labelled unverified.
+
+**Who decided.** The project owner, asked directly and answering "sign off PC-first". The agent did not
+close this gate on its own; §23.10 permits the decision, it does not let the implementer make it.
+
+**What this does and does not mean.**
+
+- It _is_ a legitimate close of 11.G: the gate's text explicitly accepts "a documented explicit decision
+  to ship PC-first with Android beta flagged".
+- It _is not_ evidence that the Android build runs at 27 fps, that memory fits inside 700 MB, or that
+  M1–M3 are completable with thumbs. Those numbers still do not exist, and nothing in this repository
+  claims otherwise.
+- The gap is listed for players in `docs/KNOWN-ISSUES.md` ("PC-first") and for testers in
+  `docs/DEVICE-MATRIX.md`, whose result cells still read **not run**.
+- What would upgrade Android from beta to a supported target: one real-device sitting reading median fps
+  and overlay memory in the market zone, plus one M1–M3 play-through with thumbs.
+- Gate **10.G** (the PC laptop tier) is untouched by this decision and stays open: bytes and static
+  budgets pass, wall-clock fps and cold-load seconds still need the laptop.
 
 ## What Phase 12 must not break
 
