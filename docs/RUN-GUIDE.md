@@ -1,4 +1,4 @@
-# Run guide — `0.12.8-rc9`
+# Run guide — `0.12.9-rc10`
 
 For testers. Ten minutes to a playable build; no account, no installer, no network calls after load.
 
@@ -83,6 +83,6 @@ and Safari hide the API, and the report says `skipped` rather than inventing a n
 
 ## 7. Reporting
 
-Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.8-rc9`), zone,
+Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.9-rc10`), zone,
 settings, steps, expected, actual, and the `F3` overlay numbers if it is a performance issue.
 There is no telemetry — nothing is sent anywhere.

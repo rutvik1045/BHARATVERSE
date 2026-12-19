@@ -61,6 +61,10 @@ useful, but it does not close anything.
 Play M1, M2 and M3 start to finish with `docs/DEMO-SCRIPT.md` beside you. Save between them, and once
 mid-mission. Note anything that made you stop reading the screen: that is the feel sheet (§23 #3, 2.G).
 
+Set **Subtitles → Large** for one of the three and read a full node at midday in the market, then again
+after dusk. The size is verified (20.8 px at 1080p, 25 px at 120 %); whether it reads comfortably over a
+moving bright scene is §19.10's remaining half.
+
 ## 6. Screens and loading (8.G) — 30 minutes
 
 At 1920×1080, 1366×768 and — in DevTools device mode — 915×412: open every screen, confirm no overlapping

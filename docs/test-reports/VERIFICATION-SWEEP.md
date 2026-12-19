@@ -206,6 +206,30 @@ a fixed-height text panel fails the scale cases, and setting the HUD scrim to 12
 Still unrun, and now clearly separated from the code half: the 120 % *screenshot* (looking for overlap,
 not legibility), subtitle sizes at 1080p, and any session with assistive technology.
 
+## Follow-up 7 — subtitle sizes, against a number (`0.12.9-rc10`, BUG-019)
+
+"Subtitle size Large readable at 1080p" had no number behind it, so nothing could fail. Dialogue text
+is sized in rem on a `16px * --ui-scale` root, which means every option has an exact pixel value at
+1080p — the measurement was one multiplication away.
+
+- Floors fixed in `src/ui/subtitleLegibility.test.ts` and written down there: Small ≥ 14 px, Medium ≥ 16 px,
+  Large ≥ 20 px at 1080p, and Large ≥ 24 px at the 120 % UI scale. They are the project's own numbers
+  (Large = a quarter above body), stated explicitly so a later edit has something to argue with.
+- It found Large at `1.16rem` = **18.6 px** — under its own floor, and the option a low-vision player
+  picks first. Now `1.3rem` = 20.8 px, 25 px at 120 %.
+- The same test covers the things that break long subtitles: `line-height` ≥ 1.4, a `ch`-based line
+  length inside 45–75 characters, a rem `min-height` with no fixed height or hidden overflow, and the
+  dialogue panel's two gradient stops — text **11.64 / 9.93:1**, speaker label **5.58 / 4.76:1**.
+- `themeContrast.test.ts` also gained the high-contrast toggle: `.app.is-contrast` re-declares `--ink-dim`
+  and `--bg-panel`, and the test asserts the override *raises* the ratio (14.0:1) rather than merely
+  changing it.
+
+Proving it bites: reverting Large to `1.16rem` fails two cases; `line-height: 1.2` fails the cramped-text
+case.
+
+Still unrun: whether Large actually reads comfortably over a moving bright scene, and whether the 1080p
+layout leaves the panel clear of the HUD. That is a person and a screen.
+
 ## What the next branch must not break
 
 - Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.
