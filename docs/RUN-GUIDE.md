@@ -1,11 +1,11 @@
-# Run guide — `0.12.0-rc1`
+# Run guide — `0.12.1-rc2`
 
 For testers. Ten minutes to a playable build; no account, no installer, no network calls after load.
 
 ## 1. Play the shared build
 
 ```bash
-cd share/bharatverse-0.12.0-rc1
+cd share/bharatverse-0.12.1-rc2
 python3 -m http.server 8080      # or: npx serve .
 ```
 
@@ -62,6 +62,6 @@ npm run build:share    # production build + share folder
 
 ## 6. Reporting
 
-Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.0-rc1`), zone,
+Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.1-rc2`), zone,
 settings, steps, expected, actual, and the `F3` overlay numbers if it is a performance issue.
 There is no telemetry — nothing is sent anywhere.
