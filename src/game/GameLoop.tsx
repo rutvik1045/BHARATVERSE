@@ -18,6 +18,7 @@ import { playClock } from './save/playClock';
 import { audioTick } from './audio/audioSession';
 import { buildAudioSnapshot } from './audio/audioSnapshot';
 import { cameraRuntime, loopRuntime, playerRuntime } from './runtime';
+import { markSceneReady } from './perf/transitions';
 
 interface Props {
   world: PhysicsWorld;
@@ -31,7 +32,15 @@ interface Props {
 
 const RESET_PLANE = -12;
 
-export function GameLoop({ world, player, spawn, director, npcs, missions, interactions }: Props): null {
+export function GameLoop({
+  world,
+  player,
+  spawn,
+  director,
+  npcs,
+  missions,
+  interactions,
+}: Props): null {
   const tuning = getContent().tuning;
   const accumulator = useRef(0);
   const lastTime = useRef(performance.now());
@@ -43,6 +52,10 @@ export function GameLoop({ world, player, spawn, director, npcs, missions, inter
 
   useFrame(() => {
     const now = performance.now();
+    // §13.6 — the loading screen owns the tab, so the first frame after it
+    // closes is the first frame the zone is actually on screen. `markSceneReady`
+    // is a no-op unless a transition is open and its bundles are in.
+    markSceneReady(now);
     const elapsedMs = Math.min(now - lastTime.current, 250);
     lastTime.current = now;
 
@@ -132,7 +145,6 @@ export function GameLoop({ world, player, spawn, director, npcs, missions, inter
       player.grounded,
       player.sprintHeldSeconds,
     );
-
 
     if (player.grounded && player.position.y > -1.5) {
       lastGround.current.x = player.position.x;

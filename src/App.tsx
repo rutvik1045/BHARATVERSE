@@ -14,6 +14,7 @@ import { profileFor, tierFromSettings } from './game/perf/quality';
 import { setFxCapScale } from './game/combat/fx';
 import { installUnloadGuard } from './game/save/unloadGuard';
 import { finishSoak, soakEnabled, startSoak } from './game/perf/soakRuntime';
+import { beginTransition, markBundlesReady } from './game/perf/transitions';
 import { useUiStore } from './store/useUiStore';
 import { useCombatStore } from './game/combat/combatStore';
 import { BarkToast } from './ui/BarkToast';
@@ -71,6 +72,9 @@ export function App() {
     if (screen !== 'loading' || !pendingZone) return;
     let cancelled = false;
     const assets = useAssetStore.getState();
+    // §13.6 / BUG-004 — the loading half of the zone transition is timed from
+    // here; the scene half closes on the first frame in `GameLoop`.
+    beginTransition(pendingZone, performance.now());
     assets.begin('Preparing core palette');
 
     const run = async () => {
@@ -98,6 +102,7 @@ export function App() {
         );
         const stats = textureStats();
         useAssetStore.getState().complete(stats.count, stats.megabytes);
+        markBundlesReady(performance.now());
         if (!cancelled) useUiStore.getState().finishLoad();
       } catch (error) {
         useAssetStore.getState().fail(error instanceof Error ? error.message : String(error));

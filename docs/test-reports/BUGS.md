@@ -1,6 +1,6 @@
 # Bug triage — release candidate
 
-**Build:** `0.12.4-rc5` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
+**Build:** `0.12.5-rc6` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
 
 This is a triage of everything the phase reports recorded as incomplete, plus two defects found during the RC pass. It is **not** a claim that the game is bug-free — nobody has played it on hardware yet, and the verification gaps are listed separately at the bottom so they cannot be mistaken for "no bugs".
 
@@ -10,7 +10,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | -------- | ---- | --------- | ----------- |
 | Critical | 0    | 0         | 0           |
 | High     | 0    | 0         | 0           |
-| Medium   | 3    | 0         | 4           |
+| Medium   | 2    | 1         | 4           |
 | Low      | 5    | 1         | 3           |
 
 **Triage decision:** no critical or high defects are known. The gate condition for 12.2 is met _for known defects only_, and the report says which classes of defect could still be hiding (hardware, long-session, audio, touch).
@@ -22,7 +22,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | BUG-001 | Save    | No autosave: a tab close loses everything since the last manual save — and the tab-close guard was silent in the two cases that cost the most (a reached checkpoint, a slot deleted mid-run) | **Fixed** | Autosave stays post-slice (§12.4 is manual-only by design); the guard itself now counts checkpoints and treats a run whose slot was deleted as unsaved. 5 end-to-end tests drive the real stores, a real slot write and a real deletion (`unloadGuard.test.ts`, 12 tests); reverting the fix fails 3 of them |
 | BUG-002 | UI      | A failed Continue (damaged save) only reported inside the Load panel, so the menu looked broken                                                                                         | **Fixed**     | `MenuError` renders the store's failure reason as `role="alert"` on the menu; 3 tests                                                                                      |
 | BUG-003 | UI      | The menu eyebrow said "Phase 8 build" two phases later                                                                                                                                  | **Fixed**     | Copy updated to "release candidate"                                                                                                                                        |
-| BUG-004 | Perf    | Zone transition time and first-entry chunk fetch are unmeasured since the Phase-10 split                                                                                                | Open          | Measure with DevTools network throttled to Fast 3G; record in the Phase-12 addendum                                                                                        |
+| BUG-004 | Perf    | Zone transition time and first-entry chunk fetch were unmeasured since the Phase-10 split — the number needed DevTools throttling and a person watching | **Mitigated** | The app now times every transition itself (loading screen → first rendered frame, split into bundles/scene) and ships the numbers in the diagnostics JSON (§23.9). Still needs one run on the laptop for real values; the instrument no longer needs DevTools |
 | BUG-005 | Audio   | No listening test has ever been done; mix balance is unverified                                                                                                                         | Open          | One 20-minute listen with the demo script, notes into the feedback form                                                                                                    |
 | BUG-006 | Touch   | No mission has been completed with thumbs only                                                                                                                                          | Open          | One M1 run on a real device; `docs/DEVICE-MATRIX.md` row 1                                                                                                                 |
 | BUG-012 | Content | The market had **no walking NPCs** — both market NPCs shipped with zero waypoints, so §19.4's "patrol holds 20 min" had nothing to test there and the "living town" read as two statues | **Fixed**     | Kuldeep walks a ten-point loop around the market square (clear of stalls, houses, bench and channel); Dhanraj stays behind his stall. The patrol soak now covers `Z2_TOWN` |
@@ -43,7 +43,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 | Gap                                                | Why it exists                                        | What would expose defects                              |
 | -------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| No fps / draw-call / heap reading on real hardware | No GPU or browser in the build environment           | One sitting with the overlay on the dev laptop + phone |
+| No fps / draw-call / heap reading on real hardware | No GPU or browser in the build environment           | One sitting with the overlay on the dev laptop + phone; the diagnostics JSON carries transitions, resources and the benchmark |
 | 30-minute soak never run                           | No browser here; the harness exists but a person must sit through it | `?soak=1&minutes=30`, one run per zone, send the JSON back |
 | Benchmark tier stability unknown                   | Same                                                 | Run the 5 s benchmark twice per device                 |
 | No touch-only mission run                          | No device                                            | `docs/DEVICE-MATRIX.md` row 1 procedure                |
@@ -53,7 +53,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## How to file a new bug
 
-1. Reproduce on the shared build (`share/bharatverse-0.12.4-rc5/`).
+1. Reproduce on the shared build (`share/bharatverse-0.12.5-rc6/`).
 2. Number it `BUG-012` onward — never reuse an ID.
 3. Severity: **Critical** = crash, data loss, or an unplayable state; **High** = a mission cannot be completed or input is lost; **Medium** = the game works but misleads or annoys; **Low** = cosmetic.
 4. Record: build, zone, settings, steps, expected, actual, screenshot or overlay reading.

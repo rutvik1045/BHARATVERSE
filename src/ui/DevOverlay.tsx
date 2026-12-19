@@ -11,12 +11,14 @@ import { currentCombatDirector } from '../game/combat/combatSession';
 import { vfxStats } from '../game/combat/fx';
 import { currentDeviceProfile } from '../game/perf/device';
 import { formatMemory, memoryReading } from '../game/perf/memory';
+import { downloadDiagnostics } from '../game/perf/evidence';
 import {
   downloadSoakReport,
   soakProgress,
   soakReport,
   soakSummary,
 } from '../game/perf/soakRuntime';
+import { describeTransitions } from '../game/perf/transitions';
 import { describeVerdict } from '../game/perf/soakVerdict';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -47,6 +49,7 @@ interface Reading {
   vfxNumbers: number;
   soak: string | null;
   soakReportReady: boolean;
+  zoneLoad: string | null;
   memory: string;
   memoryOver: boolean;
 }
@@ -76,6 +79,7 @@ const initial: Reading = {
   vfxNumbers: 0,
   soak: null,
   soakReportReady: false,
+  zoneLoad: null,
   memory: '— / — MB',
   memoryOver: false,
 };
@@ -93,6 +97,7 @@ export function DevOverlay() {
       const director = currentCombatDirector();
       const vfx = vfxStats();
       const soak = soakSummary();
+      const zoneLoad = describeTransitions();
       const report = soakReport();
       const progress = soakProgress();
       const soakLine = report
@@ -134,6 +139,7 @@ export function DevOverlay() {
         memoryOver: memory.overBudget,
         soak: soakLine,
         soakReportReady: report !== null,
+        zoneLoad,
       });
     }, 250);
     return () => window.clearInterval(id);
@@ -190,6 +196,8 @@ export function DevOverlay() {
         <dd className={reading.memoryOver ? 'is-over-budget' : undefined}>
           {reading.memory} · {currentDeviceProfile().handheld ? 'handheld' : 'PC'} budget
         </dd>
+        <dt>zone load</dt>
+        <dd>{reading.zoneLoad ?? 'no transition recorded yet'}</dd>
         <dt>soak</dt>
         <dd>{reading.soak ?? 'off (?soak=1&minutes=30 to enable)'}</dd>
         <dt>bed / music</dt>
@@ -197,13 +205,16 @@ export function DevOverlay() {
           {reading.bed ?? '—'} / {reading.music ?? '—'}
         </dd>
       </dl>
-      {reading.soakReportReady && (
-        <p className="dev-overlay__note">
+      <p className="dev-overlay__note">
+        <button type="button" onClick={() => downloadDiagnostics()}>
+          Download diagnostics (JSON)
+        </button>
+        {reading.soakReportReady && (
           <button type="button" onClick={() => downloadSoakReport()}>
             Download soak report (JSON)
           </button>
-        </p>
-      )}
+        )}
+      </p>
       <p className="dev-overlay__note">
         Active AI: {reading.enemies} · pooled FX: {reading.vfxSparks} sparks / {reading.vfxNumbers}{' '}
         numbers (capped §15.3).
