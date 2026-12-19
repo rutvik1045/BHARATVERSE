@@ -67,6 +67,13 @@ At 1920×1080, 1366×768 and — in DevTools device mode — 915×412: open ever
 buttons, 48 px targets on touch, safe-area insets where the notch would be. Then throttle the network to
 Fast 3G and reload once: the loading screen must show real progress, not a spinner.
 
+While each screen is open, set **Settings → Display → UI scale 120 %** and look again. Contrast and
+scale-awareness are measured by tests (`themeContrast.test.ts`, `themeScale.test.ts`), so do **not**
+hunt for illegible text; look for the thing arithmetic cannot see — a label that now overlaps the
+element beside it, a panel whose last row falls off the bottom, a HUD chip that collides with the
+zone name. Same check for the HUD in each zone at midday: the labels carry their own scrim, so the
+question is placement, not legibility.
+
 ## 7. Save round trip (7.G) — 5 minutes
 
 Save, close the tab (the warning should ask you to confirm), reopen, Continue. Position, flags, mission
@@ -104,7 +111,7 @@ Then update the claims that the numbers now support, and **only those**:
 | Transition JSON | BUG-004 → Fixed, `PHASE-12.md` |
 | Soak PASS | §19.8 and 10.G's "soak report attached" |
 | Three missions by hand | 7.G, §23 #3 and #6 |
-| Screens at 3 sizes | 8.G |
+| Screens at 3 sizes | 8.G (now including the 120 % overlap pass) |
 | Save round trip | §23 #7 |
 | Ears | 9.G, BUG-005 → Fixed |
 | Thumbs | 6.G device half, BUG-006 → Fixed |

@@ -4,7 +4,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — release candidate `0.12.0-rc1` (phase 12 of 12), external testers pending
+## Status — release candidate `0.12.8-rc9` (phase 12 of 12), external testers pending
 
 | Phase | Scope | State |
 |---|---|---|
@@ -23,12 +23,14 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 12+ — Verification sweep | Headless soaks that needed no human: 5-min movement fuzz, 50 wall attempts, 20 consecutive fights, 20-min NPC soak per zone, dialogue trap test, startup byte budget | **Done** — `docs/test-reports/VERIFICATION-SWEEP.md`; hardware and human gaps unchanged |
 | 12+++ — Soak harness | `?soak=1&minutes=30` records a real session, judges §19.8 (duration, ≤15% heap growth, a real collection, median fps) and downloads a PASS/FAIL JSON; verdict rules unit-tested; zone transitions timed in-app (loading → first frame) and shipped in a diagnostics JSON; build identity centralised so the menu can neither drift nor crash in dev; every modal now takes and traps keyboard focus | **Harness done** — no browser here, so the 30 minutes are still a human's to run |
 | 12++ — Content & save fixes | The market got a walker (BUG-012); the tab-close guard now counts checkpoints and a deleted slot, proven end-to-end (BUG-001) | **Done** — `0.12.3-rc4`, 324 tests / 44 files |
+| 12+++ — Keyboard reach | Every modal takes focus on open, traps Tab, hands it to a nested dialog and returns it on close, so the menu run §19.10 asks for works without a mouse | **Done** — `0.12.7-rc8`, 389 tests / 54 files |
+| 12++++ — Contrast & 120 % scale | A test reads `theme.css` and holds every text/surface pair to WCAG AA (the primary button failed at 3.55:1 — BUG-016), HUD labels get their own scrim so a bright sky cannot wash them out (BUG-017), and every font size must follow `--ui-scale` (BUG-018) | **Done** — `0.12.8-rc9`, 399 tests / 56 files |
 
 Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, one-slot save/load that survives a reload, and synthesized sound that reacts to the world: footsteps by surface, weapon and hit cues, zone ambience, layered music and combat tension with dialogue ducking. Eight NPCs across three zones idle, walk, observe and bark — four of them (Naina at the gate, Kuldeep in the market, Ketan and his mother at the river) walk real patrol loops; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
 ## Try it
 
-- **Play:** `docs/RUN-GUIDE.md` (serve `share/bharatverse-0.12.0-rc1/`, or `npm run dev`)
+- **Play:** `docs/RUN-GUIDE.md` (serve `share/bharatverse-0.12.8-rc9/`, or `npm run dev`)
 - **Known issues:** `docs/KNOWN-ISSUES.md` · **Tester script:** `docs/DEMO-SCRIPT.md` · **Feedback:** `docs/FEEDBACK-FORM.md`
 - **What is verified vs. not:** `docs/test-reports/` — one honest report per phase
 
@@ -45,7 +47,7 @@ npm run dev        # http://localhost:5173
 | `npm run build` | Type-check + production build to `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run gen:credits` | Parse the asset register, check it 1:1 against `public/assets/`, regenerate `src/content/generated/credits.json` |
-| `npm test` | Vitest: 224 tests across 27 files (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save schema + save layer, audio mix/planner/session, asset-register credits, accessibility rules, UI kit, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
+| `npm test` | Vitest: 399 tests across 56 files (content data, movement/camera maths, combat maths, player combat FSM, enemy brains, mission runtime + flow, save schema + save layer, audio mix/planner/session, asset-register credits, accessibility rules, UI kit, plus headless Rapier runs through the real zones, the real arena and the shrine route) |
 | `npm run validate:content` | Content schema + cross-reference gate |
 | `npm run gen:textures` | Regenerate the authored placeholder textures into `public/assets/tex/` |
 
