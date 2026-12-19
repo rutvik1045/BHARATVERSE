@@ -20,6 +20,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 10 — PC tuning | Quality presets that move real knobs, 5 s Auto benchmark, per-material instancing (draw calls = materials), physics/bundle split, heap soak tracker, shareable build | **Done** in code and data; **no fps/GPU reading has been taken** — see report |
 | 11 — Android / handheld | Touch layout to spec with a floating stick and mirrored option, low tier + DPR 1.5 / render-scale 0.7 caps by device, 700 MB memory ceiling in the overlay, installable PWA (manifest, generated icons, offline shell) | **Implemented, not device-verified** — no phone, no browser, no GPU here; see report and `docs/DEVICE-MATRIX.md` |
 | 12 — Release candidate | Full §19 regression re-run, bug triage (0 critical / 0 high), brand mark + lock-up, run guide, known issues, 20-minute demo script, 5-question feedback form, RC build folder | **Candidate built; gate open** — no external tester has the build, and key art needs a GPU to capture. See `docs/test-reports/PHASE-12.md` |
+| 12+ — Verification sweep | Headless soaks that needed no human: 5-min movement fuzz, 50 wall attempts, 20 consecutive fights, 20-min NPC soak per zone, dialogue trap test, startup byte budget | **Done** — `docs/test-reports/VERIFICATION-SWEEP.md`; hardware and human gaps unchanged |
 
 Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, one-slot save/load that survives a reload, and synthesized sound that reacts to the world: footsteps by surface, weapon and hit cues, zone ambience, layered music and combat tension with dialogue ducking. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
@@ -50,6 +51,7 @@ npm run dev        # http://localhost:5173
 
 ```bash
 npm run perf:report   # per-zone draw calls / triangles / lights vs the §15.1 budget; exits 1 on a breach
+npm run budget:startup # gzip of everything index.html loads before the menu; 334.8 kB vs a 360 kB ceiling
 npm run build:share   # production build + share/bharatverse-<version>/ with RUN.txt
 npm run gen:icons     # regenerate the three PWA/app icons from the palette
 ```

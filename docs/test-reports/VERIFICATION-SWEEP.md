@@ -1,0 +1,75 @@
+# Verification sweep — closing the automated half of §19
+
+**Date:** 2026-12-13 · **Build:** `0.12.1-rc2` (branch `arena/a78b3e5d-bharatverse`, base `a71eb04`) · **GDD:** §19.1, §19.3, §19.4, §19.6, §23.1, §23.4
+**Follows:** `docs/test-reports/PHASE-12.md` (RC) and `docs/test-reports/BUGS.md` (triage)
+
+The Phase-12 report marked a list of §19 items as "unrun because they need a human or a device". Several of
+those did not need either — they needed a headless simulation. This sweep runs them. Nothing here closes the
+**hardware** or **human** gaps; those are re-stated at the bottom so the scoreboard cannot drift.
+
+## What is now automated
+
+| §           | Item                                                                    | How it is run now                                                                                                                               | Result                                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 19.1        | "5 minutes of random jumps incl. off ledges, no permanent fall states"  | `src/game/player/movementFuzz.smoke.test.ts` — 9,000 fixed ticks (5 min) of deterministic random movement, sprint changes and jumps (seed 1337) | **Pass.** 674+ jumps, longest airborne streak well under the 10 s failure bar, never leaves the test range, y never leaves the world                               |
+| 19.1        | Ledge/drop recovery                                                     | same file — a 20 m teleport drop                                                                                                                | **Pass.** Grounded within 5 s, finishes on the floor                                                                                                               |
+| 19.1        | "50 wall pass-through attempts"                                         | same file — 50 sprints into walls/pillars at off-axis angles, capsule radius honoured                                                           | **Pass.** 0 attempts ended inside geometry                                                                                                                         |
+| 19.3 / 23.4 | "20 consecutive fights without a single soft-lock or state-stuck enemy" | `src/game/combat/fightSoak.smoke.test.ts` — 20 fresh arena builds, a scavenger killed each time, player FSM forced back to idle                 | **Pass.** 20/20 kills, `killCount === 20`, every enemy in a legal FSM state, player returns to `idle` after every fight, no fight hit the tick budget              |
+| 19.3        | Being hit while blocking stays finite                                   | same file — 6 s of a scavenger attacking a blocking player                                                                                      | **Pass.** HP finite, no NaN, no unrecoverable state                                                                                                                |
+| 19.4        | "Patrol route holds 20 min without stuck"                               | `src/game/npc/patrolSoak.smoke.test.ts` — 36,000 ticks per zone in `Z1_GATE` and `Z3_RIVER`                                                     | **Pass.** Walkers travel and cover multiple tiles; stationary NPCs stay put; no teleports, NaNs or out-of-zone positions                                           |
+| 19.6        | "Dialogue unreachable-trap test (exit always visible)"                  | `src/ui/dialogueOverlay.test.tsx` — the real overlay, controller spied                                                                          | **Pass.** Step-away always present and closes; options are real buttons; locked options disabled; digit keys choose; a choice never double-fires as a page advance |
+| 23.1 / 15.1 | Startup payload as a gate                                               | `npm run budget:startup` — gzips every file `dist/index.html` loads                                                                             | **Pass.** 52.4 kB entry + 89.7 kB React + 185.2 kB three + 7.6 kB CSS = **334.8 kB gzip** against a 360 kB ceiling                                                 |
+
+Every fuzz uses a fixed seed, so a failure is reproducible from the log alone.
+
+## Findings the sweep produced
+
+1. **The market has no patrolling NPCs.** `NPC_DHANRAJ` and `NPC_KULDEEP` have zero waypoints in
+   `src/content/npcs.json` — they are shopkeeper/observer archetypes. §19.4's "patrol route holds 20 min" was
+   never applicable to the market; the walkers are `NPC_NAINA` (gate), `NPC_KETAN` and `NPC_KETAN_MOTHER`
+   (river). The soak therefore asserts walker behaviour where walkers exist and _stationary_ behaviour where
+   they do not. This is a content fact, not a bug, but the phase reports had implied otherwise.
+2. **The first wall-fuzz placement was wrong, not the collision system.** Approaching walls from outside the
+   market floor teleported the player off the edge; the test now approaches from inside the zone. Worth
+   recording because "player fell out of the world" was a test artefact here, not a shipped bug.
+3. **A fight that ends mid-swing leaves the player FSM in `attacking`.** Correct behaviour — the soak now
+   ticks 60 frames of no input afterwards and asserts the FSM returns to `idle`. That is the actual
+   soft-lock check, and it passes.
+
+## Numbers
+
+| Check                            | Value                                                           |
+| -------------------------------- | --------------------------------------------------------------- |
+| Tests                            | **318 / 44 files** (Phase 12: 305 / 40)                         |
+| Added this sweep                 | movement fuzz 3, fight soak 2, patrol soak 2, dialogue 6        |
+| Wall-clock cost of the new soaks | movement 1.4 s · fights 1.3 s · patrol 29.2 s · dialogue 0.14 s |
+| Simulated game time exercised    | 5 min movement + 20 min × 2 zones of NPC behaviour + 20 fights  |
+| Startup payload                  | 334.8 kB gzip (budget 360)                                      |
+
+## Still unverified (unchanged by this sweep)
+
+| Gap                                            | Why it survives                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Median fps, draw calls, heap on real hardware  | No GPU or browser in the environment — bytes and logic are verifiable, frames are not |
+| Cold-load **seconds** (criterion 1)            | Needs a real machine; the byte budget is a proxy, not the metric                      |
+| 30-minute wall-clock soak (§19.8)              | Requires a real session; the tracker and leak tests exist                             |
+| Audio mix (§19.9)                              | Needs ears                                                                            |
+| Accessibility with assistive tech (§19.10)     | Needs a screen reader and a person                                                    |
+| 20 consecutive fights **played by a human**    | The soak proves the FSM does not wedge; it cannot prove it feels fair                 |
+| Key-art screenshot set                         | Needs Playwright + a GPU (`npm run art:keyart`)                                       |
+| External tester completing the prologue (12.G) | Needs a person with the build                                                         |
+
+## What this changes in the scoreboard
+
+- §19.1, §19.3 and §19.4 move from "unrun" to **"automated, with the human half still open"**.
+- §23.4 ("20 consecutive fights without a soft-lock") is now evidenced at the state-machine level.
+- §23.1 gains a real regression gate (bytes), while the seconds target stays open.
+- Gate 12.G is **still not met** — it hinges on external testers, not on more tests.
+
+## What the next branch must not break
+
+- Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.
+- They are time-boxed by tick counts, not wall clock, so they stay stable on slow machines — keep it that way.
+- `budget:startup` reads the real `dist/`; run it after `npm run build`, and keep the 360 kB ceiling honest
+  (raise it only with a measured reason, in the commit message).
+- A green sweep is not a green gate. The reports must keep saying which half is proven.

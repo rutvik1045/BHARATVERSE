@@ -3,7 +3,7 @@
 For an external tester with the build open. Read this once, then play. The point is to find out
 where the game misleads you — not to be polite about it.
 
-**Setup:** `share/bharatverse-0.12.0-rc1/` served locally, desktop browser, headphones, one window
+**Setup:** `share/bharatverse-0.12.1-rc2/` served locally, desktop browser, headphones, one window
 at 1920×1080 (or your laptop's default). No developer sitting beside you.
 
 | Time | Step                                                                                                                 | What we are testing                                                   |

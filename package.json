@@ -1,7 +1,7 @@
 {
   "name": "bharatverse",
   "private": true,
-  "version": "0.12.0-rc1",
+  "version": "0.12.1-rc2",
   "description": "Bharatverse \u2014 original Indian-inspired open-world action-adventure. Vertical slice build.",
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "art:keyart": "node scripts/captureKeyArt.mjs",
     "gen:credits": "node scripts/genCredits.mjs",
     "perf:report": "node scripts/perfReport.mjs",
+    "budget:startup": "node scripts/startupBudget.mjs",
     "build:share": "npm run build && node scripts/makeShare.mjs"
   },
   "dependencies": {
