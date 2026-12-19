@@ -1,11 +1,11 @@
-# Run guide — `0.12.2-rc3`
+# Run guide — `0.12.3-rc4`
 
 For testers. Ten minutes to a playable build; no account, no installer, no network calls after load.
 
 ## 1. Play the shared build
 
 ```bash
-cd share/bharatverse-0.12.2-rc3
+cd share/bharatverse-0.12.3-rc4
 python3 -m http.server 8080      # or: npx serve .
 ```
 
@@ -58,10 +58,10 @@ npm run build:share    # production build + share folder
 | Touch controls missing        | They only appear on touch-capable devices (coarse pointer). A desktop browser with a touchscreen may need DevTools device mode. |
 | Save refused                  | Dialogue open or hostile within 20 m — the reason is printed on the save screen.                                                |
 | Continue does nothing         | The menu now prints why (damaged save, wrong version). The Load panel has the detail.                                           |
-| Progress lost on reload       | No autosave. Save before you close the tab; the browser will warn if you forget.                                                |
+| Progress lost on reload       | No autosave. Save before you close the tab; the browser warns if you have unsaved progress (a new checkpoint counts).           |
 
 ## 6. Reporting
 
-Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.2-rc3`), zone,
+Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.3-rc4`), zone,
 settings, steps, expected, actual, and the `F3` overlay numbers if it is a performance issue.
 There is no telemetry — nothing is sent anywhere.

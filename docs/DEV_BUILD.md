@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.12.2-rc3` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.12.3-rc4` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -57,7 +57,7 @@ Open the printed URL. The main menu sits over a slow 3D dusk shot of the river g
 - **Credits** — engine, asset-register and authorship note.
 - **Dev zones** (bottom-right, intentionally low-contrast): market, riverfront, combat arena, movement range. These load a zone directly without touching the save.
 
-There is no autosave and no tab close prompt. Quitting to the menu with unsaved progress asks for confirmation; the pause screen states whether slot 1 is stale. Saving is blocked while a dialogue is open or a hostile is within 20 m, and the save screen prints that reason instead of disabling a button with no explanation.
+There is no autosave (§12.4 keeps saves manual), but closing the tab with unsaved progress raises the browser's own prompt. The guard counts checkpoints and treats a run whose slot was deleted as unsaved; it reads the live stores, so it never acts on a snapshot taken at mount. Quitting to the menu with unsaved progress asks for confirmation; the pause screen states whether slot 1 is stale. Saving is blocked while a dialogue is open or a hostile is within 20 m, and the save screen prints that reason instead of disabling a button with no explanation.
 
 ## What is implemented
 

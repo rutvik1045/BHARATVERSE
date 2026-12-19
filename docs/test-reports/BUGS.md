@@ -1,6 +1,6 @@
 # Bug triage — release candidate
 
-**Build:** `0.12.2-rc3` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
+**Build:** `0.12.3-rc4` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
 
 This is a triage of everything the phase reports recorded as incomplete, plus two defects found during the RC pass. It is **not** a claim that the game is bug-free — nobody has played it on hardware yet, and the verification gaps are listed separately at the bottom so they cannot be mistaken for "no bugs".
 
@@ -10,7 +10,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | -------- | ---- | --------- | ----------- |
 | Critical | 0    | 0         | 0           |
 | High     | 0    | 0         | 0           |
-| Medium   | 2    | 2         | 3           |
+| Medium   | 3    | 0         | 4           |
 | Low      | 5    | 1         | 1           |
 
 **Triage decision:** no critical or high defects are known. The gate condition for 12.2 is met _for known defects only_, and the report says which classes of defect could still be hiding (hardware, long-session, audio, touch).
@@ -19,7 +19,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 | ID      | Area    | Symptom                                                                                                                                                                                 | Status        | Closing action                                                                                                                                                             |
 | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BUG-001 | Save    | No autosave: a tab close loses everything since the last manual save                                                                                                                    | **Mitigated** | `beforeunload` guard warns while in-game with unsaved progress or ≥30 s on a fresh run; a real autosave is post-slice (§12.4 keeps manual-only by design)                  |
+| BUG-001 | Save    | No autosave: a tab close loses everything since the last manual save — and the tab-close guard was silent in the two cases that cost the most (a reached checkpoint, a slot deleted mid-run) | **Fixed** | Autosave stays post-slice (§12.4 is manual-only by design); the guard itself now counts checkpoints and treats a run whose slot was deleted as unsaved. 5 end-to-end tests drive the real stores, a real slot write and a real deletion (`unloadGuard.test.ts`, 12 tests); reverting the fix fails 3 of them |
 | BUG-002 | UI      | A failed Continue (damaged save) only reported inside the Load panel, so the menu looked broken                                                                                         | **Fixed**     | `MenuError` renders the store's failure reason as `role="alert"` on the menu; 3 tests                                                                                      |
 | BUG-003 | UI      | The menu eyebrow said "Phase 8 build" two phases later                                                                                                                                  | **Fixed**     | Copy updated to "release candidate"                                                                                                                                        |
 | BUG-004 | Perf    | Zone transition time and first-entry chunk fetch are unmeasured since the Phase-10 split                                                                                                | Open          | Measure with DevTools network throttled to Fast 3G; record in the Phase-12 addendum                                                                                        |
@@ -51,7 +51,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## How to file a new bug
 
-1. Reproduce on the shared build (`share/bharatverse-0.12.2-rc3/`).
+1. Reproduce on the shared build (`share/bharatverse-0.12.3-rc4/`).
 2. Number it `BUG-012` onward — never reuse an ID.
 3. Severity: **Critical** = crash, data loss, or an unplayable state; **High** = a mission cannot be completed or input is lost; **Medium** = the game works but misleads or annoys; **Low** = cosmetic.
 4. Record: build, zone, settings, steps, expected, actual, screenshot or overlay reading.
