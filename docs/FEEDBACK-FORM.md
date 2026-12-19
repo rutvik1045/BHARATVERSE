@@ -3,7 +3,7 @@
 Copy this into a message or a text file and answer honestly. There is no telemetry; this is the
 only thing the project hears back. One page, five questions, no login.
 
-**Build:** `0.12.4-rc5` · **Your device / browser:** ______________________ · **Date:** __________
+**Build:** `0.12.5-rc6` · **Your device / browser:** ______________________ · **Date:** __________
 
 ---
 

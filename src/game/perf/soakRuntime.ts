@@ -192,7 +192,9 @@ export function soakFileName(report: SoakRunReport): string {
 export function downloadSoakReport(target?: Document | null): boolean {
   const report = current;
   if (!report) return false;
-  const doc = target ?? (typeof document === 'undefined' ? null : document);
+  // `null` is an explicit "no document" (tests, non-DOM callers); only
+  // `undefined` means "use the real one".
+  const doc = target === undefined ? (typeof document === 'undefined' ? null : document) : target;
   if (!doc || typeof URL === 'undefined' || typeof Blob === 'undefined') return false;
 
   const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });

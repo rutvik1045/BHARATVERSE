@@ -135,6 +135,27 @@ What is still not proven, and is not claimed anywhere: that any machine holds 30
 under 15% heap growth. That needs Chrome, the game, and a person with half an hour. The harness only makes
 that half hour produce a verdict instead of a glance.
 
+## Follow-up 4 — the transition number is recorded, not guessed (`0.12.5-rc6`, BUG-004)
+
+BUG-004 has been open since Phase 10: splitting the zone payloads out of the entry chunk made "how long
+does entering the market take" a question, and answering it meant DevTools throttling plus a person
+watching a stopwatch. The app knew both ends of the wait the whole time.
+
+- `beginTransition` fires when `beginLoad` starts the loading screen; `markBundlesReady` when both
+  bundles report complete; `markSceneReady` on the first frame the scene renders. One record, three
+  marks, and the two halves are reported separately because they fail for different reasons (network vs
+  chunk parse/physics init).
+- The 3 s §13.6 target is the budget: every record is labelled in-budget or over, and the overlay line
+  reads `last 1.2 s · median 1.6 s · 3 loads · in budget`.
+- The diagnostics JSON (§23.9) carries the records, the per-chunk resource timings the browser measured,
+  the last benchmark and the soak verdict — one button in `F3`, no DevTools.
+
+Honest status: **the number exists, the value does not.** No transition has been timed on real hardware
+with a cold cache, so BUG-004 is *mitigated*, not fixed: the next laptop sitting has to paste the JSON
+into the Phase-12 addendum. What the tests prove is that the timer measures the right span, ignores marks
+that arrive out of order or twice, refuses to call an unfinished transition on time, and bounds its own
+memory at twelve records.
+
 ## What the next branch must not break
 
 - Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.

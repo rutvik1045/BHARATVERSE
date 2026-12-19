@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.12.4-rc5` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.12.5-rc6` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -29,6 +29,12 @@ Tester hand-out for this build: `docs/RUN-GUIDE.md`, `docs/KNOWN-ISSUES.md`,
 In `npm run dev` the footer reads `v0.0.0-dev · build dev`. That is expected: Vite 5 does not
 substitute `define` values for modules it serves in dev, so `src/utils/buildInfo.ts` falls back to
 readable dev values instead of throwing (BUG-014). Release builds print the real version and SHA.
+
+The `F3` overlay also shows **zone load** (last, median, count, and whether any load passed the 3 s
+§13.6 target) and offers **Download diagnostics (JSON)**: build identity, device, quality tier, every
+timed transition with its bundle/scene split, resource timings for the hashed chunks, and the last
+benchmark — plus the soak verdict when one exists. BUG-004 sat open for want of that number; the app
+now records it itself.
 
 Soak harness: open `?soak=1&minutes=30`, play normally, and leave the tab alone. The `F3` overlay
 shows elapsed/target minutes and the live growth rate; when the target is reached the sampler stops,
