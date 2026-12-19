@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.12.7-rc8` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.12.8-rc9` · **Branch base:** `e21f999` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 

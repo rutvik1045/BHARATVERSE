@@ -173,8 +173,38 @@ player could not reach Resume without clicking.
   now renders through its own component and mounts with the panel. The test that fails against the
   first attempt is `moves focus into the settings panel when pause hands over to it`; it passes now.
 
-Still unrun: 120 % UI scale clipping, subtitle sizes at 1080p, contrast over the brightest scene, and any
-session with a screen reader. Those need eyes and a screen, not a jsdom document.
+Still unrun after that branch: 120 % UI scale clipping, subtitle sizes at 1080p, contrast over the brightest
+scene, and any session with a screen reader. Follow-up 6 below took the measurable halves of the first
+three; the screenshots and the screen reader remain.
+
+## Follow-up 6 — contrast and 120 % scale, measured (`0.12.8-rc9`, BUG-016/017/018)
+
+§19.10 asked for three things a GPU screenshot was standing in for: contrast of the HUD over the
+brightest scene, 120 % UI scale, and the palette holding up. The screenshot is still owed, but the
+arithmetic underneath it was never done, and doing it found three defects.
+
+- `themeContrast.test.ts` reads `src/styles/theme.css` — tokens, gradient stops, per-rule colours — and
+  runs WCAG 2.1 ratios on the pairs the file actually paints. Body text on `--bg` and on the panel
+  composite: 15.56 / 15.03:1 (`--ink`), 8.39 / 8.10 (`--ink-dim`), 7.88 (`--brass`), 14.85
+  (`--sandstone-light`), 13.47 (`--ink-dark` on sandstone).
+- It found the primary button failing: `#fff5e6` on the old `#d06145 → #c4553b` gradient was **3.55:1**
+  over the light stop, and its 78 %-alpha sub-label was worse. The fill is now `#a8452f → #9f4029`, the
+  hover step darkens instead of lightening, and the sub-label is 90 %: worst cases **5.47** and **4.74:1**.
+- It also caught the HUD. Zone name, hint and build stamp were painted straight onto the 3D scene; over
+  a white sky that is **1.02:1**. Each now carries a `rgba(20,16,14,0.82)` scrim, and the test composites
+  that scrim over pure white — the worst a scene can do — so legibility no longer depends on the shot.
+  Measured: zone 8.73, hint 4.83, build 5.40, brass level chip 5.15, XP 4.59.
+- `themeScale.test.ts` covers the 120 % option. It asserts the root `font-size` reads `--ui-scale`, that
+  **every** `font-size` in the sheet grows with it, that no fixed-pixel height clips text (allowlist: bars
+  and graphics, which clip a fill and carry none), and that the HUD bar still yields to `42vw`. It found
+  three sizes that ignored the setting — the mission-tracker toggle, map POI labels and the player label
+  on the map — now `calc(px * var(--ui-scale, 1))`.
+
+Proving the tests bite: reverting the gradient fails the contrast case, reverting a `font-size` or adding
+a fixed-height text panel fails the scale cases, and setting the HUD scrim to 12 % fails at 1.02:1.
+
+Still unrun, and now clearly separated from the code half: the 120 % *screenshot* (looking for overlap,
+not legibility), subtitle sizes at 1080p, and any session with assistive technology.
 
 ## What the next branch must not break
 

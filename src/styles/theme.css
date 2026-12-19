@@ -155,14 +155,18 @@ p {
   content: ' — unavailable';
 }
 
+/* §19.10 — this fill used to be #d06145 → #c4553b, which put the #fff5e6 label at
+   3.55:1 over the light stop (AA wants 4.5). Deepened the pair and made the hover
+   step *darker* rather than lighter, so the label and its sub-label clear AA on
+   every stop. src/ui/themeContrast.test.ts now holds that floor. */
 .btn--primary {
-  background: linear-gradient(180deg, #d06145, var(--terracotta));
+  background: linear-gradient(180deg, #a8452f, #9f4029);
   border-color: rgba(237, 227, 207, 0.35);
   color: #fff5e6;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #d96c4f, #cb5b40);
+  background: linear-gradient(180deg, #9f4029, #953d27);
 }
 
 .btn--ghost {
@@ -179,7 +183,8 @@ p {
 }
 
 .btn--primary .btn__sub {
-  color: rgba(255, 245, 230, 0.78);
+  /* 0.9, not 0.78: below that the sub-label fell under 4.5:1 on the new fill. */
+  color: rgba(255, 245, 230, 0.9);
 }
 
 /* ------------------------------------------------------------------- menu */
@@ -484,7 +489,7 @@ kbd {
   padding: 0.25rem 0.5rem;
   border: 1px solid rgba(201, 162, 75, 0.6);
   border-radius: var(--radius);
-  background: rgba(20, 16, 14, 0.7);
+  background: rgba(20, 16, 14, 0.85);
   font-size: 0.78rem;
   color: var(--brass);
   text-align: center;
@@ -528,6 +533,18 @@ kbd {
   text-align: right;
 }
 
+/* §19.10 — these labels sit straight over the 3D scene, so a bright sky could put
+   them under 4.5:1. A local scrim turns "is it legible in the screenshot?" into
+   arithmetic that src/ui/themeContrast.test.ts checks against pure white. */
+.hud__zone,
+.hud__hint,
+.hud__build {
+  display: block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: rgba(20, 16, 14, 0.82);
+}
+
 .hud__zone {
   font-family: var(--font-heading);
   font-size: 1rem;
@@ -538,7 +555,7 @@ kbd {
 .hud__hint {
   margin-top: 0.2rem;
   font-size: 0.72rem;
-  color: rgba(237, 227, 207, 0.58);
+  color: rgba(237, 227, 207, 0.66);
 }
 
 .hud__build {
@@ -549,7 +566,7 @@ kbd {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(237, 227, 207, 0.4);
+  color: rgba(237, 227, 207, 0.72);
 }
 
 /* ------------------------------------------------------------------ pause */
@@ -1097,7 +1114,7 @@ kbd {
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale, 1)); /* §19.10 at 120 % */
   padding: 2px 4px;
   cursor: pointer;
   opacity: 0.75;
@@ -1940,7 +1957,7 @@ kbd {
 .map-screen__poi text {
   fill: #efe3cc;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: calc(17px * var(--ui-scale, 1)); /* §19.10 at 120 % */
   letter-spacing: 0.02em;
 }
 
@@ -1967,7 +1984,7 @@ kbd {
 .map-screen__player-label {
   fill: #9fe3ec;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale, 1)); /* §19.10 at 120 % */
 }
 
 .map-screen__footer {
