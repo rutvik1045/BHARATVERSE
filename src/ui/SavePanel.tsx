@@ -2,6 +2,8 @@
 // confirmation, and the slot's real metadata. Load lives here too so a mistyped
 // session can be rolled back without leaving the pause menu.
 import { useEffect, useState } from 'react';
+import { useModalFocus } from './kit/modalFocus';
+
 
 import { useSaveStore } from '../store/useSaveStore';
 import { useUiStore } from '../store/useUiStore';
@@ -33,9 +35,12 @@ export function SavePanel() {
   }, [refresh]);
 
   const blockReason = saveBlockReason();
+  const panelRef = useModalFocus<HTMLDivElement>();
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Save game">
+    <div
+      ref={panelRef}
+      className="modal" role="dialog" aria-modal="true" aria-label="Save game">
       <section className="panel save-panel">
         <header className="panel__header">
           <div>

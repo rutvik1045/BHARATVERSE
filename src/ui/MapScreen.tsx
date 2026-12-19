@@ -2,6 +2,8 @@
 // same zone prop data as the world (a hand-painted illustration is art-phase
 // work), with fog on undiscovered POIs, zoom, drag-pan and centre-on-player.
 import { useMemo, useRef, useState } from 'react';
+import { useModalFocus } from './kit/modalFocus';
+
 
 import { getContent, zoneById } from '../utils/contentSchema';
 import { useFlagStore } from '../store/useFlagStore';
@@ -62,9 +64,12 @@ export function MapScreen() {
     const centreY = SIZE / 2 + offset.y;
     return `${centreX - size / 2} ${centreY - size / 2} ${size} ${size}`;
   }, [zoom, offset]);
+  const panelRef = useModalFocus<HTMLDivElement>();
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Map">
+    <div
+      ref={panelRef}
+      className="modal" role="dialog" aria-modal="true" aria-label="Map">
       <section className="panel panel--wide map-screen">
         <header className="panel__header">
           <div>

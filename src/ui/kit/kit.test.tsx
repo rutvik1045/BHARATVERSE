@@ -41,7 +41,9 @@ describe('Dialog (§8.12)', () => {
     render(
       <Dialog open title="Quit" message="Progress is lost." confirmLabel="Leave" destructive onConfirm={onConfirm} onCancel={onCancel} />,
     );
-    fireEvent.keyDown(window, { key: 'Escape' });
+    // Real browsers dispatch keys at the focused element; that is what the
+    // focus trap listens for, so the test must do the same.
+    fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' });
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
 
@@ -56,10 +58,10 @@ describe('Dialog (§8.12)', () => {
     const cancel = screen.getByText('Cancel');
     const confirm = screen.getByText('Delete save');
     confirm.focus();
-    fireEvent.keyDown(window, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
     expect(document.activeElement).toBe(cancel);
     cancel.focus();
-    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true });
     expect(document.activeElement).toBe(confirm);
   });
 });

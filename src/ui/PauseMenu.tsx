@@ -1,6 +1,8 @@
 // GDD §8.4 — pause menu. Panel routing lives in `useUiStore` so Esc, J, Tab and M
 // all agree on what is open, and gameplay is frozen exactly once.
 import { useEffect, useState } from 'react';
+import { useModalFocus } from './kit/modalFocus';
+
 
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSaveStore } from '../store/useSaveStore';
@@ -27,9 +29,12 @@ export function PauseMenu() {
   }, [refresh]);
 
   const blockReason = saveBlockReason();
+  const panelRef = useModalFocus<HTMLDivElement>();
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Paused">
+    <div
+      ref={panelRef}
+      className="modal" role="dialog" aria-modal="true" aria-label="Paused">
       <div className="panel panel--narrow pause">
         <p className="eyebrow">Paused</p>
         <h1>Bharatverse</h1>
