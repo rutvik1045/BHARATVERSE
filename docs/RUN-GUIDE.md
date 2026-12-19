@@ -1,11 +1,11 @@
-# Run guide — `0.12.5-rc6`
+# Run guide — `0.12.6-rc7`
 
 For testers. Ten minutes to a playable build; no account, no installer, no network calls after load.
 
 ## 1. Play the shared build
 
 ```bash
-cd share/bharatverse-0.12.5-rc6
+cd share/bharatverse-0.12.6-rc7
 python3 -m http.server 8080      # or: npx serve .
 ```
 
@@ -73,7 +73,9 @@ If you can leave the game running, this is the single most useful test you can d
 
 Even without a soak, `F3` has **Download diagnostics (JSON)**: zone-load times, the chunks the page
 fetched (size and duration), the last benchmark tier, the quality tier and the device. If something
-feels slow, that file plus one sentence is worth more than a screenshot.
+feels slow, that file plus one sentence is worth more than a screenshot. Send it back unchanged — the
+maintainer runs `npm run evidence:ingest` on it and it becomes a row in
+`docs/test-reports/DEVICE-EVIDENCE.md`.
 
 `PASS` means: it ran the full target, JS heap grew ≤15%, the heap went **down** at least once (so the
 browser really collected memory), and median fps stayed ≥27. Heap readings need Chrome or Edge — Firefox
@@ -81,6 +83,6 @@ and Safari hide the API, and the report says `skipped` rather than inventing a n
 
 ## 7. Reporting
 
-Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.5-rc6`), zone,
+Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.6-rc7`), zone,
 settings, steps, expected, actual, and the `F3` overlay numbers if it is a performance issue.
 There is no telemetry — nothing is sent anywhere.

@@ -81,11 +81,13 @@ Startup payload is **336 kB gzip**; the engine + physics chunk (782 kB gzip) sti
 
 ## Recommendation
 
-Hand `share/bharatverse-0.12.0-rc1/` to three testers with `docs/DEMO-SCRIPT.md` and
-`docs/FEEDBACK-FORM.md`, and do one hardware sitting with `?soak=1&minutes=30` (the run now ends in a
-PASS/FAIL JSON instead of an eyeball), the 5 s benchmark twice and an
-M1 run on Android. That single sitting would close 10.G, most of 11.G and criteria 1, 3, 4, 7, 8 and
-10 at once. Until then, gate 12.G stays open and this build is an RC, not a ship.
+Hand `share/bharatverse-0.12.6-rc7/` to three testers with `docs/DEMO-SCRIPT.md` and
+`docs/FEEDBACK-FORM.md`, and do one hardware sitting — `docs/HARDWARE-SESSION.md` is that sitting, step by
+step: cold load, the 5 s benchmark twice, the five zone transitions, `?soak=1&minutes=30` (the run ends in
+a PASS/FAIL JSON instead of an eyeball), three missions by hand, and an M1 run on Android. What comes back
+is recorded by `npm run evidence:ingest`, which appends validated rows to
+`docs/test-reports/DEVICE-EVIDENCE.md`. That single sitting would close 10.G, most of 2.G/5.G/7.G/8.G and
+criteria 1, 3, 4, 6, 7 and 8. Until then, gate 12.G stays open and this build is an RC, not a ship.
 
 ## What a follow-up branch must not break
 

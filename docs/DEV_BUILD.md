@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.12.5-rc6` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.12.6-rc7` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -21,6 +21,9 @@ npm run art:keyart         # capture the in-game key-art set (needs Playwright +
 ```
 
 Verification sweep: `docs/test-reports/VERIFICATION-SWEEP.md` (the §19 soaks that run headlessly).
+Hardware session: `docs/HARDWARE-SESSION.md` (the ordered sitting that closes the remaining gates), and
+`npm run evidence:ingest -- <report.json> [--write]` to turn returned diagnostics/soak JSON into rows in
+`docs/test-reports/DEVICE-EVIDENCE.md`.
 
 Tester hand-out for this build: `docs/RUN-GUIDE.md`, `docs/KNOWN-ISSUES.md`,
 `docs/DEMO-SCRIPT.md`, `docs/FEEDBACK-FORM.md`. Bug triage lives in

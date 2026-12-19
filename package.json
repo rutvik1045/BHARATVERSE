@@ -1,8 +1,8 @@
 {
   "name": "bharatverse",
   "private": true,
-  "version": "0.12.5-rc6",
-  "description": "Bharatverse \u2014 original Indian-inspired open-world action-adventure. Vertical slice build.",
+  "version": "0.12.6-rc7",
+  "description": "Bharatverse — original Indian-inspired open-world action-adventure. Vertical slice build.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -20,6 +20,7 @@
     "gen:credits": "node scripts/genCredits.mjs",
     "perf:report": "node scripts/perfReport.mjs",
     "budget:startup": "node scripts/startupBudget.mjs",
+    "evidence:ingest": "tsx scripts/ingestDiagnostics.mjs",
     "build:share": "npm run build && node scripts/makeShare.mjs"
   },
   "dependencies": {
