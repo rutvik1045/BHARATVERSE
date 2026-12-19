@@ -1,4 +1,4 @@
-# Known issues — `0.12.5-rc6`
+# Known issues — `0.12.6-rc7`
 
 Written for players and testers, not for the repository. Every item here is real and was
 deliberately left in the slice; none of them is a surprise the build hides.

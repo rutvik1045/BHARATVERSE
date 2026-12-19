@@ -1,6 +1,6 @@
 # Bug triage — release candidate
 
-**Build:** `0.12.5-rc6` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
+**Build:** `0.12.6-rc7` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
 
 This is a triage of everything the phase reports recorded as incomplete, plus two defects found during the RC pass. It is **not** a claim that the game is bug-free — nobody has played it on hardware yet, and the verification gaps are listed separately at the bottom so they cannot be mistaken for "no bugs".
 
@@ -53,7 +53,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## How to file a new bug
 
-1. Reproduce on the shared build (`share/bharatverse-0.12.5-rc6/`).
+1. Reproduce on the shared build (`share/bharatverse-0.12.6-rc7/`).
 2. Number it `BUG-012` onward — never reuse an ID.
 3. Severity: **Critical** = crash, data loss, or an unplayable state; **High** = a mission cannot be completed or input is lost; **Medium** = the game works but misleads or annoys; **Low** = cosmetic.
 4. Record: build, zone, settings, steps, expected, actual, screenshot or overlay reading.
