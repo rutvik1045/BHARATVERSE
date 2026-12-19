@@ -939,8 +939,9 @@ gap is a `beforeunload` warning rather than an autosave, and `0.12.7-rc8` makes 
 reached checkpoint and a deleted slot — the two cases where it used to stay silent. Brand assets are palette-only SVGs,
 registered 1:1. `0.12.8-rc9` measures the interface instead of eyeballing it: every text/surface pair in
 `theme.css` is held to WCAG AA by a test (the primary button measured 3.55:1 and was fixed — BUG-016), the
-HUD labels carry their own scrim so a bright sky cannot wash them out (BUG-017), and every font size
-follows the 120 % UI scale (BUG-018). Key art is captured from the real build only — `npm run art:keyart` — never
+HUD labels carry their own scrim so a bright sky cannot wash them out (BUG-017), every font size follows
+the 120 % UI scale (BUG-018), and "subtitle size Large readable at 1080p" is a pixel number — Large was
+18.6 px and is 20.8 px, 25 px at 120 % (BUG-019). Key art is captured from the real build only — `npm run art:keyart` — never
 composited. The gate (§23) stays open until external testers run the demo script; see
 `docs/test-reports/PHASE-12.md`, `docs/KNOWN-ISSUES.md` and `docs/test-reports/BUGS.md`.
 
@@ -1273,7 +1274,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.12.8-rc9 · build a1b2c3                        © 2026   |
+|  v0.12.9-rc10 · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 

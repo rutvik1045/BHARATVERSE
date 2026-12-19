@@ -1,4 +1,4 @@
-# Known issues — `0.12.8-rc9`
+# Known issues — `0.12.9-rc10`
 
 Written for players and testers, not for the repository. Every item here is real and was
 deliberately left in the slice; none of them is a surprise the build hides.
@@ -38,6 +38,9 @@ deliberately left in the slice; none of them is a surprise the build hides.
   `0.12.8-rc9` fixed the primary button (it measured 3.55:1 before) and the three HUD labels that sat
   straight on the scene. What it cannot check is whether anything *overlaps* at 120 % — that needs a
   screen, so see below.
+- **Subtitles** come in S/M/L. Large is 20.8 px at 1080p (25 px at the 120 % UI scale), on a light panel
+  that measures 9.9:1 for dialogue and 4.8:1 for the speaker label. The sizes are enforced by a test;
+  whether they *read* well over a moving scene is still a person's call.
 - **UI scale** goes to 120 % in Settings → Display. Every font size follows it; the HUD bar stops
   growing at 42 % of the window width.
 - **The keyboard stays inside panels.** Opening pause, inventory, map, missions, save or settings moves
@@ -60,7 +63,7 @@ deliberately left in the slice; none of them is a surprise the build hides.
 | Touch         | No mission has been completed with thumbs only; safe areas unverified |
 | Audio         | Nobody has listened to the mix                                        |
 | Installation  | The installed (PWA) app has not been opened on a real phone           |
-| Accessibility | Checked in code and CSS — including measured contrast and a 120 % scale audit — but not with assistive technology, users, or a screenshot at 120 % |
+| Accessibility | Checked in code and CSS — measured contrast, a 120 % scale audit and subtitle pixel sizes — but not with assistive technology, users, or a screenshot at 120 % |
 
 If you hit something broken, use `docs/FEEDBACK-FORM.md` — there is no telemetry, so your notes are
 the only signal the project gets.

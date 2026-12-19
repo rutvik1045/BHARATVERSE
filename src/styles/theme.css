@@ -2125,8 +2125,11 @@ kbd {
   font-size: 0.9rem;
 }
 
+/* §19.10 — "subtitle size Large readable at 1080p". 1.16rem is 18.6 px there,
+   under the 20 px floor src/ui/subtitleLegibility.test.ts now holds; 1.3rem is
+   20.8 px, and 25 px at the 120 % UI scale. */
 .dialogue__panel--text-l .dialogue__text {
-  font-size: 1.16rem;
+  font-size: 1.3rem;
 }
 
 /* ------------------------------------------------------- high contrast ---- */

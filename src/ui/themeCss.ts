@@ -186,9 +186,23 @@ export function stops(value: string): Rgba[] {
     }
   }
   if (end === -1) throw new Error(`unclosed gradient in "${value}"`);
-  return value
-    .slice(start + 'linear-gradient('.length, end)
-    .split(',')
+  // Split on top-level commas only: `rgba(237, 227, 207, 0.98)` has three of its own.
+  const inner = value.slice(start + 'linear-gradient('.length, end);
+  const parts: string[] = [];
+  let nesting = 0;
+  let current = '';
+  for (const char of inner) {
+    if (char === '(') nesting += 1;
+    if (char === ')') nesting -= 1;
+    if (char === ',' && nesting === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current);
+  return parts
     .map((part) => part.trim())
     .filter((part) => !/deg$|^to /.test(part))
     .map((part) => {
