@@ -24,9 +24,10 @@ beforeAll(async () => {
 });
 
 // The content has two kinds of NPC: walkers with waypoints (Naina at the gate,
-// Ketan and his mother at the river) and stationary shopkeepers/guards with none.
-// The soak asserts the right thing for each instead of pretending everyone walks.
-const ZONES = ['Z1_GATE', 'Z3_RIVER'] as const;
+// Kuldeep in the market, Ketan and his mother at the river) and stationary
+// shopkeepers/guards with none. The soak asserts the right thing for each instead
+// of pretending everyone walks.
+const ZONES = ['Z1_GATE', 'Z2_TOWN', 'Z3_RIVER'] as const;
 
 describe('NPC patrol soak (§19.4)', () => {
   it.each(ZONES)(
