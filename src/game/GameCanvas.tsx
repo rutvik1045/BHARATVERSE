@@ -5,6 +5,7 @@ import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from 'three';
 import { useUiStore } from '../store/useUiStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { profileFor, tierFromSettings } from './perf/quality';
+import { backingScale, currentDeviceProfile } from './perf/device';
 import { ensurePhysicsReady } from './physics/ready';
 import { GameScene } from './GameScene';
 
@@ -61,8 +62,10 @@ export function GameCanvas({ zoneId }: Props) {
     useSettingsStore((state) => state.shadows) !== 'off' && profile.shadows !== 'off';
   const antialias = useSettingsStore((state) => state.antialias) && profile.antialias;
 
+  // §15.1 — DPR is capped per device (1.5 handheld / 2 desktop) before the
+  // player's render scale is applied, so a 3× phone does not render at 3×.
   const deviceDpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
-  const dpr = Math.max(0.5, Math.min(deviceDpr, 2) * renderScale);
+  const dpr = backingScale(deviceDpr, renderScale, currentDeviceProfile().dprCap);
 
   return (
     <Canvas

@@ -22,6 +22,16 @@ async function boot(): Promise<void> {
   // Physics is initialised by the game canvas, not at boot, so the menu never
   // pays for the Rapier wasm (§15.1 cold load).
 
+  // §17 11.3 — the installable wrapper. Production only: a service worker in dev
+  // would cache modules Vite is still rewriting.
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+        console.warn('Service worker registration failed; the game still runs.', error);
+      });
+    });
+  }
+
   // No StrictMode: it double-invokes effects, which would create and dispose a
   // second Rapier world and invalidate the scene mount (§13.2).
   root.render(

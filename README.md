@@ -4,7 +4,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — Phase 10 complete (of 12)
+## Status — Phase 11 implemented (of 12), device verification pending
 
 | Phase | Scope | State |
 |---|---|---|
@@ -18,7 +18,8 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 8 — UI shell & save | Main menu with 3D dusk backdrop, pause menu, missions/inventory/map/settings screens, minimap, credits, one-slot save/load with checksummed documents | **Done** (no human UI pass yet) |
 | 9 — Audio & polish | Synthesised audio engine (buses, ducking, footsteps, combat cues, ambience beds, layered music), generated credits, post-FX grade + Aether pulse, accessibility pass | **Done** (no listening test — see report) |
 | 10 — PC tuning | Quality presets that move real knobs, 5 s Auto benchmark, per-material instancing (draw calls = materials), physics/bundle split, heap soak tracker, shareable build | **Done** in code and data; **no fps/GPU reading has been taken** — see report |
-| 11+ | Mobile, release candidate | Not started |
+| 11 — Android / handheld | Touch layout to spec with a floating stick and mirrored option, low tier + DPR 1.5 / render-scale 0.7 caps by device, 700 MB memory ceiling in the overlay, installable PWA (manifest, generated icons, offline shell) | **Implemented, not device-verified** — no phone, no browser, no GPU here; see report and `docs/DEVICE-MATRIX.md` |
+| 12 | Release candidate | Not started |
 
 Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, one-slot save/load that survives a reload, and synthesized sound that reacts to the world: footsteps by surface, weapon and hit cues, zone ambience, layered music and combat tension with dialogue ducking. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
 
@@ -44,6 +45,7 @@ npm run dev        # http://localhost:5173
 ```bash
 npm run perf:report   # per-zone draw calls / triangles / lights vs the §15.1 budget; exits 1 on a breach
 npm run build:share   # production build + share/bharatverse-<version>/ with RUN.txt
+npm run gen:icons     # regenerate the three PWA/app icons from the palette
 ```
 
 - **Presets** (Settings → Display): *Low / Medium / High / Auto*. A preset sets render scale, shadows and
@@ -57,6 +59,9 @@ npm run build:share   # production build + share/bharatverse-<version>/ with RUN
   the scene mounts, behind a "Preparing scene" state. Physics init is lazy and memoised.
 - **Soak**: open the game with `?soak=1`; the `F3` overlay then shows heap growth per minute, sample count
   and a flat/unproven verdict.
+- **Handheld**: detected from the UA or a coarse pointer with touch, the game starts on the *low* preset,
+  caps DPR at 1.5 and render scale at 0.7 (desktop: DPR 2, scale up to 1.0), and reports memory against a
+  700 MB ceiling (PC: 1.6 GB) — §15.1. `npm run gen:icons` regenerates the app icons from the palette.
 
 ## Controls (slice)
 
@@ -78,6 +83,7 @@ npm run build:share   # production build + share/bharatverse-<version>/ with RUN
 | Map | `M` (or pause → Map) |
 | Performance overlay | `F3` |
 | Sound | starts on your first click or key press (browser policy); master/music/SFX/ambience/UI sliders in Settings → Audio |
+| Touch | left stick (floating — it lands under your thumb anywhere in its quadrant), Attack / Jump / Dodge / Block bottom-right, Talk only when something is in reach, pause above the stick; **mirrored** option in Settings → Controls |
 
 Lock-on stays declared-but-hidden in the input map until the lock-on system exists (§18 honesty clause). Inventory, map and missions are live screens; save/load is real and checksummed. Remapping, equipping gear, dropping items and selling are post-slice — the screens say so rather than offering dead buttons.
 
@@ -101,18 +107,22 @@ src/
     interaction/      ranked prompt ladder (§7.9) shared by missions and NPCs
     input/            input map, mutable input state, DOM listeners
     world/            zone renderer, instancing, lighting presets, Aether glow pass
-    perf/             quality profiles, frame benchmark, soak tracker, preset application
+    perf/             quality profiles, frame benchmark, soak tracker, device rules, memory budget
     audio/            cue recipes, mix maths, planner, Web Audio synth, session glue
     assets/           bundle loader, material library
     debug/            dev-overlay stats
-  ui/                 menu (+3D backdrop), loading, HUD + minimap, pause, missions, inventory, map, save, settings, kit/ (dialog, tabs), dev overlay, touch controls
+  ui/                 menu (+3D backdrop), loading, HUD + minimap, pause, missions, inventory, map, save, settings, kit/ (dialog, tabs), dev overlay, touch controls (touch/ = layout maths + hook)
 docs/
   adr/                architecture decision records
   test-reports/       phase reports (10-line format, §16)
   amendments/         proposed design changes (AMD-##)
   ASSET_LICENSES.md   asset register — every file, same commit
 public/assets/tex/    authored placeholder textures (see register)
-scripts/              texture generator, tooling
+public/assets/icons/  generated app icons (PWA wrapper, see register)
+public/manifest.webmanifest, public/sw.js
+                      installable app shell — manifest + cache policy (hash-only caching)
+scripts/              texture/icon generators, perf budget + share tooling
+docs/DEVICE-MATRIX.md device test plan and expected numbers (results: not run)
 ```
 
 ## Honesty rules this build follows
@@ -127,3 +137,4 @@ scripts/              texture generator, tooling
 - There are **no audio files**: every sound is synthesised from code, and the asset register says so. Credits are generated from that register and fail the build if a row and a file disagree.
 - Nobody has listened to the mix. The Phase 9 report verifies ducking and cue wiring mathematically and in tests, and states plainly that no human ear was available.
 - Performance is reported the same way: the Phase 10 report gives draw calls, triangle counts and bundle sizes computed from the content files and the build output, and states plainly that no frame rate was measured — there is no GPU in the build environment.
+- **No phone has run this build.** The Phase 11 report marks fps, memory and a touch-only mission run as unmeasured, and the device matrix keeps every result cell empty rather than guessing.

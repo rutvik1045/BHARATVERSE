@@ -14,6 +14,9 @@
 | TEX_TEAL | `public/assets/tex/tex_teal_512.png` | texture | PNG | 512², 23 KB | CC0-equivalent (project-authored) | generator, seed 67 | small | PLACEHOLDER | 2026-12-13 |
 | TEX_OLIVE | `public/assets/tex/tex_olive_512.png` | texture | PNG | 512², 63 KB | CC0-equivalent (project-authored) | generator, seed 71 | small | PLACEHOLDER | 2026-12-13 |
 | TEX_AETHER | `public/assets/tex/tex_aether_512.png` | texture | PNG | 512², 50 KB | CC0-equivalent (project-authored) | generator, seed 83 | small | PLACEHOLDER | 2026-12-13 |
+| APP_ICON_192 | `public/assets/icons/app-192.png` | icon | PNG | 192², 1.6 KB | CC0-equivalent (project-authored) | `scripts/genIcons.mjs`, palette §10.6 | n/a (UI) | GENERATED | 2026-12-13 |
+| APP_ICON_512 | `public/assets/icons/app-512.png` | icon | PNG | 512², 4.7 KB | CC0-equivalent (project-authored) | `scripts/genIcons.mjs`, palette §10.6 | n/a (UI) | GENERATED | 2026-12-13 |
+| APP_ICON_MASKABLE_512 | `public/assets/icons/maskable-512.png` | icon | PNG | 512², 4.6 KB | CC0-equivalent (project-authored) | `scripts/genIcons.mjs`, maskable safe zone | n/a (UI) | GENERATED | 2026-12-13 |
 | AUD_CUES | — (synthesised at runtime) | audio | Web Audio | — | CC0-equivalent (project-authored) | `src/game/audio/synthBackend.ts` + `audioCues.ts` | n/a | PROCEDURAL | 2026-12-13 |
 | AUD_AMBIENCE | — (synthesised at runtime) | audio | Web Audio | — | CC0-equivalent (project-authored) | `synthBackend.setBed` (river, market, shrine beds) | n/a | PROCEDURAL | 2026-12-13 |
 | AUD_MUSIC | — (synthesised at runtime) | audio | Web Audio | — | CC0-equivalent (project-authored) | `synthBackend.setMusic` (menu, dawn, town, tension) | n/a | PROCEDURAL | 2026-12-13 |
@@ -26,12 +29,13 @@
 | Environment kit (GLB) | Not created. Phase 4. Zones are primitive blockouts from data. |
 | Audio files | None in repo by design: Phase 9 ships runtime synthesis, registered above as PROCEDURAL rows. Any future audio file must add a file row before it lands. |
 | Fonts | None bundled. UI uses system font stacks only; Devanagari/Gujarati OFL fonts are required *before* those localisations (§2.4). |
-| Icons | Referenced by id in `items.json` but no icon files exist yet (inventory UI is Phase 8). |
+| Inventory icons | Referenced by id in `items.json`; no item artwork exists yet (the inventory grid uses type glyphs). Distinct from the **app icons** above, which exist for the installable wrapper. |
 
 ## Verification
 
 ```bash
-npm run gen:textures   # regenerates all eight files deterministically
+npm run gen:textures   # regenerates all eight texture files deterministically
+npm run gen:icons      # regenerates the three app icons (PWA wrapper)
 npm run gen:credits    # parses this register, checks 1:1 against public/assets/, writes credits
 npm run validate:content
 ```

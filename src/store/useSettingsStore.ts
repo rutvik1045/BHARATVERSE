@@ -3,6 +3,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { currentDeviceProfile } from '../game/perf/device';
+
 export type Quality = 'auto' | 'low' | 'medium' | 'high';
 /** Concrete tier (no `auto`). Stored so `auto` has a resolved answer (§8.9). */
 export type QualityTier = 'low' | 'medium' | 'high';
@@ -50,6 +52,8 @@ export interface Settings {
   antialias: boolean;
   /** §8.9 Graphics — light post pass: aether pulse + time-of-day grade. */
   postFx: boolean;
+  /** §8.3 Controls — mirrored touch layout for left-handed play. */
+  mirrorTouch: boolean;
 }
 
 export const SETTINGS_LIMITS = {
@@ -62,10 +66,14 @@ export const SETTINGS_LIMITS = {
 const clamp = (value: number, min: number, max: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
 
+// §15.1 — a handheld starts on its own tier and inside its own render-scale
+// band instead of inheriting the desktop defaults and failing 11.G on day one.
+const DEVICE = currentDeviceProfile();
+
 export const DEFAULT_SETTINGS: Settings = {
   quality: 'auto',
-  autoTier: 'medium',
-  renderScale: 0.9,
+  autoTier: DEVICE.suggestedTier,
+  renderScale: DEVICE.handheld ? DEVICE.renderScaleRange[1] : 0.9,
   shadows: 'low',
   sensitivity: 1.0,
   sensitivityY: 1.0,
@@ -92,13 +100,21 @@ export const DEFAULT_SETTINGS: Settings = {
   cameraAssist: 'low',
   antialias: true,
   postFx: true,
+  mirrorTouch: false,
 };
 
-export function clampSettings(input: Partial<Settings>): Settings {
+export function clampSettings(
+  input: Partial<Settings>,
+  limits: { renderScaleMax?: number } = {},
+): Settings {
   const merged = { ...DEFAULT_SETTINGS, ...input };
+  const renderScaleMax = Math.min(
+    SETTINGS_LIMITS.renderScale[1],
+    limits.renderScaleMax ?? SETTINGS_LIMITS.renderScale[1],
+  );
   return {
     ...merged,
-    renderScale: clamp(merged.renderScale, ...SETTINGS_LIMITS.renderScale),
+    renderScale: clamp(merged.renderScale, SETTINGS_LIMITS.renderScale[0], renderScaleMax),
     sensitivity: clamp(merged.sensitivity, ...SETTINGS_LIMITS.sensitivity),
     sensitivityY: clamp(merged.sensitivityY, ...SETTINGS_LIMITS.sensitivity),
     uiScale: clamp(merged.uiScale, ...SETTINGS_LIMITS.uiScale),
@@ -142,7 +158,14 @@ export const useSettingsStore = create<SettingsStore>()(
   persist(
     (set) => ({
       ...DEFAULT_SETTINGS,
-      set: (key, value) => set((state) => clampSettings({ ...state, [key]: value })),
+      // §15.1 — the render-scale ceiling follows the device: 0.7 on handhelds.
+      set: (key, value) =>
+        set((state) =>
+          clampSettings(
+            { ...state, [key]: value },
+            { renderScaleMax: currentDeviceProfile().renderScaleRange[1] },
+          ),
+        ),
       reset: () => set(DEFAULT_SETTINGS),
     }),
     {

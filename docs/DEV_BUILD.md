@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.10.0-slice` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.11.0-slice` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -15,13 +15,27 @@ npm run dev
 npm run perf:report        # per-zone budgets from content data; non-zero exit on breach
 npm run build              # production build (dist/)
 npm run build:share        # build + share/bharatverse-<version>/ (RUN.txt, manifest, no maps)
+npm run gen:icons          # regenerate the three app icons from the palette (§10.6)
 ```
 
 Open the game with `?soak=1` to make the `F3` overlay report heap growth per minute, sample
 count and a flat/unproven verdict. Settings → Display holds the Low/Medium/High/Auto presets and
 the "Run 5 s benchmark" button; Auto never applies a tier without the confirmation dialog.
 
-The menu bundles React, the shell and `three` (333 kB gzip). Rapier and the scene load as a
+## Install it as an app (handheld)
+
+`npm run build` emits `manifest.webmanifest`, `sw.js` and three icons. Serve `dist/` over HTTPS
+(or `localhost`) and Chrome offers *Install app*; the installed app opens fullscreen, landscape,
+and keeps working offline after the first load because the hashed JS/CSS chunks are cached while
+navigations stay network-first. The service worker is registered in production builds only.
+
+Handhelds are detected from the user agent or a coarse pointer with touch. They start on the *low*
+preset with DPR capped at 1.5 and render scale at 0.7; the display tab says so and the render-scale
+slider stops at 0.7. Settings → Controls has the mirrored (left-handed) touch layout. See
+`docs/DEVICE-MATRIX.md` for what still has to be measured on real hardware — every result there is
+currently empty on purpose.
+
+The menu bundles React, the shell and `three` (336 kB gzip). Rapier and the scene load as a
 separate chunk when the game screen mounts — first entry shows "Preparing scene" while it
 arrives. Do not `await RAPIER.init()` in `main.tsx`; physics init belongs to
 `src/game/physics/ready.ts`. See `docs/test-reports/PHASE-10.md`.
