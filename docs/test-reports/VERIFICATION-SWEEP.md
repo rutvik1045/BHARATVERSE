@@ -66,6 +66,23 @@ Every fuzz uses a fixed seed, so a failure is reproducible from the log alone.
 - §23.1 gains a real regression gate (bytes), while the seconds target stays open.
 - Gate 12.G is **still not met** — it hinges on external testers, not on more tests.
 
+## Follow-up, same day — the market walks now (`0.12.2-rc3`)
+
+Finding 1 above was a content defect, not just a documentation one: the README advertised eight NPCs
+that "idle, walk, observe and bark" while the market had two statues. Fixed:
+
+- **Kuldeep** now walks a ten-point loop around the market square — clear of both stalls' footprints,
+  both houses, the bench and the aether channel by ≥0.3 m at the tightest point — at 1.1 m/s.
+- **Dhanraj** stays behind his stall on purpose: a merchant who leaves his goods is the wrong fix.
+- The patrol soak now runs **three zones** (`Z1_GATE`, `Z2_TOWN`, `Z3_RIVER`) and asserts walker
+  behaviour where waypoints exist and _stationary_ behaviour where they do not.
+- Measured: `Z2_TOWN` holds 20 simulated minutes (36,000 ticks) with no stuck NPC, no teleport
+  (per-tick displacement < 0.9 m), no NaN and no excursion outside the zone; soak cost 7.7 s.
+
+That makes four walkers of eight NPCs — the "living town" claim is now true for the market, not just
+the gate and the riverbank. It is still **not** seen by a human: whether the loop reads as purpose or
+as pacing needs eyes, and that remains on the demo-script checklist.
+
 ## What the next branch must not break
 
 - Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.

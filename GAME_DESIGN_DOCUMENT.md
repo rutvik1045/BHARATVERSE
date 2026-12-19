@@ -1269,7 +1269,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.12.1-rc2 · build a1b2c3                        © 2026   |
+|  v0.12.2-rc3 · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 
