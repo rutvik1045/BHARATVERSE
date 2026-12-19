@@ -1,0 +1,53 @@
+# Known issues — `0.12.0-rc1`
+
+Written for players and testers, not for the repository. Every item here is real and was
+deliberately left in the slice; none of them is a surprise the build hides.
+
+## Before you start
+
+- **No autosave.** Save from the pause menu (or the Save screen). The game warns before you close
+  the tab if you have unsaved progress, but it cannot save for you.
+- **One save slot.** New game overwrites slot 1 after a confirmation.
+- **Desktop-first.** Touch controls work and the build installs as an app, but nothing has been
+  verified on a phone yet (see below).
+- **No installers.** It is a web build: open it in a browser, or install it from Chrome's address bar.
+
+## Things that are missing on purpose
+
+| Missing                        | Why                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| Character art                  | Zones and the player are procedural blockout geometry. The rigged mesh is a later phase. |
+| Voices                         | Dialogue is text with subtitles; all sound is synthesised at runtime.                    |
+| Equipment, selling, item drops | The inventory screens say so instead of offering dead buttons.                           |
+| Key rebinding                  | One binding table exists; the remap screen does not.                                     |
+| Lock-on camera                 | Declared in the input map, hidden from players until it exists.                          |
+| Localisation                   | English only. Devanagari/Gujarati need licensed fonts before they can ship.              |
+| Exit button                    | A web page cannot reliably close itself; the menu says so.                               |
+
+## Behaviour worth knowing
+
+- **Combat is frame-data driven.** A light attack only damages in its active window. Spamming the
+  button queues one swing at a time.
+- **Save is blocked** while a dialogue is open or a hostile is within 20 m. The save screen prints
+  the reason rather than greying out a button with no explanation.
+- **Panels pause the world.** Opening the pause menu stops the simulation; nothing decays while you
+  read missions.
+- **Sprint and block** can be hold or toggle (Settings → Controls).
+- **Quality presets** change real knobs (render scale, shadows, fog, lights, FX). _Auto_ runs a 5 s
+  measurement and asks before applying anything.
+- **Handhelds** start on _Low_, cap DPR at 1.5 and render scale at 0.7.
+- **Mirrored touch layout** is in Settings → Controls for left-handed play.
+
+## Not yet verified (testers: this is where bugs probably are)
+
+| Area          | What has not been checked                                             |
+| ------------- | --------------------------------------------------------------------- |
+| Performance   | No fps, memory or draw-call reading has been taken on real hardware   |
+| Long sessions | The 30-minute soak has not been run                                   |
+| Touch         | No mission has been completed with thumbs only; safe areas unverified |
+| Audio         | Nobody has listened to the mix                                        |
+| Installation  | The installed (PWA) app has not been opened on a real phone           |
+| Accessibility | Checked in code and CSS, not with assistive technology or users       |
+
+If you hit something broken, use `docs/FEEDBACK-FORM.md` — there is no telemetry, so your notes are
+the only signal the project gets.

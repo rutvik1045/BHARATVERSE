@@ -14,6 +14,8 @@
 | TEX_TEAL | `public/assets/tex/tex_teal_512.png` | texture | PNG | 512², 23 KB | CC0-equivalent (project-authored) | generator, seed 67 | small | PLACEHOLDER | 2026-12-13 |
 | TEX_OLIVE | `public/assets/tex/tex_olive_512.png` | texture | PNG | 512², 63 KB | CC0-equivalent (project-authored) | generator, seed 71 | small | PLACEHOLDER | 2026-12-13 |
 | TEX_AETHER | `public/assets/tex/tex_aether_512.png` | texture | PNG | 512², 50 KB | CC0-equivalent (project-authored) | generator, seed 83 | small | PLACEHOLDER | 2026-12-13 |
+| BRAND_MARK | `public/assets/brand/mark.svg` | brand | SVG | 96², vector | CC0-equivalent (project-authored) | hand-authored from palette §10.6 | n/a (UI) | GENERATED | 2026-12-13 |
+| BRAND_LOGO | `public/assets/brand/logo.svg` | brand | SVG | 360×96, vector | CC0-equivalent (project-authored) | hand-authored lock-up, system serif wordmark | n/a (UI) | GENERATED | 2026-12-13 |
 | APP_ICON_192 | `public/assets/icons/app-192.png` | icon | PNG | 192², 1.6 KB | CC0-equivalent (project-authored) | `scripts/genIcons.mjs`, palette §10.6 | n/a (UI) | GENERATED | 2026-12-13 |
 | APP_ICON_512 | `public/assets/icons/app-512.png` | icon | PNG | 512², 4.7 KB | CC0-equivalent (project-authored) | `scripts/genIcons.mjs`, palette §10.6 | n/a (UI) | GENERATED | 2026-12-13 |
 | APP_ICON_MASKABLE_512 | `public/assets/icons/maskable-512.png` | icon | PNG | 512², 4.6 KB | CC0-equivalent (project-authored) | `scripts/genIcons.mjs`, maskable safe zone | n/a (UI) | GENERATED | 2026-12-13 |

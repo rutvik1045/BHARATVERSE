@@ -1,9 +1,28 @@
 {
   "generatedBy": "scripts/genCredits.mjs",
   "source": "docs/ASSET_LICENSES.md",
-  "assetCount": 11,
+  "assetCount": 13,
   "attributionRequired": [],
   "categories": [
+    {
+      "id": "brand",
+      "entries": [
+        {
+          "id": "BRAND_MARK",
+          "path": "public/assets/brand/mark.svg",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "hand-authored from palette §10.6",
+          "status": "GENERATED"
+        },
+        {
+          "id": "BRAND_LOGO",
+          "path": "public/assets/brand/logo.svg",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "hand-authored lock-up, system serif wordmark",
+          "status": "GENERATED"
+        }
+      ]
+    },
     {
       "id": "icon",
       "entries": [

@@ -2383,3 +2383,26 @@ kbd {
 .dev-overlay .is-over-budget {
   color: #e08a6f;
 }
+
+/* ------------------------------------------------- brand (§17 12.3) ------ */
+
+.menu__mark {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.6rem;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+
+/* --------------------------------------------------------- menu errors ---- */
+
+.menu__error {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(196, 85, 59, 0.55);
+  border-radius: 4px;
+  background: rgba(196, 85, 59, 0.14);
+  color: #f0c9b8;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
