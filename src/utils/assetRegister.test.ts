@@ -55,12 +55,14 @@ describe('asset register ↔ files (§11.4)', () => {
   it('registers every shipped file and nothing extra', () => {
     const registered = fileRows.map((row) => row.path).sort();
     expect(files).toEqual(registered);
-    // 8 authored textures + 3 generated app icons (the installable wrapper).
+    // 8 authored textures + 3 generated app icons + 2 hand-authored brand SVGs.
     const textures = fileRows.filter((row) => row.path.includes('/tex/'));
     const icons = fileRows.filter((row) => row.path.includes('/icons/'));
+    const brand = fileRows.filter((row) => row.path.includes('/brand/'));
     expect(textures).toHaveLength(8);
     expect(icons).toHaveLength(3);
-    expect(fileRows).toHaveLength(textures.length + icons.length);
+    expect(brand).toHaveLength(2);
+    expect(fileRows).toHaveLength(textures.length + icons.length + brand.length);
   });
 
   it('keeps every register row identifiable and licensed', () => {

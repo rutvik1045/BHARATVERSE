@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.11.0-slice` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.12.0-rc1` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -16,7 +16,12 @@ npm run perf:report        # per-zone budgets from content data; non-zero exit o
 npm run build              # production build (dist/)
 npm run build:share        # build + share/bharatverse-<version>/ (RUN.txt, manifest, no maps)
 npm run gen:icons          # regenerate the three app icons from the palette (§10.6)
+npm run art:keyart         # capture the in-game key-art set (needs Playwright + a GPU; not run here)
 ```
+
+Tester hand-out for this build: `docs/RUN-GUIDE.md`, `docs/KNOWN-ISSUES.md`,
+`docs/DEMO-SCRIPT.md`, `docs/FEEDBACK-FORM.md`. Bug triage lives in
+`docs/test-reports/BUGS.md`.
 
 Open the game with `?soak=1` to make the `F3` overlay report heap growth per minute, sample
 count and a flat/unproven verdict. Settings → Display holds the Low/Medium/High/Auto presets and

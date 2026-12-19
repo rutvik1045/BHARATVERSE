@@ -4,7 +4,7 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 
 > GDD: [`GAME_DESIGN_DOCUMENT.md`](./GAME_DESIGN_DOCUMENT.md) (v2.0) is the source of truth. Section IDs are stable; code comments cite them.
 
-## Status — Phase 11 implemented (of 12), device verification pending
+## Status — release candidate `0.12.0-rc1` (phase 12 of 12), external testers pending
 
 | Phase | Scope | State |
 |---|---|---|
@@ -19,9 +19,15 @@ An original Indian-inspired open-world action-adventure set in **Avaranya** — 
 | 9 — Audio & polish | Synthesised audio engine (buses, ducking, footsteps, combat cues, ambience beds, layered music), generated credits, post-FX grade + Aether pulse, accessibility pass | **Done** (no listening test — see report) |
 | 10 — PC tuning | Quality presets that move real knobs, 5 s Auto benchmark, per-material instancing (draw calls = materials), physics/bundle split, heap soak tracker, shareable build | **Done** in code and data; **no fps/GPU reading has been taken** — see report |
 | 11 — Android / handheld | Touch layout to spec with a floating stick and mirrored option, low tier + DPR 1.5 / render-scale 0.7 caps by device, 700 MB memory ceiling in the overlay, installable PWA (manifest, generated icons, offline shell) | **Implemented, not device-verified** — no phone, no browser, no GPU here; see report and `docs/DEVICE-MATRIX.md` |
-| 12 | Release candidate | Not started |
+| 12 — Release candidate | Full §19 regression re-run, bug triage (0 critical / 0 high), brand mark + lock-up, run guide, known issues, 20-minute demo script, 5-question feedback form, RC build folder | **Candidate built; gate open** — no external tester has the build, and key art needs a GPU to capture. See `docs/test-reports/PHASE-12.md` |
 
 Current build: third-person blockout exploration across five zones (river gate, market, riverfront, movement test range, combat arena) with a working combat loop, a living town, a playable three-mission storyline and a complete UI shell — main menu over a live dusk backdrop, pause → missions/inventory/map/settings, a minimap, one-slot save/load that survives a reload, and synthesized sound that reacts to the world: footsteps by surface, weapon and hit cues, zone ambience, layered music and combat tension with dialogue ducking. Eight NPCs across three zones idle, walk, observe and bark; twelve dialogue trees carry flag-gated options and mission givers change what they say as flags land. Enemies patrol, see, hear, shout for allies and hold a guard. Missions run start-to-finish: M1 *The Sealed Letter* at the gate, M2 *Secrets of the Market* at dusk, M3 *The Sunken Charm* across the broken pier, with an objective tracker, rewards paid exactly once, checkpoints and a game-over restart. Nothing is faked: unimplemented systems are absent from the UI, and disabled buttons state why.
+
+## Try it
+
+- **Play:** `docs/RUN-GUIDE.md` (serve `share/bharatverse-0.12.0-rc1/`, or `npm run dev`)
+- **Known issues:** `docs/KNOWN-ISSUES.md` · **Tester script:** `docs/DEMO-SCRIPT.md` · **Feedback:** `docs/FEEDBACK-FORM.md`
+- **What is verified vs. not:** `docs/test-reports/` — one honest report per phase
 
 ## Run it
 
@@ -122,7 +128,11 @@ public/assets/icons/  generated app icons (PWA wrapper, see register)
 public/manifest.webmanifest, public/sw.js
                       installable app shell — manifest + cache policy (hash-only caching)
 scripts/              texture/icon generators, perf budget + share tooling
+public/assets/brand/ hand-authored mark + wordmark lock-up (SVG, palette-only)
+docs/RUN-GUIDE.md, KNOWN-ISSUES.md, DEMO-SCRIPT.md, FEEDBACK-FORM.md
+                      release-candidate hand-out kit
 docs/DEVICE-MATRIX.md device test plan and expected numbers (results: not run)
+docs/test-reports/    one report per phase, including what is *not* verified
 ```
 
 ## Honesty rules this build follows
@@ -138,3 +148,4 @@ docs/DEVICE-MATRIX.md device test plan and expected numbers (results: not run)
 - Nobody has listened to the mix. The Phase 9 report verifies ducking and cue wiring mathematically and in tests, and states plainly that no human ear was available.
 - Performance is reported the same way: the Phase 10 report gives draw calls, triangle counts and bundle sizes computed from the content files and the build output, and states plainly that no frame rate was measured — there is no GPU in the build environment.
 - **No phone has run this build.** The Phase 11 report marks fps, memory and a touch-only mission run as unmeasured, and the device matrix keeps every result cell empty rather than guessing.
+- **No external tester has played it.** The RC gate is open for exactly that reason, and the key-art set is missing rather than mocked up — screenshots must come from the real build (`npm run art:keyart`).

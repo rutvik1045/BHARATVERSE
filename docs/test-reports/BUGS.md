@@ -1,0 +1,57 @@
+# Bug triage — release candidate
+
+**Build:** `0.12.0-rc1` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
+
+This is a triage of everything the phase reports recorded as incomplete, plus two defects found during the RC pass. It is **not** a claim that the game is bug-free — nobody has played it on hardware yet, and the verification gaps are listed separately at the bottom so they cannot be mistaken for "no bugs".
+
+## Summary
+
+| Severity | Open | Mitigated | Fixed in RC |
+| -------- | ---- | --------- | ----------- |
+| Critical | 0    | 0         | 0           |
+| High     | 0    | 0         | 0           |
+| Medium   | 6    | 1         | 2           |
+| Low      | 5    | 1         | 1           |
+
+**Triage decision:** no critical or high defects are known. The gate condition for 12.2 is met _for known defects only_, and the report says which classes of defect could still be hiding (hardware, long-session, audio, touch).
+
+## Mediums
+
+| ID      | Area  | Symptom                                                                                         | Status        | Closing action                                                                                                                                            |
+| ------- | ----- | ----------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BUG-001 | Save  | No autosave: a tab close loses everything since the last manual save                            | **Mitigated** | `beforeunload` guard warns while in-game with unsaved progress or ≥30 s on a fresh run; a real autosave is post-slice (§12.4 keeps manual-only by design) |
+| BUG-002 | UI    | A failed Continue (damaged save) only reported inside the Load panel, so the menu looked broken | **Fixed**     | `MenuError` renders the store's failure reason as `role="alert"` on the menu; 3 tests                                                                     |
+| BUG-003 | UI    | The menu eyebrow said "Phase 8 build" two phases later                                          | **Fixed**     | Copy updated to "release candidate"                                                                                                                       |
+| BUG-004 | Perf  | Zone transition time and first-entry chunk fetch are unmeasured since the Phase-10 split        | Open          | Measure with DevTools network throttled to Fast 3G; record in the Phase-12 addendum                                                                       |
+| BUG-005 | Audio | No listening test has ever been done; mix balance is unverified                                 | Open          | One 20-minute listen with the demo script, notes into the feedback form                                                                                   |
+| BUG-006 | Touch | No mission has been completed with thumbs only                                                  | Open          | One M1 run on a real device; `docs/DEVICE-MATRIX.md` row 1                                                                                                |
+
+## Lows
+
+| ID      | Area     | Symptom                                                                                                      | Status                            |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| BUG-007 | Art      | Item icons referenced by id but no artwork — inventory uses type glyphs                                      | Open (documented in the register) |
+| BUG-008 | Art      | Zone props are primitive blockouts; the "kit" is data, not modelled meshes                                   | Open (by plan, Phase 3 deferred)  |
+| BUG-009 | Audio    | No voices; dialogue is text with subtitles                                                                   | Open (by plan)                    |
+| BUG-010 | UI       | Footstep surface sampling at 4 Hz can use the previous surface for ≤250 ms after a Stone→Dirt boundary       | Open (documented)                 |
+| BUG-011 | Settings | `resolveQuality()` still returns `'medium'` for `auto` for back-compat; new code must use `tierFromSettings` | **Mitigated**                     | JSDoc says so; the helper is only used by the save-round-trip path now |
+
+## Verification gaps (not bugs, but they hide bugs)
+
+| Gap                                                | Why it exists                                        | What would expose defects                              |
+| -------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
+| No fps / draw-call / heap reading on real hardware | No GPU or browser in the build environment           | One sitting with the overlay on the dev laptop + phone |
+| 30-minute soak never run                           | Same                                                 | `?soak=1` for 30 minutes per zone                      |
+| Benchmark tier stability unknown                   | Same                                                 | Run the 5 s benchmark twice per device                 |
+| No touch-only mission run                          | No device                                            | `docs/DEVICE-MATRIX.md` row 1 procedure                |
+| No external tester has seen the game               | Nobody else has the build yet                        | 3–5 testers with `docs/DEMO-SCRIPT.md`                 |
+| Key-art screenshots missing                        | `scripts/captureKeyArt.mjs` needs Playwright + a GPU | Run the script on a GPU machine                        |
+| Android/iOS thermal behaviour unknown              | No device                                            | 10-minute play, record honestly                        |
+
+## How to file a new bug
+
+1. Reproduce on the shared build (`share/bharatverse-0.12.0-rc1/`).
+2. Number it `BUG-012` onward — never reuse an ID.
+3. Severity: **Critical** = crash, data loss, or an unplayable state; **High** = a mission cannot be completed or input is lost; **Medium** = the game works but misleads or annoys; **Low** = cosmetic.
+4. Record: build, zone, settings, steps, expected, actual, screenshot or overlay reading.
+5. Add the row here and, if it changes what a player can do, to `docs/KNOWN-ISSUES.md`.

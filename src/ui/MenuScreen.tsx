@@ -9,6 +9,7 @@ import { useSaveStore } from '../store/useSaveStore';
 import { DISPLAY_BINDINGS } from '../game/input/inputMap';
 import { startNewGame } from '../game/newGame';
 import { MenuBackdrop } from './MenuBackdrop';
+import { MenuError } from './MenuError';
 import { SettingsPanel } from './SettingsPanel';
 import { LoadPanel } from './LoadPanel';
 import { Dialog } from './kit/Dialog';
@@ -23,6 +24,8 @@ export function MenuScreen() {
   const savedAt = useSaveStore((state) => state.savedAt);
   const refresh = useSaveStore((state) => state.refresh);
   const load = useSaveStore((state) => state.load);
+  const status = useSaveStore((state) => state.status);
+  const message = useSaveStore((state) => state.message);
   const zones = getContent().zones;
   const zoneLabel = (id: string) => zones.find((z) => z.id === id)?.name ?? id;
 
@@ -48,7 +51,15 @@ export function MenuScreen() {
 
       <div className="menu__content">
         <header className="menu__header">
-          <p className="eyebrow">Project · vertical slice · Phase 8 build</p>
+          <img
+            className="menu__mark"
+            src="/assets/brand/mark.svg"
+            alt=""
+            aria-hidden="true"
+            width={64}
+            height={64}
+          />
+          <p className="eyebrow">Project · vertical slice · release candidate</p>
           <h1>BHARATVERSE</h1>
           <p className="lede">Avaranya. The old stone still hums, and nobody alive remembers why.</p>
         </header>
@@ -85,6 +96,7 @@ export function MenuScreen() {
             <button type="button" className="btn" onClick={() => setView('credits')}>
               Credits
             </button>
+            <MenuError status={status} message={message} />
             <p className="menu__exit-note">
               Exit is omitted: a web page cannot reliably close itself (§8.2). Close the tab to
               leave.

@@ -931,6 +931,15 @@ gap floor, a floating stick per §9.2, and a mirrored layout option. The install
 whose licence must be checked at adoption. Unmeasured device claims stay PLACEHOLDER —
 `docs/DEVICE-MATRIX.md` is the form to fill in, not evidence.
 
+### 15.2c Phase 12 release candidate
+
+`0.12.0-rc1` re-runs the automated half of §19 and records the human half as open. Two defects found
+in the RC pass are fixed (menu-level save-failure reporting, stale build caption) and the tab-close
+gap is now a `beforeunload` warning rather than an autosave. Brand assets are palette-only SVGs,
+registered 1:1. Key art is captured from the real build only — `npm run art:keyart` — never
+composited. The gate (§23) stays open until external testers run the demo script; see
+`docs/test-reports/PHASE-12.md`, `docs/KNOWN-ISSUES.md` and `docs/test-reports/BUGS.md`.
+
 ### 15.3 Memory & stability rules
 
 No per-frame allocations in the game loop (preallocated vectors; pooled hit FX; pooled damage numbers); event listeners tracked and disposed in one place per module (listener leak test — §19.8); R3F frameloop `demand` when paused; textures disposed on zone unload (dispose test); JS heap ceiling graphed in dev overlay over 10-minute soak.
@@ -1260,7 +1269,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.11.0-slice · build a1b2c3                        © 2026   |
+|  v0.12.0-rc1 · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 

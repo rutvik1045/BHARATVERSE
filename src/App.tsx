@@ -12,6 +12,7 @@ import { useSettingsStore } from './store/useSettingsStore';
 import { useTimeStore } from './store/useTimeStore';
 import { profileFor, tierFromSettings } from './game/perf/quality';
 import { setFxCapScale } from './game/combat/fx';
+import { installUnloadGuard } from './game/save/unloadGuard';
 import { soakEnabled, startSoak, stopSoak } from './game/perf/soakRuntime';
 import { useUiStore } from './store/useUiStore';
 import { useCombatStore } from './game/combat/combatStore';
@@ -47,6 +48,10 @@ export function App() {
   const timeOfDay = useTimeStore((state) => state.timeOfDay);
   const tier = useSettingsStore(tierFromSettings);
   const profile = profileFor(tier);
+
+  // §8.4 / §12.1 — closing the tab mid-run discards everything since the last
+  // save, so the browser is asked to confirm while there is progress to lose.
+  useEffect(() => installUnloadGuard(), []);
 
   // §19.8 soak mode: `?soak=1` samples the heap every 10 s for the overlay.
   useEffect(() => {
