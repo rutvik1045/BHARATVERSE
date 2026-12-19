@@ -2,6 +2,8 @@
 // grid with quantity badges, a detail sheet. Equip/use/drop say why they are
 // unavailable instead of pretending (the gear system is post-slice).
 import { useMemo, useState } from 'react';
+import { useModalFocus } from './kit/modalFocus';
+
 
 import { getContent } from '../utils/contentSchema';
 import { useInventoryStore } from '../store/useInventoryStore';
@@ -37,9 +39,12 @@ export function InventoryScreen() {
 
   const categoryCount = (category: string) =>
     owned.filter((item) => item.category === category).length;
+  const panelRef = useModalFocus<HTMLDivElement>();
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Inventory">
+    <div
+      ref={panelRef}
+      className="modal" role="dialog" aria-modal="true" aria-label="Inventory">
       <section className="panel panel--wide inventory">
         <header className="panel__header">
           <div>

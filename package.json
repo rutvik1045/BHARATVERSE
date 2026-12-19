@@ -1,7 +1,7 @@
 {
   "name": "bharatverse",
   "private": true,
-  "version": "0.12.6-rc7",
+  "version": "0.12.7-rc8",
   "description": "Bharatverse — original Indian-inspired open-world action-adventure. Vertical slice build.",
   "type": "module",
   "scripts": {

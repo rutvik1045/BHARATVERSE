@@ -935,7 +935,7 @@ whose licence must be checked at adoption. Unmeasured device claims stay PLACEHO
 
 `0.12.0-rc1` re-runs the automated half of §19 and records the human half as open. Two defects found
 in the RC pass are fixed (menu-level save-failure reporting, stale build caption) and the tab-close
-gap is a `beforeunload` warning rather than an autosave, and `0.12.6-rc7` makes that warning count a
+gap is a `beforeunload` warning rather than an autosave, and `0.12.7-rc8` makes that warning count a
 reached checkpoint and a deleted slot — the two cases where it used to stay silent. Brand assets are palette-only SVGs,
 registered 1:1. Key art is captured from the real build only — `npm run art:keyart` — never
 composited. The gate (§23) stays open until external testers run the demo script; see
@@ -1270,7 +1270,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.12.6-rc7 · build a1b2c3                        © 2026   |
+|  v0.12.7-rc8 · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 

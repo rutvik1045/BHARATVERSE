@@ -1,6 +1,8 @@
 // GDD §8.5 — missions screen. Real runtime state: active objectives, rewards,
 // location and one tracked mission. Reviewing a mission can never abandon it.
 import { useState } from 'react';
+import { useModalFocus } from './kit/modalFocus';
+
 
 import { getContent } from '../utils/contentSchema';
 import { useMissionStore } from '../store/useMissionStore';
@@ -40,8 +42,12 @@ export function MissionsScreen() {
     completed: content.missions.filter((mission) => runtime.stateOf(mission.id) === 'complete').length,
   };
 
+  const panelRef = useModalFocus<HTMLDivElement>();
+
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Missions">
+    <div
+      ref={panelRef}
+      className="modal" role="dialog" aria-modal="true" aria-label="Missions">
       <section className="panel panel--wide missions">
         <header className="panel__header">
           <div>

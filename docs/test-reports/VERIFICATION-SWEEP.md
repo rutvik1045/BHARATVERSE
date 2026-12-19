@@ -156,6 +156,26 @@ into the Phase-12 addendum. What the tests prove is that the timer measures the 
 that arrive out of order or twice, refuses to call an unfinished transition on time, and bounds its own
 memory at twelve records.
 
+## Follow-up 5 — the keyboard can reach every button (`0.12.7-rc8`, BUG-015)
+
+§19.10 opens with "keyboard-only full menu run". The suite had never done one, and doing it found the
+panel problem: every modal declares `role="dialog" aria-modal="true"`, and none of them moved focus.
+Opening pause left the keyboard on the game canvas, so Tab walked the world behind the panel — a keyboard
+player could not reach Resume without clicking.
+
+- One `useModalFocus` hook now serves all seven panels (pause, inventory, map, missions, save, settings,
+  game over) and the confirmation dialog, because §21 forbids six copies of the same behaviour. Focus
+  enters on open, Tab/Shift+Tab wrap inside, and focus returns to whatever opened the panel.
+- Nested panels are a stack: a confirm dialog over the pause menu takes the trap, and the pause menu gets
+  it back when the dialog closes.
+- Writing the wiring test caught a second, subtler defect in my own first fix: `GamePanels` is mounted for
+  the whole session, so a focus effect keyed only to mount never fires for a panel opened later. Settings
+  now renders through its own component and mounts with the panel. The test that fails against the
+  first attempt is `moves focus into the settings panel when pause hands over to it`; it passes now.
+
+Still unrun: 120 % UI scale clipping, subtitle sizes at 1080p, contrast over the brightest scene, and any
+session with a screen reader. Those need eyes and a screen, not a jsdom document.
+
 ## What the next branch must not break
 
 - Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.

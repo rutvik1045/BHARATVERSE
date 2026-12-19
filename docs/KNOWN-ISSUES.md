@@ -1,4 +1,4 @@
-# Known issues — `0.12.6-rc7`
+# Known issues — `0.12.7-rc8`
 
 Written for players and testers, not for the repository. Every item here is real and was
 deliberately left in the slice; none of them is a surprise the build hides.
@@ -33,6 +33,9 @@ deliberately left in the slice; none of them is a surprise the build hides.
   button queues one swing at a time.
 - **Save is blocked** while a dialogue is open or a hostile is within 20 m. The save screen prints
   the reason rather than greying out a button with no explanation.
+- **The keyboard stays inside panels.** Opening pause, inventory, map, missions, save or settings moves
+  focus into that panel; Tab and Shift+Tab cycle within it, Esc closes one level, and focus goes back to
+  where you were. Before `0.12.7-rc8` it did not, and a keyboard-only player could not reach the buttons.
 - **Panels pause the world.** Opening the pause menu stops the simulation; nothing decays while you
   read missions.
 - **Sprint and block** can be hold or toggle (Settings → Controls).

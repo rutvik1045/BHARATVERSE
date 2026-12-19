@@ -1,6 +1,6 @@
 # Bug triage — release candidate
 
-**Build:** `0.12.6-rc7` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
+**Build:** `0.12.7-rc8` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
 
 This is a triage of everything the phase reports recorded as incomplete, plus two defects found during the RC pass. It is **not** a claim that the game is bug-free — nobody has played it on hardware yet, and the verification gaps are listed separately at the bottom so they cannot be mistaken for "no bugs".
 
@@ -11,7 +11,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | Critical | 0    | 0         | 0           |
 | High     | 0    | 0         | 0           |
 | Medium   | 2    | 1         | 4           |
-| Low      | 4    | 1         | 2           |
+| Low      | 4    | 1         | 3           |
 
 **Triage decision:** no critical or high defects are known. The gate condition for 12.2 is met _for known defects only_, and the report says which classes of defect could still be hiding (hardware, long-session, audio, touch).
 
@@ -38,6 +38,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | BUG-011 | Settings | `resolveQuality()` still returns `'medium'` for `auto` for back-compat; new code must use `tierFromSettings` | **Mitigated**                     | JSDoc says so; the helper is only used by the save-round-trip path now |
 | BUG-013 | UI       | The menu footer printed a hard-coded `v0.8.0-slice` — five releases stale | **Fixed** | Version comes from `package.json` through a `__APP_VERSION__` define, so the footer and the soak report cannot drift again |
 | BUG-014 | UI       | The menu footer read injected build globals directly; **Vite 5 skips `define` for dev-served modules**, so `npm run dev` would throw a ReferenceError the moment the menu rendered (production was fine) | **Fixed** | `src/utils/buildInfo.ts` is the only module allowed to touch the injected names and resolves them with `typeof`; a test reads the whole `src/` tree and fails if anything else names them |
+| BUG-015 | UI       | Modal panels declared `aria-modal` but never took keyboard focus or trapped Tab — opening the pause menu left the keyboard on the game canvas, and the settings panel (rendered inside a permanently mounted switch) could never take focus at all | **Fixed** | One `useModalFocus` hook for all seven panels; focus enters on open, Tab/Shift+Tab wrap inside, innermost panel wins when dialogs nest, focus returns to the opener on close. 7 hook tests + 7 wiring tests |
 
 ## Verification gaps (not bugs, but they hide bugs)
 
@@ -53,7 +54,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## How to file a new bug
 
-1. Reproduce on the shared build (`share/bharatverse-0.12.6-rc7/`).
+1. Reproduce on the shared build (`share/bharatverse-0.12.7-rc8/`).
 2. Number it `BUG-012` onward — never reuse an ID.
 3. Severity: **Critical** = crash, data loss, or an unplayable state; **High** = a mission cannot be completed or input is lost; **Medium** = the game works but misleads or annoys; **Low** = cosmetic.
 4. Record: build, zone, settings, steps, expected, actual, screenshot or overlay reading.

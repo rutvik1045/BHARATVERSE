@@ -4,13 +4,18 @@ import { restartCombat } from '../game/combat/combatSession';
 import { useCombatStore } from '../game/combat/combatStore';
 import { useUiStore } from '../store/useUiStore';
 
+import { useModalFocus } from './kit/modalFocus';
+
 export function GameOverOverlay() {
   const kills = useCombatStore((state) => state.killCount);
   const setGameOver = useCombatStore((state) => state.setGameOver);
   const setScreen = useUiStore((state) => state.setScreen);
+  const panelRef = useModalFocus<HTMLDivElement>();
 
   return (
-    <div className="modal game-over" role="dialog" aria-modal="true" aria-label="Game over">
+    <div
+      ref={panelRef}
+      className="modal game-over" role="dialog" aria-modal="true" aria-label="Game over">
       <div className="panel panel--narrow">
         <p className="eyebrow">Checkpoint</p>
         <h1>You fell</h1>
