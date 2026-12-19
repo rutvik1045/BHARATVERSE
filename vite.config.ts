@@ -1,7 +1,20 @@
 import { execSync } from 'node:child_process';
 
+import { readFileSync } from 'node:fs';
+
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+
+function appVersion(): string {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+      version?: string;
+    };
+    return pkg.version ?? '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
 
 function shortSha(): string {
   try {
@@ -17,7 +30,11 @@ function shortSha(): string {
 export default defineConfig({
   plugins: [react()],
   // §8.2: the menu footer shows the real build hash, not a hard-coded string.
-  define: { __BUILD_SHA__: JSON.stringify(shortSha()) },
+  define: {
+    __BUILD_SHA__: JSON.stringify(shortSha()),
+    // One source of truth for the version the UI and the soak report print.
+    __APP_VERSION__: JSON.stringify(appVersion()),
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,

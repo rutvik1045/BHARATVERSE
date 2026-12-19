@@ -109,6 +109,32 @@ What is still true: there is **no autosave**, and §12.4 keeps it that way for t
 warn; a browser prompt is not a save. What changed is that the warning now appears where silence cost the
 player a checkpoint.
 
+## Follow-up 3 — the 30-minute soak is runnable now (`0.12.4-rc5`)
+
+§19.8 asks for a thirty-minute session per zone with heap growth ≤15%, a non-monotonic heap, stable
+listener counts and p95 frame time inside the tier. The old `?soak=1` sampled the heap for an overlay line
+and stopped there: no duration, no verdict, nothing a tester could send back. A number on a screen is not
+evidence; a file with a PASS in it is.
+
+What is now proven headlessly:
+
+- `soakVerdict.judgeSoak` — duration, ≤15% growth, at least one real collection (a monotonic rise under the
+  cap still fails), median fps ≥27 or an explicit `skip` when the browser hides the heap API. 9 tests.
+- The harness wiring — query parsing and clamping, the 10 s sampler on faked time, self-stop at target,
+  verdict on stop, report shape, file name, and the fact that a session stopped early reports
+  `incomplete`. 9 more tests across two files.
+- `SoakTracker` keeps its **true first sample** after the ring buffer shifts, so a 181-point session is not
+  judged from its second point.
+
+Smoke-testing the harness in a dev server turned up one more real defect: the menu footer read
+`__APP_VERSION__`/`__BUILD_SHA__` directly, and Vite 5 skips the `define` step for modules it serves in
+dev, so `npm run dev` would have thrown a ReferenceError when the menu rendered (BUG-014, fixed — build
+identity now resolves safely in one module, and a test forbids any other file from naming the globals).
+
+What is still not proven, and is not claimed anywhere: that any machine holds 30 minutes of this build
+under 15% heap growth. That needs Chrome, the game, and a person with half an hour. The harness only makes
+that half hour produce a verdict instead of a glance.
+
 ## What the next branch must not break
 
 - Soak tests are deterministic by seed; do not replace the PRNG with `Math.random`.

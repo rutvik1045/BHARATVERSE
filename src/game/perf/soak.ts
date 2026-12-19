@@ -19,15 +19,33 @@ export interface SoakSummary {
 
 export class SoakTracker {
   private samples: HeapSample[] = [];
+  /**
+   * The very first sample, kept even after the ring buffer drops it. A 30-minute
+   * session at one sample per 10 s is 181 points, so the ring shifts — and a
+   * growth figure measured from the *second* point is not the growth §19.8 asks
+   * about.
+   */
+  private first: HeapSample | null = null;
 
-  constructor(readonly maxSamples = 180) {}
+  constructor(readonly maxSamples = 200) {}
 
   add(atSec: number, heapMb: number): void {
     if (!Number.isFinite(atSec) || !Number.isFinite(heapMb) || heapMb <= 0) return;
-    const last = this.samples[this.samples.length - 1];
+    const last = this.samples[this.samples.length - 1] ?? this.first;
     if (last && atSec <= last.atSec) return; // monotonic clock only
+    if (!this.first) this.first = { atSec, heapMb };
     this.samples.push({ atSec, heapMb });
     if (this.samples.length > this.maxSamples) this.samples.shift();
+  }
+
+  /** Oldest sample this tracker ever accepted, whether or not it is still buffered. */
+  baseline(): HeapSample | null {
+    return this.first ? { ...this.first } : null;
+  }
+
+  /** Buffered samples, oldest first — the series the verdict is computed from. */
+  series(): HeapSample[] {
+    return this.samples.map((sample) => ({ ...sample }));
   }
 
   get count(): number {
@@ -47,7 +65,7 @@ export class SoakTracker {
         stable: false,
       };
     }
-    const first = this.samples[0];
+    const first = this.first ?? this.samples[0];
     const last = this.samples[this.samples.length - 1];
     const spanSec = last.atSec - first.atSec;
     const maxMb = Math.max(...this.samples.map((sample) => sample.heapMb));
@@ -65,6 +83,7 @@ export class SoakTracker {
 
   reset(): void {
     this.samples = [];
+    this.first = null;
   }
 }
 

@@ -11,7 +11,13 @@ import { currentCombatDirector } from '../game/combat/combatSession';
 import { vfxStats } from '../game/combat/fx';
 import { currentDeviceProfile } from '../game/perf/device';
 import { formatMemory, memoryReading } from '../game/perf/memory';
-import { soakSummary } from '../game/perf/soakRuntime';
+import {
+  downloadSoakReport,
+  soakProgress,
+  soakReport,
+  soakSummary,
+} from '../game/perf/soakRuntime';
+import { describeVerdict } from '../game/perf/soakVerdict';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUiStore } from '../store/useUiStore';
@@ -40,6 +46,7 @@ interface Reading {
   vfxSparks: number;
   vfxNumbers: number;
   soak: string | null;
+  soakReportReady: boolean;
   memory: string;
   memoryOver: boolean;
 }
@@ -68,6 +75,7 @@ const initial: Reading = {
   vfxSparks: 0,
   vfxNumbers: 0,
   soak: null,
+  soakReportReady: false,
   memory: '— / — MB',
   memoryOver: false,
 };
@@ -85,6 +93,15 @@ export function DevOverlay() {
       const director = currentCombatDirector();
       const vfx = vfxStats();
       const soak = soakSummary();
+      const report = soakReport();
+      const progress = soakProgress();
+      const soakLine = report
+        ? describeVerdict(report.verdict)
+        : progress
+          ? `${progress.minutes}/${progress.targetMin} min${soak ? ` · ${soak.growthMbPerMin >= 0 ? '+' : ''}${soak.growthMbPerMin} MB/min` : ''}`
+          : soak
+            ? `${soak.growthMbPerMin >= 0 ? '+' : ''}${soak.growthMbPerMin} MB/min · ${soak.samples} samples · ${soak.stable ? 'flat' : 'unproven'}`
+            : null;
       const memory = memoryReading({
         heapMb: debugStats.jsHeapMb,
         textureMb: textures.megabytes,
@@ -115,9 +132,8 @@ export function DevOverlay() {
         vfxNumbers: vfx.numbers,
         memory: formatMemory(memory),
         memoryOver: memory.overBudget,
-        soak: soak
-          ? `${soak.growthMbPerMin >= 0 ? '+' : ''}${soak.growthMbPerMin} MB/min · ${soak.samples} samples · ${soak.stable ? 'flat' : 'unproven'}`
-          : null,
+        soak: soakLine,
+        soakReportReady: report !== null,
       });
     }, 250);
     return () => window.clearInterval(id);
@@ -175,12 +191,19 @@ export function DevOverlay() {
           {reading.memory} · {currentDeviceProfile().handheld ? 'handheld' : 'PC'} budget
         </dd>
         <dt>soak</dt>
-        <dd>{reading.soak ?? 'off (?soak=1 to enable)'}</dd>
+        <dd>{reading.soak ?? 'off (?soak=1&minutes=30 to enable)'}</dd>
         <dt>bed / music</dt>
         <dd>
           {reading.bed ?? '—'} / {reading.music ?? '—'}
         </dd>
       </dl>
+      {reading.soakReportReady && (
+        <p className="dev-overlay__note">
+          <button type="button" onClick={() => downloadSoakReport()}>
+            Download soak report (JSON)
+          </button>
+        </p>
+      )}
       <p className="dev-overlay__note">
         Active AI: {reading.enemies} · pooled FX: {reading.vfxSparks} sparks / {reading.vfxNumbers}{' '}
         numbers (capped §15.3).

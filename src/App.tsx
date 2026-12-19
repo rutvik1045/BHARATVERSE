@@ -13,7 +13,7 @@ import { useTimeStore } from './store/useTimeStore';
 import { profileFor, tierFromSettings } from './game/perf/quality';
 import { setFxCapScale } from './game/combat/fx';
 import { installUnloadGuard } from './game/save/unloadGuard';
-import { soakEnabled, startSoak, stopSoak } from './game/perf/soakRuntime';
+import { finishSoak, soakEnabled, startSoak } from './game/perf/soakRuntime';
 import { useUiStore } from './store/useUiStore';
 import { useCombatStore } from './game/combat/combatStore';
 import { BarkToast } from './ui/BarkToast';
@@ -29,8 +29,6 @@ import { QualityBenchmark } from './ui/QualityBenchmark';
 import { MissionBanner } from './ui/MissionBanner';
 import { GamePanels } from './ui/GamePanels';
 import { TouchControls } from './ui/TouchControls';
-
-
 
 export function App() {
   const screen = useUiStore((state) => state.screen);
@@ -53,10 +51,14 @@ export function App() {
   // save, so the browser is asked to confirm while there is progress to lose.
   useEffect(() => installUnloadGuard(), []);
 
-  // §19.8 soak mode: `?soak=1` samples the heap every 10 s for the overlay.
+  // §19.8 soak mode: `?soak=1&minutes=30` records the session and judges it.
+  // Unmounting judges what was recorded rather than discarding it: a partial
+  // session is evidence too, as long as the report says it was partial.
   useEffect(() => {
     if (soakEnabled()) startSoak();
-    return () => stopSoak();
+    return () => {
+      finishSoak();
+    };
   }, []);
 
   // §15.1: the quality tier scales the pooled FX budget too.
@@ -98,9 +100,7 @@ export function App() {
         useAssetStore.getState().complete(stats.count, stats.megabytes);
         if (!cancelled) useUiStore.getState().finishLoad();
       } catch (error) {
-        useAssetStore
-          .getState()
-          .fail(error instanceof Error ? error.message : String(error));
+        useAssetStore.getState().fail(error instanceof Error ? error.message : String(error));
       }
     };
 

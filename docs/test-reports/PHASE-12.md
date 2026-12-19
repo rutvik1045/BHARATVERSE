@@ -42,7 +42,7 @@ Startup payload is **336 kB gzip**; the engine + physics chunk (782 kB gzip) sti
 | 19.5  | M1–M3 start/objective/reward, mid-mission save, failure paths, dusk window, runner hint                    | **Automated**: three scripted mission runs plus mid-mission save/load (Phase 7); unguided human run missing                                                                                                                              |
 | 19.6  | Every screen's buttons, destructive confirmations, 48 px targets, no overlap, dialogue trap, live settings | **Mostly automated**: dialog/tab contracts, destructive confirms, touch-target maths and settings clamping are tested; "no overlap at 4 resolutions" and screen-by-screen button walkthrough are not                                     |
 | 19.7  | 5-slot corruption script, migration, ≤256 KB                                                               | **Automated**: 5 corruption cases, checksum flip, future version, size ceiling (Phase 8 tests)                                                                                                                                           |
-| 19.8  | 30-min soak, listener count, duplicate asset loads, p95 frame time, thermal note                           | **Partly automated**: listener/interval leak tests, loader cache dedupe and the soak _tracker_ pass; the wall-clock soak, p95 frame time and thermal note are unrun                                                                      |
+| 19.8  | 30-min soak, listener count, duplicate asset loads, p95 frame time, thermal note                           | **Partly automated**: listener/interval leak tests, loader cache dedupe, and since `0.12.4-rc5` the soak harness + its verdict rules are tested — the session itself, p95 frame time and thermal note are still unrun                                                                      |
 | 19.9  | Sliders→buses, dialogue duck, crossfade, missing-file fallback                                             | **Automated numerically**; nobody has listened (§19.9's ears are missing)                                                                                                                                                                |
 | 19.10 | Keyboard-only menu, 120 % UI, subtitle sizes, contrast, reduced-motion matrix                              | **Code/CSS-verified** via the phase-9 suite; no assistive-tech session                                                                                                                                                                   |
 
@@ -82,7 +82,8 @@ Startup payload is **336 kB gzip**; the engine + physics chunk (782 kB gzip) sti
 ## Recommendation
 
 Hand `share/bharatverse-0.12.0-rc1/` to three testers with `docs/DEMO-SCRIPT.md` and
-`docs/FEEDBACK-FORM.md`, and do one hardware sitting with `?soak=1`, the 5 s benchmark twice and an
+`docs/FEEDBACK-FORM.md`, and do one hardware sitting with `?soak=1&minutes=30` (the run now ends in a
+PASS/FAIL JSON instead of an eyeball), the 5 s benchmark twice and an
 M1 run on Android. That single sitting would close 10.G, most of 11.G and criteria 1, 3, 4, 7, 8 and
 10 at once. Until then, gate 12.G stays open and this build is an RC, not a ship.
 

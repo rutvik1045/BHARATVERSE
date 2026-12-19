@@ -1,4 +1,4 @@
-# Known issues — `0.12.3-rc4`
+# Known issues — `0.12.4-rc5`
 
 Written for players and testers, not for the repository. Every item here is real and was
 deliberately left in the slice; none of them is a surprise the build hides.
@@ -46,7 +46,7 @@ deliberately left in the slice; none of them is a surprise the build hides.
 | Area          | What has not been checked                                             |
 | ------------- | --------------------------------------------------------------------- |
 | Performance   | No fps, memory or draw-call reading has been taken on real hardware   |
-| Long sessions | The 30-minute soak has not been run                                   |
+| Long sessions | The 30-minute soak has a harness (`?soak=1&minutes=30`) but has not been run |
 | Touch         | No mission has been completed with thumbs only; safe areas unverified |
 | Audio         | Nobody has listened to the mix                                        |
 | Installation  | The installed (PWA) app has not been opened on a real phone           |
