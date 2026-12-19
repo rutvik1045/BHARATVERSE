@@ -215,6 +215,28 @@ describe('soak tracker (§15.3)', () => {
     expect(tracker.count).toBe(10);
   });
 
+  it('keeps the true first sample as its baseline after the ring shifts', () => {
+    // 30 min at 10 s is 181 points; a ring of 20 must not measure growth from
+    // its second point (that is the difference between 15% and 14.2%).
+    const tracker = new SoakTracker(20);
+    for (let t = 0; t <= 1800; t += 10) tracker.add(t, 100 + t * 0.01);
+    expect(tracker.count).toBe(20);
+    expect(tracker.baseline()).toEqual({ atSec: 0, heapMb: 100 });
+    const summary = tracker.summary();
+    expect(summary.firstMb).toBe(100);
+    expect(summary.spanSec).toBe(1800);
+    expect(tracker.series()).toHaveLength(20);
+    expect(tracker.series().at(-1)?.atSec).toBe(1800);
+  });
+
+  it('drops its baseline when reset, so a second session is not judged on the first', () => {
+    const tracker = new SoakTracker();
+    tracker.add(0, 150);
+    tracker.reset();
+    expect(tracker.baseline()).toBeNull();
+    expect(tracker.series()).toEqual([]);
+  });
+
   it('ignores non-monotonic and nonsensical samples', () => {
     const tracker = new SoakTracker();
     tracker.add(10, 100);

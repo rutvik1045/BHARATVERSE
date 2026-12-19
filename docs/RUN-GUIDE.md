@@ -1,11 +1,11 @@
-# Run guide — `0.12.3-rc4`
+# Run guide — `0.12.4-rc5`
 
 For testers. Ten minutes to a playable build; no account, no installer, no network calls after load.
 
 ## 1. Play the shared build
 
 ```bash
-cd share/bharatverse-0.12.3-rc4
+cd share/bharatverse-0.12.4-rc5
 python3 -m http.server 8080      # or: npx serve .
 ```
 
@@ -60,8 +60,23 @@ npm run build:share    # production build + share folder
 | Continue does nothing         | The menu now prints why (damaged save, wrong version). The Load panel has the detail.                                           |
 | Progress lost on reload       | No autosave. Save before you close the tab; the browser warns if you have unsaved progress (a new checkpoint counts).           |
 
-## 6. Reporting
+## 6. The 30-minute soak (optional — needs 30 quiet minutes)
 
-Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.3-rc4`), zone,
+If you can leave the game running, this is the single most useful test you can do for performance.
+
+1. Open the build with `?soak=1&minutes=30` on the end of the URL (e.g. `…/index.html?soak=1&minutes=30`).
+2. Press `F3`. The overlay gains a **soak** line: elapsed/target minutes while it runs, then a verdict.
+3. Play normally for a while — walk the market, start one fight, open the pause menu — then let it sit.
+4. At the target the session stops by itself. The overlay shows **PASS**, **FAIL** or **INCOMPLETE**, and a
+   **Download soak report (JSON)** button appears. Send that file back with the feedback form.
+5. If you stop early, the report says `incomplete` — that is still useful, just say so.
+
+`PASS` means: it ran the full target, JS heap grew ≤15%, the heap went **down** at least once (so the
+browser really collected memory), and median fps stayed ≥27. Heap readings need Chrome or Edge — Firefox
+and Safari hide the API, and the report says `skipped` rather than inventing a number.
+
+## 7. Reporting
+
+Use `docs/FEEDBACK-FORM.md` (5 questions). If you hit a bug, note: build (`0.12.4-rc5`), zone,
 settings, steps, expected, actual, and the `F3` overlay numbers if it is a performance issue.
 There is no telemetry — nothing is sent anywhere.

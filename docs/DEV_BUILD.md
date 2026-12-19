@@ -1,6 +1,6 @@
 # Development build guide
 
-**Build:** `0.12.3-rc4` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
+**Build:** `0.12.4-rc5` · **Branch base:** `3e3d591` (main) · **Date:** 13 Dec 2026 · **GDD:** v2.0
 
 ## Quick start
 
@@ -26,8 +26,17 @@ Tester hand-out for this build: `docs/RUN-GUIDE.md`, `docs/KNOWN-ISSUES.md`,
 `docs/DEMO-SCRIPT.md`, `docs/FEEDBACK-FORM.md`. Bug triage lives in
 `docs/test-reports/BUGS.md`.
 
-Open the game with `?soak=1` to make the `F3` overlay report heap growth per minute, sample
-count and a flat/unproven verdict. Settings → Display holds the Low/Medium/High/Auto presets and
+In `npm run dev` the footer reads `v0.0.0-dev · build dev`. That is expected: Vite 5 does not
+substitute `define` values for modules it serves in dev, so `src/utils/buildInfo.ts` falls back to
+readable dev values instead of throwing (BUG-014). Release builds print the real version and SHA.
+
+Soak harness: open `?soak=1&minutes=30`, play normally, and leave the tab alone. The `F3` overlay
+shows elapsed/target minutes and the live growth rate; when the target is reached the sampler stops,
+judges the session against §19.8 (duration, ≤15% heap growth, at least one real collection, median fps)
+and offers **Download soak report (JSON)** in the overlay. `finishSoak()` also runs on unmount, so a
+session you cut short still produces an honest `incomplete` report. `?minutes=5` is the smoke-test
+version of the same thing. The rules live in `src/game/perf/soakVerdict.ts` and are unit-tested; the
+30 minutes themselves still need a browser and a person. Settings → Display holds the Low/Medium/High/Auto presets and
 the "Run 5 s benchmark" button; Auto never applies a tier without the confirmation dialog.
 
 ## Install it as an app (handheld)

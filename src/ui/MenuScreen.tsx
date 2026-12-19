@@ -13,6 +13,7 @@ import { MenuError } from './MenuError';
 import { SettingsPanel } from './SettingsPanel';
 import { LoadPanel } from './LoadPanel';
 import { Dialog } from './kit/Dialog';
+import { buildLabel } from '../utils/buildInfo';
 
 type View = 'main' | 'settings' | 'credits' | 'load';
 
@@ -61,7 +62,9 @@ export function MenuScreen() {
           />
           <p className="eyebrow">Project · vertical slice · release candidate</p>
           <h1>BHARATVERSE</h1>
-          <p className="lede">Avaranya. The old stone still hums, and nobody alive remembers why.</p>
+          <p className="lede">
+            Avaranya. The old stone still hums, and nobody alive remembers why.
+          </p>
         </header>
 
         {view === 'main' && (
@@ -136,8 +139,8 @@ export function MenuScreen() {
               <div>
                 <dt>Art</dt>
                 <dd>
-                  {credits.assetCount} project-authored placeholder textures, generated from the
-                  GDD palette and registered in <code>docs/ASSET_LICENSES.md</code>
+                  {credits.assetCount} project-authored placeholder textures, generated from the GDD
+                  palette and registered in <code>docs/ASSET_LICENSES.md</code>
                 </dd>
               </div>
               <div>
@@ -200,17 +203,25 @@ export function MenuScreen() {
         </section>
 
         <footer className="menu__footer">
-          <span>v0.8.0-slice · GDD v2.0 · build {__BUILD_SHA__}</span>
+          <span>{buildLabel()}</span>
           <span className="muted">Arena slice build · {zones.length} zones</span>
         </footer>
       </div>
 
       <section className="menu__dev" aria-label="Developer zones">
         <p className="eyebrow">Dev zones</p>
-        <button type="button" className="btn btn--ghost btn--tiny" onClick={() => beginLoad('Z2_TOWN')}>
+        <button
+          type="button"
+          className="btn btn--ghost btn--tiny"
+          onClick={() => beginLoad('Z2_TOWN')}
+        >
           {zoneLabel('Z2_TOWN')}
         </button>
-        <button type="button" className="btn btn--ghost btn--tiny" onClick={() => beginLoad('Z3_RIVER')}>
+        <button
+          type="button"
+          className="btn btn--ghost btn--tiny"
+          onClick={() => beginLoad('Z3_RIVER')}
+        >
           {zoneLabel('Z3_RIVER')}
         </button>
         <button

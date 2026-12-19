@@ -1,6 +1,6 @@
 # Bug triage — release candidate
 
-**Build:** `0.12.3-rc4` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
+**Build:** `0.12.4-rc5` · **Date:** 2026-12-13 · **Rule (§17 12.2):** zero critical, zero high. Mediums documented here and in `docs/KNOWN-ISSUES.md`.
 
 This is a triage of everything the phase reports recorded as incomplete, plus two defects found during the RC pass. It is **not** a claim that the game is bug-free — nobody has played it on hardware yet, and the verification gaps are listed separately at the bottom so they cannot be mistaken for "no bugs".
 
@@ -11,7 +11,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | Critical | 0    | 0         | 0           |
 | High     | 0    | 0         | 0           |
 | Medium   | 3    | 0         | 4           |
-| Low      | 5    | 1         | 1           |
+| Low      | 5    | 1         | 3           |
 
 **Triage decision:** no critical or high defects are known. The gate condition for 12.2 is met _for known defects only_, and the report says which classes of defect could still be hiding (hardware, long-session, audio, touch).
 
@@ -36,13 +36,15 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 | BUG-009 | Audio    | No voices; dialogue is text with subtitles                                                                   | Open (by plan)                    |
 | BUG-010 | UI       | Footstep surface sampling at 4 Hz can use the previous surface for ≤250 ms after a Stone→Dirt boundary       | Open (documented)                 |
 | BUG-011 | Settings | `resolveQuality()` still returns `'medium'` for `auto` for back-compat; new code must use `tierFromSettings` | **Mitigated**                     | JSDoc says so; the helper is only used by the save-round-trip path now |
+| BUG-013 | UI       | The menu footer printed a hard-coded `v0.8.0-slice` — five releases stale | **Fixed** | Version comes from `package.json` through a `__APP_VERSION__` define, so the footer and the soak report cannot drift again |
+| BUG-014 | UI       | The menu footer read injected build globals directly; **Vite 5 skips `define` for dev-served modules**, so `npm run dev` would throw a ReferenceError the moment the menu rendered (production was fine) | **Fixed** | `src/utils/buildInfo.ts` is the only module allowed to touch the injected names and resolves them with `typeof`; a test reads the whole `src/` tree and fails if anything else names them |
 
 ## Verification gaps (not bugs, but they hide bugs)
 
 | Gap                                                | Why it exists                                        | What would expose defects                              |
 | -------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
 | No fps / draw-call / heap reading on real hardware | No GPU or browser in the build environment           | One sitting with the overlay on the dev laptop + phone |
-| 30-minute soak never run                           | Same                                                 | `?soak=1` for 30 minutes per zone                      |
+| 30-minute soak never run                           | No browser here; the harness exists but a person must sit through it | `?soak=1&minutes=30`, one run per zone, send the JSON back |
 | Benchmark tier stability unknown                   | Same                                                 | Run the 5 s benchmark twice per device                 |
 | No touch-only mission run                          | No device                                            | `docs/DEVICE-MATRIX.md` row 1 procedure                |
 | No external tester has seen the game               | Nobody else has the build yet                        | 3–5 testers with `docs/DEMO-SCRIPT.md`                 |
@@ -51,7 +53,7 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## How to file a new bug
 
-1. Reproduce on the shared build (`share/bharatverse-0.12.3-rc4/`).
+1. Reproduce on the shared build (`share/bharatverse-0.12.4-rc5/`).
 2. Number it `BUG-012` onward — never reuse an ID.
 3. Severity: **Critical** = crash, data loss, or an unplayable state; **High** = a mission cannot be completed or input is lost; **Medium** = the game works but misleads or annoys; **Low** = cosmetic.
 4. Record: build, zone, settings, steps, expected, actual, screenshot or overlay reading.
