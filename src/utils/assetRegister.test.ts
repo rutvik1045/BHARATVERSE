@@ -55,7 +55,12 @@ describe('asset register ↔ files (§11.4)', () => {
   it('registers every shipped file and nothing extra', () => {
     const registered = fileRows.map((row) => row.path).sort();
     expect(files).toEqual(registered);
-    expect(fileRows).toHaveLength(8);
+    // 8 authored textures + 3 generated app icons (the installable wrapper).
+    const textures = fileRows.filter((row) => row.path.includes('/tex/'));
+    const icons = fileRows.filter((row) => row.path.includes('/icons/'));
+    expect(textures).toHaveLength(8);
+    expect(icons).toHaveLength(3);
+    expect(fileRows).toHaveLength(textures.length + icons.length);
   });
 
   it('keeps every register row identifiable and licensed', () => {

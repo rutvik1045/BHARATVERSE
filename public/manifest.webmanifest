@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "Bharatverse — Vertical Slice",
+  "short_name": "Bharatverse",
+  "description": "An original Indian-inspired open-world action-adventure set in Avaranya. Vertical slice: five zones, a living market, three missions and a combat loop.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#140F0D",
+  "theme_color": "#2B2320",
+  "categories": ["games", "entertainment"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/assets/icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

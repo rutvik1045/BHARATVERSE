@@ -27,7 +27,7 @@ import { MenuScreen } from './ui/MenuScreen';
 import { QualityBenchmark } from './ui/QualityBenchmark';
 import { MissionBanner } from './ui/MissionBanner';
 import { GamePanels } from './ui/GamePanels';
-import { VirtualJoystick } from './ui/VirtualJoystick';
+import { TouchControls } from './ui/TouchControls';
 
 
 
@@ -137,7 +137,7 @@ export function App() {
           <QualityBenchmark />
           {gameOver && <GameOverOverlay />}
           <DialogueOverlay />
-          <VirtualJoystick />
+          <TouchControls />
         </div>
       )}
 

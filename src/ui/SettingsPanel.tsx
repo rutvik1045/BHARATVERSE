@@ -8,6 +8,7 @@ import { emitCue } from '../game/audio/audioBus';
 import { unlockAudio } from '../game/audio/audioSession';
 import { useAudioStore } from '../game/audio/audioStore';
 import { applyQualityPreset } from '../game/perf/applyPreset';
+import { currentDeviceProfile } from '../game/perf/device';
 import { usePerfStore } from '../game/perf/perfStore';
 import { profileFor, tierFromSettings } from '../game/perf/quality';
 import { useUiStore } from '../store/useUiStore';
@@ -170,6 +171,12 @@ export function SettingsPanel({ onClose }: Props) {
               checked={settings.blockToggle}
               onChange={(value) => settings.set('blockToggle', value)}
             />
+            <Check
+              label="Mirrored touch controls (left-handed)"
+              checked={settings.mirrorTouch}
+              onChange={(value) => settings.set('mirrorTouch', value)}
+              hint="Swaps the stick and the action cluster. Touch layouts only."
+            />
             <p className="muted small">
               Remapping is not in the slice; the binding table lives in one module so the remap
               screen can read it without touching gameplay code (§9.1).
@@ -250,7 +257,7 @@ export function SettingsPanel({ onClose }: Props) {
               label="Render scale"
               value={settings.renderScale}
               min={0.5}
-              max={1}
+              max={currentDeviceProfile().renderScaleRange[1]}
               step={0.05}
               format={pct}
               onChange={(value) => settings.set('renderScale', value)}
@@ -289,6 +296,9 @@ export function SettingsPanel({ onClose }: Props) {
               onChange={(value) => settings.set('screenShake', value)}
             />
             <p className="muted small">
+              {currentDeviceProfile().handheld
+                ? 'Handheld detected: render scale is capped at 0.7 and DPR at 1.5 (§15.1 Android column). '
+                : ''}
               Resolution presets are not exposed: the canvas renders at device pixel ratio × render
               scale, which is what the frame budget was tuned against (§13.4).
             </p>

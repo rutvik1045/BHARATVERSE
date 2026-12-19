@@ -9,6 +9,8 @@ import { textureStats } from '../game/assets/assetLoader';
 import { useAudioStore } from '../game/audio/audioStore';
 import { currentCombatDirector } from '../game/combat/combatSession';
 import { vfxStats } from '../game/combat/fx';
+import { currentDeviceProfile } from '../game/perf/device';
+import { formatMemory, memoryReading } from '../game/perf/memory';
 import { soakSummary } from '../game/perf/soakRuntime';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -38,6 +40,8 @@ interface Reading {
   vfxSparks: number;
   vfxNumbers: number;
   soak: string | null;
+  memory: string;
+  memoryOver: boolean;
 }
 
 const initial: Reading = {
@@ -64,6 +68,8 @@ const initial: Reading = {
   vfxSparks: 0,
   vfxNumbers: 0,
   soak: null,
+  memory: '— / — MB',
+  memoryOver: false,
 };
 
 export function DevOverlay() {
@@ -79,6 +85,11 @@ export function DevOverlay() {
       const director = currentCombatDirector();
       const vfx = vfxStats();
       const soak = soakSummary();
+      const memory = memoryReading({
+        heapMb: debugStats.jsHeapMb,
+        textureMb: textures.megabytes,
+        budgetMb: currentDeviceProfile().memoryBudgetMb,
+      });
       setReading({
         fps: debugStats.fps,
         frameMs: debugStats.frameMs,
@@ -102,6 +113,8 @@ export function DevOverlay() {
         enemies: director ? director.enemies.filter((enemy) => enemy.brain.alive).length : 0,
         vfxSparks: vfx.sparks,
         vfxNumbers: vfx.numbers,
+        memory: formatMemory(memory),
+        memoryOver: memory.overBudget,
         soak: soak
           ? `${soak.growthMbPerMin >= 0 ? '+' : ''}${soak.growthMbPerMin} MB/min · ${soak.samples} samples · ${soak.stable ? 'flat' : 'unproven'}`
           : null,
@@ -156,6 +169,10 @@ export function DevOverlay() {
         <dd>
           {reading.audioStatus} · {reading.cues} cues
           {reading.duck ? ` · duck:${reading.duck}` : ''}
+        </dd>
+        <dt>memory</dt>
+        <dd className={reading.memoryOver ? 'is-over-budget' : undefined}>
+          {reading.memory} · {currentDeviceProfile().handheld ? 'handheld' : 'PC'} budget
         </dd>
         <dt>soak</dt>
         <dd>{reading.soak ?? 'off (?soak=1 to enable)'}</dd>

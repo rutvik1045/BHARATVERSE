@@ -1,9 +1,35 @@
 {
   "generatedBy": "scripts/genCredits.mjs",
   "source": "docs/ASSET_LICENSES.md",
-  "assetCount": 8,
+  "assetCount": 11,
   "attributionRequired": [],
   "categories": [
+    {
+      "id": "icon",
+      "entries": [
+        {
+          "id": "APP_ICON_192",
+          "path": "public/assets/icons/app-192.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "scripts/genIcons.mjs, palette §10.6",
+          "status": "GENERATED"
+        },
+        {
+          "id": "APP_ICON_512",
+          "path": "public/assets/icons/app-512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "scripts/genIcons.mjs, palette §10.6",
+          "status": "GENERATED"
+        },
+        {
+          "id": "APP_ICON_MASKABLE_512",
+          "path": "public/assets/icons/maskable-512.png",
+          "licence": "CC0-equivalent (project-authored)",
+          "source": "scripts/genIcons.mjs, maskable safe zone",
+          "status": "GENERATED"
+        }
+      ]
+    },
     {
       "id": "texture",
       "entries": [

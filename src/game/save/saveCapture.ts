@@ -22,6 +22,7 @@ function settingsForSave(): Record<string, unknown> {
   const {
     quality,
     autoTier,
+    mirrorTouch,
     renderScale,
     shadows,
     sensitivity,
@@ -53,6 +54,7 @@ function settingsForSave(): Record<string, unknown> {
   return {
     quality,
     autoTier,
+    mirrorTouch,
     renderScale,
     shadows,
     sensitivity,

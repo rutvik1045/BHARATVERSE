@@ -11,6 +11,7 @@ import {
 } from '../dialogue/dialogueController';
 import { useDialogueStore } from '../dialogue/dialogueStore';
 import { requestWorldInteract } from '../interaction/interactionSession';
+import { attachTouchBridge } from './touchBridge';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useUiStore } from '../../store/useUiStore';
 import { actionForCode } from './inputMap';
@@ -214,8 +215,16 @@ export function InputController(): null {
     const onPointerDown = (event: PointerEvent) => {
       if (useDialogueStore.getState().open) return;
       if (useUiStore.getState().panel !== 'none') return;
-      if (event.pointerType === 'touch' && event.clientX < window.innerWidth * 0.4) {
-        return; // left zone belongs to the joystick stub
+      if (event.pointerType === 'touch') {
+        // §9.2 gesture zones: the stick owns the lower quadrant on its side of the
+        // screen (left by default, right when the layout is mirrored), so a thumb
+        // on the pad never drags the camera.
+        const mirrored = useSettingsStore.getState().mirrorTouch;
+        const ownSide = mirrored
+          ? event.clientX > window.innerWidth * 0.6
+          : event.clientX < window.innerWidth * 0.4;
+        const lower = event.clientY > window.innerHeight * 0.35;
+        if (ownSide && lower) return;
       }
       if (event.pointerType === 'mouse') {
         if (event.button === 2) {
@@ -306,45 +315,26 @@ export function InputController(): null {
     };
   }, [gl]);
 
-  // Touch controls write through window events so the UI never imports game input.
-  useEffect(() => {
-    const onJoystick = (event: Event) => {
-      const detail = (event as CustomEvent<{ x: number; z: number }>).detail;
-      setJoystick(detail.x, detail.z);
-    };
-    const onJump = () => queueJump();
-    const onAttack = () => queueCombatAction('light');
-    const onDodge = () => queueCombatAction('dodge');
-    const onPause = () => {
-      const ui = useUiStore.getState();
-      if (ui.screen !== 'game') return;
-      if (ui.panel !== 'none') ui.closePanel();
-      else ui.openPanel('pause');
-    };
-    const onInteract = () => {
-      requestWorldInteract();
-    };
-    const onBlockStart = () => setBlockHeld(true);
-    const onBlockEnd = () => setBlockHeld(false);
-    window.addEventListener('bv-joystick-move', onJoystick);
-    window.addEventListener('bv-jump', onJump);
-    window.addEventListener('bv-attack', onAttack);
-    window.addEventListener('bv-dodge', onDodge);
-    window.addEventListener('bv-pause', onPause);
-    window.addEventListener('bv-interact', onInteract);
-    window.addEventListener('bv-block-start', onBlockStart);
-    window.addEventListener('bv-block-end', onBlockEnd);
-    return () => {
-      window.removeEventListener('bv-joystick-move', onJoystick);
-      window.removeEventListener('bv-jump', onJump);
-      window.removeEventListener('bv-attack', onAttack);
-      window.removeEventListener('bv-dodge', onDodge);
-      window.removeEventListener('bv-pause', onPause);
-      window.removeEventListener('bv-interact', onInteract);
-      window.removeEventListener('bv-block-start', onBlockStart);
-      window.removeEventListener('bv-block-end', onBlockEnd);
-    };
-  }, []);
+  // §8.3 — touch buttons reach the game through one bridge module so the
+  // mapping (and its teardown) can be tested without an R3F canvas.
+  useEffect(
+    () =>
+      attachTouchBridge({
+        move: (x, z) => setJoystick(x, z),
+        jump: () => queueJump(),
+        attack: () => queueCombatAction('light'),
+        dodge: () => queueCombatAction('dodge'),
+        pause: () => {
+          const ui = useUiStore.getState();
+          if (ui.screen !== 'game') return;
+          if (ui.panel !== 'none') ui.closePanel();
+          else ui.openPanel('pause');
+        },
+        interact: () => requestWorldInteract(),
+        block: (held) => setBlockHeld(held),
+      }),
+    [],
+  );
 
   return null;
 }

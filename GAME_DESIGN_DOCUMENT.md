@@ -920,6 +920,17 @@ shadows, shadow-map size, AA, post FX, fog, point lights, FX caps and anisotropy
 5 s in-canvas benchmark whose result is only applied after the player confirms. Results and the
 open gaps are recorded in `docs/test-reports/PHASE-10.md`.
 
+### 15.2b Phase 11 device enforcement
+
+One profile table decides what a machine gets: handhelds (mobile UA, or coarse pointer with 1–2
+touch points) cap DPR at 1.5 and render scale at 0.7, default to the *low* preset and report memory
+against 700 MB; desktop keeps DPR 2, scale up to 1.0 and 1.6 GB. The overlay states the budget it is
+using. Touch geometry lives in one spec table (`ui/touch/layout.ts`) with the §8.3 sizes and an 8 px
+gap floor, a floating stick per §9.2, and a mirrored layout option. The installable wrapper is a PWA
+(manifest + generated icons + hashed-asset cache); a Capacitor-class store package remains an option
+whose licence must be checked at adoption. Unmeasured device claims stay PLACEHOLDER —
+`docs/DEVICE-MATRIX.md` is the form to fill in, not evidence.
+
 ### 15.3 Memory & stability rules
 
 No per-frame allocations in the game loop (preallocated vectors; pooled hit FX; pooled damage numbers); event listeners tracked and disposed in one place per module (listener leak test — §19.8); R3F frameloop `demand` when paused; textures disposed on zone unload (dispose test); JS heap ceiling graphed in dev overlay over 10-minute soak.
@@ -1249,7 +1260,7 @@ Horse riding, advanced NPC schedules, weather systems and multi-weapon trees rem
 |  ├────────────┤                                              |
 |  │  Exit*     │  *hidden on web builds (honest platform UI)  |
 |  └────────────┘                                              |
-|  v0.10.0-slice · build a1b2c3                        © 2026   |
+|  v0.11.0-slice · build a1b2c3                        © 2026   |
 +--------------------------------------------------------------+
 ```
 
