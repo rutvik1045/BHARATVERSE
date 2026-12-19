@@ -6,12 +6,12 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## Summary
 
-| Severity | Open | Mitigated | Fixed in RC |
-| -------- | ---- | --------- | ----------- |
+| Severity | Open | Mitigated | Fixed |
+| -------- | ---- | --------- | ----- |
 | Critical | 0    | 0         | 0           |
 | High     | 0    | 0         | 0           |
 | Medium   | 2    | 1         | 4           |
-| Low      | 5    | 1         | 3           |
+| Low      | 4    | 1         | 2           |
 
 **Triage decision:** no critical or high defects are known. The gate condition for 12.2 is met _for known defects only_, and the report says which classes of defect could still be hiding (hardware, long-session, audio, touch).
 
@@ -29,12 +29,12 @@ This is a triage of everything the phase reports recorded as incomplete, plus tw
 
 ## Lows
 
-| ID      | Area     | Symptom                                                                                                      | Status                            |
-| ------- | -------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| BUG-007 | Art      | Item icons referenced by id but no artwork — inventory uses type glyphs                                      | Open (documented in the register) |
-| BUG-008 | Art      | Zone props are primitive blockouts; the "kit" is data, not modelled meshes                                   | Open (by plan, Phase 3 deferred)  |
-| BUG-009 | Audio    | No voices; dialogue is text with subtitles                                                                   | Open (by plan)                    |
-| BUG-010 | UI       | Footstep surface sampling at 4 Hz can use the previous surface for ≤250 ms after a Stone→Dirt boundary       | Open (documented)                 |
+| ID      | Area     | Symptom                                                                                                      | Status                            | Closing action |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- | -------------- |
+| BUG-007 | Art      | Item icons referenced by id but no artwork — inventory uses type glyphs                                      | Open (documented in the register) | Art pass; the register already marks the row PLACEHOLDER |
+| BUG-008 | Art      | Zone props are primitive blockouts; the "kit" is data, not modelled meshes                                   | Open (by plan, Phase 3 deferred)  | Deferred phase, not a defect to chase in this slice |
+| BUG-009 | Audio    | No voices; dialogue is text with subtitles                                                                   | Open (by plan)                    | Post-slice; faking a murmur track would be worse than text |
+| BUG-010 | UI       | Footstep surface sampling at 4 Hz can use the previous surface for ≤250 ms after a Stone→Dirt boundary       | Open (documented)                 | Sample per footstep instead of on a timer, if it ever reads wrong |
 | BUG-011 | Settings | `resolveQuality()` still returns `'medium'` for `auto` for back-compat; new code must use `tierFromSettings` | **Mitigated**                     | JSDoc says so; the helper is only used by the save-round-trip path now |
 | BUG-013 | UI       | The menu footer printed a hard-coded `v0.8.0-slice` — five releases stale | **Fixed** | Version comes from `package.json` through a `__APP_VERSION__` define, so the footer and the soak report cannot drift again |
 | BUG-014 | UI       | The menu footer read injected build globals directly; **Vite 5 skips `define` for dev-served modules**, so `npm run dev` would throw a ReferenceError the moment the menu rendered (production was fine) | **Fixed** | `src/utils/buildInfo.ts` is the only module allowed to touch the injected names and resolves them with `typeof`; a test reads the whole `src/` tree and fails if anything else names them |
